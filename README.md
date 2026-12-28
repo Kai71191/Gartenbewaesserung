@@ -194,6 +194,22 @@ Nicht möglich ist ein Start, wenn das Zielfass voll ist, sein Vollsensor keinen
 
 Nach dem Ausschalten wartet die Integration noch auf den letzten Zählerstand, voreingestellt 30 Sekunden. So lange steht „Wird beendet“ im Dashboard, Pumpe und Ventile sind dann schon aus.
 
+## Leitungswasser
+
+Sind die Fässer leer, bewässerst du mit Leitungsdruck: Handhahn umstellen und in der Übersicht **Leitungswasser** einschalten. Der Schalter bleibt auch nach einem Neustart an, bis du ihn ausschaltest.
+
+Solange er an ist:
+
+- Kreise laufen wie gewohnt, von Hand oder nach Zeitplan, öffnen aber nur ihre Ventile. Die Pumpe bleibt aus.
+- Umpumpen ist gesperrt, auch der automatische Start bei vollem Fass.
+- Läuft eine bei einem Kreis oder beim Umpumpen eingetragene Pumpe trotzdem an, etwa von Hand oder durch eine andere Automation, schaltet die Integration sie sofort wieder aus.
+- Der Verbrauch zählt für den Kreis, der Inhalt der Fässer ändert sich nicht.
+- Tageszähler werden nachts nicht aufgefrischt, weil dabei Wasser fließen würde.
+
+Beim Umschalten in beide Richtungen endet alles, was gerade läuft. Ein Kreis ohne Ventil lässt sich mit Leitungswasser nicht starten. Die Dauer ist dieselbe wie im Fassbetrieb, obwohl der Durchfluss anders sein kann.
+
+> **Leitungswasser geht nicht aus.** Fällt der Server während der Bewässerung aus, bleiben die Ventile offen. Stelle deshalb auch an den Ventilen eine maximale Öffnungsdauer ein, sofern sie das können.
+
 ## Entitäten
 
 Muster: `sensor.gartenbewaesserung_<name>`, bei Kreisen `sensor.gartenbewaesserung_kreis_1_<name>`, bei Fässern `sensor.gartenbewaesserung_fass_1_<name>`, beim Umpumpen `sensor.gartenbewaesserung_umpumpen_1_<name>`.
@@ -220,6 +236,7 @@ Muster: `sensor.gartenbewaesserung_<name>`, bei Kreisen `sensor.gartenbewaesseru
 | Entität | Bedeutung |
 |:--|:--|
 | `switch…_freigabe` | Globale Bewässerungsfreigabe |
+| `switch…_leitungswasser` | Mit Leitungsdruck bewässern, alle Pumpen gesperrt |
 | `switch…_wochentag_mo` bis `_so` | Globale Wochentage |
 | `switch…_temperatur_pruefen`, `_regen_heute_pruefen`, `_regen_morgen_pruefen`, `_regen_24h_pruefen` | Wetterprüfungen |
 | `number…_temperatur_min`, `_regen_heute_max`, `_regen_morgen_max`, `_regen_24h_max` | Grenzwerte |

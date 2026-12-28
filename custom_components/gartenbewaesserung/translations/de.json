@@ -1565,6 +1565,9 @@
       "freigabe": {
         "name": "Bewässerungsfreigabe"
       },
+      "leitungswasser": {
+        "name": "Leitungswasser"
+      },
       "aktiv": {
         "name": "Umpumpen"
       },

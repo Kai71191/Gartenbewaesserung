@@ -82,6 +82,10 @@ CONF_EXTEND_MINUTES: Final = "verlaengerung"
 CONF_DASHBOARD: Final = "dashboard"
 CONF_USED_CIRCUITS: Final = "verwendete_kreise"
 
+# Betriebszustände, die nur über Entitäten geschaltet werden, nicht im Formular.
+SECTION_OPERATION: Final = "betrieb"
+CONF_TAP_WATER: Final = "leitungswasser"
+
 # Adresse des eigenen Dashboards. Home Assistant verlangt einen Bindestrich.
 DASHBOARD_URL: Final = "garten-bewaesserung"
 
@@ -253,6 +257,7 @@ class StopReason(StrEnum):
     TARGET_FULL = "target_full"
     TARGET_UNKNOWN = "target_unknown"
     IRRIGATION = "irrigation"
+    WATER_SOURCE = "water_source"
     UNLOAD = "unload"
     SHUTDOWN = "shutdown"
     INTERRUPTED = "interrupted"
@@ -269,6 +274,7 @@ STOP_REASON_TEXTS: Final = {
     StopReason.TARGET_FULL: "Zielfass ist voll",
     StopReason.TARGET_UNKNOWN: "Vollmeldung des Zielfasses nicht verfügbar",
     StopReason.IRRIGATION: "Bewässerung hat Vorrang",
+    StopReason.WATER_SOURCE: "Zwischen Fass und Leitungswasser umgeschaltet",
     StopReason.UNLOAD: "Integration neu geladen oder deaktiviert",
     StopReason.SHUTDOWN: "Home Assistant wurde beendet",
     StopReason.INTERRUPTED: "Unterbrochen durch Neustart oder Ausfall",

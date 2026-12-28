@@ -20,6 +20,7 @@ if TYPE_CHECKING:
 
 ALL_OFF = "Alles aus"
 LOOSE = "Ohne laufenden Vorgang an"
+TAP_WATER = "Leitungswasser"
 REFRESH = "Zähler werden aufgefrischt"
 
 
@@ -49,7 +50,7 @@ class Waterway:
         blocks: list[tuple[str, list[str]]] = []
         shown: set[str] = set()
         for controller in self._manager.controllers:
-            switches = controller.config.switches
+            switches = controller.devices
             # Nach dem Ausschalten wartet ein Vorgang nur noch auf den Zähler.
             moving = not controller.is_stopping or any(map(self._is_on, switches))
             if controller.is_active and moving:
@@ -70,6 +71,8 @@ class Waterway:
 
     def _route(self, controller: PumpController) -> str:
         config = controller.config
+        if controller.uses_tap_water:
+            return f"{TAP_WATER} → {config.name}"
         tanks = self._manager.config.tanks
         if isinstance(config, TransferConfig):
             return f"{tanks[config.source].name} → {tanks[config.target].name}"
@@ -80,11 +83,16 @@ class Waterway:
     def _idle_text(self) -> str:
         if not self.devices:
             return "Noch keine Pumpe und kein Ventil eingerichtet."
-        silent = [item for item in self.devices if self._state(item) is None]
+        needed = self.devices
+        prefix = ""
+        if self._manager.config.tap_water:
+            needed -= {item.config.pump for item in self._manager.controllers}
+            prefix = f"{TAP_WATER} ist an, die Pumpen sind gesperrt.<br>"
+        silent = [item for item in needed if self._state(item) is None]
         if not silent:
-            return "Keine Pumpe läuft, alle Ventile sind zu."
+            return f"{prefix}Keine Pumpe läuft, alle Ventile sind zu."
         names = ", ".join(sorted(_escape(self._name(item)) for item in silent))
-        return f"Kein Gerät meldet „an“.<br>⚠️ Ohne Rückmeldung: {names}"
+        return f"{prefix}Kein Gerät meldet „an“.<br>⚠️ Ohne Rückmeldung: {names}"
 
     def _lines(self, entities: Iterable[str]) -> list[str]:
         pumps = {item.config.pump for item in self._manager.controllers}

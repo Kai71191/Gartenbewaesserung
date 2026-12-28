@@ -35,10 +35,12 @@ from .circuit import CircuitController
 from .const import (
     CONF_ENABLED,
     CONF_MODE,
+    CONF_TAP_WATER,
     LOGGER,
     MISSED_START_GRACE,
     SECTION_CIRCUITS,
     SECTION_GENERAL,
+    SECTION_OPERATION,
     WEATHER_CHECKS,
     CheckKey,
     MeterType,
@@ -54,7 +56,7 @@ from .release import Check, ReleaseEvaluator
 from .runner import PumpController
 from .schedule import next_start
 from .storage import IrrigationStore, MeterReading
-from .switching import async_switch
+from .switching import async_switch, switch_state
 from .tanks import Tank, TankGroup
 from .texts import liters
 from .transfer import TransferController
@@ -103,6 +105,9 @@ class IrrigationManager:
         self._level_alerts: dict[str, bool] = {}
         self._full_timers: dict[str, CALLBACK_TYPE] = {}
         self._daily_meters: set[str] = set()
+        # Pumpen, die gerade gesperrt werden, und solche, bei denen es nicht gelang.
+        self._locking: set[str] = set()
+        self._lock_failed: set[str] = set()
         # Alle angelegten Entitäten, um überzählige aus der Verwaltung zu entfernen.
         self.unique_ids: set[str] = set()
         self.waterway = Waterway(self)
@@ -241,6 +246,7 @@ class IrrigationManager:
             trigger = Trigger.AUTO if circuit.config.mode is Mode.AUTO else Trigger.MANUAL
             circuit.locked = bool(self.release.blockers(circuit, trigger))
         self._check_full()
+        self._lock_pumps()
         self._send_tank_alerts()
         self.async_update(*list(self._listeners))
 
@@ -270,6 +276,55 @@ class IrrigationManager:
         self.async_set_option((SECTION_GENERAL, CONF_ENABLED), enabled)
         if not enabled:
             self._stop_all(StopReason.GLOBAL_OFF)
+
+    @callback
+    def async_set_tap_water(self, enabled: bool) -> None:
+        """Zwischen Fass und Leitungswasser umschalten.
+
+        Alles, was läuft, endet vorher geordnet: Danach muss von Hand der Hahn
+        umgestellt werden, und kein Vorgang darf die Quelle mittendrin wechseln.
+        """
+        if enabled == self.config.tap_water:
+            return
+        LOGGER.info("Leitungswasser %s", "eingeschaltet" if enabled else "ausgeschaltet")
+        self._queue.clear()
+        for controller in self.controllers:
+            controller.async_request_stop(StopReason.WATER_SOURCE)
+        self.async_set_option((SECTION_OPERATION, CONF_TAP_WATER), enabled)
+
+    def _lock_pumps(self) -> None:
+        """Bei Leitungswasser jede laufende Pumpe wieder ausschalten.
+
+        Das gilt auch für Pumpen, die von Hand oder von einer anderen Automation
+        eingeschaltet wurden. Ein auslaufender Vorgang schaltet seine Pumpe selbst aus.
+        """
+        if not self.config.tap_water or self._closing:
+            self._lock_failed.clear()
+            return
+        pumps = {c.config.pump for c in (*self.used_circuits, *self.usable_transfers)}
+        for pump in pumps - self.devices_in_use() - self._locking - {None}:
+            if switch_state(self.hass.states.get(pump)):
+                self._locking.add(pump)
+                self.hass.async_create_background_task(
+                    self._async_lock_pump(pump), f"gartenbewaesserung {pump} sperren"
+                )
+
+    async def _async_lock_pump(self, pump: str) -> None:
+        LOGGER.warning("%s wird ausgeschaltet: Leitungswasser ist an", pump)
+        timeout = self.config.general.confirm_timeout
+        try:
+            result = await async_switch(self.hass, pump, False, timeout)
+        finally:
+            self._locking.discard(pump)
+        if result.ok:
+            self._lock_failed.discard(pump)
+        elif pump not in self._lock_failed:
+            self._lock_failed.add(pump)
+            self.notifier.send(
+                (NotifyEvent.SWITCH_ERROR,),
+                "Pumpe läuft trotz Leitungswasser",
+                [f"Ausschalten nicht bestätigt: {pump}"],
+            )
 
     @callback
     def async_set_mode(self, circuit_id: str, mode: Mode) -> None:
@@ -494,8 +549,7 @@ class IrrigationManager:
         return {
             entity_id
             for controller in self.controllers
-            if controller.is_active
-            for entity_id in controller.config.switches
+            for entity_id in controller.devices
         }
 
     def device_user(self, transfer: TransferController) -> str | None:
@@ -579,6 +633,8 @@ class IrrigationManager:
         for key, transfer in self.transfers.items():
             config = transfer.config
             wanted = config.source == tank_id and config.auto_start and config.pump
+            if self.config.tap_water:
+                wanted = False
             if wanted and not any(t.is_active for t in self.transfers.values()):
                 self.async_start_transfer(key, Trigger.AUTO)
         if tank.config.full_switch_off:
@@ -662,6 +718,7 @@ class IrrigationManager:
             controller.async_auto_reset()
         if self._queue:
             self._process_queue()
+        self._lock_pumps()
         implausible = {t: tank.implausible for t, tank in self.tanks.tanks.items()}
         if implausible != self._level_alerts:
             self.async_refresh()
@@ -709,6 +766,8 @@ class IrrigationManager:
             self._low_alerts[tank_id] = False
 
     def _refill_hint(self, tank_id: str) -> list[str]:
+        if self.config.tap_water:
+            return []
         return [
             f"Auffüllen: Umpumpen „{transfer.config.name}“ einschalten."
             for transfer in self.transfers.values()

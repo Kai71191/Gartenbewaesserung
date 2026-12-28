@@ -213,6 +213,12 @@
       }
     },
     "switch": {
+      "leitungswasser": {
+        "default": "mdi:water-pump",
+        "state": {
+          "on": "mdi:pipe-valve"
+        }
+      },
       "freigabe": {
         "default": "mdi:water-off",
         "state": {

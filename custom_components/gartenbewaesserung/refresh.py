@@ -73,6 +73,10 @@ class MeterRefresh:
     async def _async_refresh(self) -> None:
         manager = self._manager
         config = manager.config.refresh
+        if manager.config.tap_water:
+            # Mit Leitungsdruck würde beim Öffnen Wasser fließen.
+            LOGGER.debug("Auffrischen entfällt, solange Leitungswasser an ist")
+            return
         in_use = manager.devices_in_use()
         # Ein offenes Ventil wird gerade gebraucht und zählt ohnehin.
         valves = [

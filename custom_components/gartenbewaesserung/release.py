@@ -214,8 +214,12 @@ class ReleaseEvaluator:
     def devices(self, controller: PumpController) -> Check:
         """Ob Pumpe und Ventile geschaltet werden können."""
         config = controller.config
+        tap_water = self._manager.config.tap_water
         if config.pump is None:
             return _check(CheckKey.DEVICES, False, "Keine Pumpe eingerichtet")
+        if tap_water and not config.valves:
+            text = "Leitungswasser braucht mindestens ein Ventil"
+            return _check(CheckKey.DEVICES, False, text)
         if controller.recovering:
             return _check(
                 CheckKey.DEVICES,
@@ -225,7 +229,7 @@ class ReleaseEvaluator:
         problems = [
             f"{'Pumpe' if entity == config.pump else 'Ventil'} nicht erreichbar "
             f"({entity})"
-            for entity in config.switches
+            for entity in (config.valves if tap_water else config.switches)
             if not is_reachable(self._hass, entity)
         ]
         for other in self._manager.controllers:
@@ -237,7 +241,7 @@ class ReleaseEvaluator:
             entity
             for other in self._manager.controllers
             if other.uses_devices
-            for entity in other.config.switches
+            for entity in other.devices
         }
         if config.pump not in in_use and switch_state(self._hass.states.get(config.pump)):
             problems.append(

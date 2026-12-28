@@ -25,6 +25,7 @@ async def async_get_config_entry_diagnostics(
         "optionen": options,
         "zentral": [check.as_dict() for check in manager.central_checks.values()],
         "warteschlange": manager.waiting,
+        "leitungswasser": manager.config.tap_water,
         "kreise": {
             circuit_id: {
                 "verwendet": circuit.config.used,

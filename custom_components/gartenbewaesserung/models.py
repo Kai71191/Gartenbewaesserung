@@ -422,6 +422,8 @@ class IrrigationConfig:
     transfers: dict[str, TransferConfig]
     refresh: RefreshConfig
     notifications: NotificationConfig
+    # Wasser kommt aus der Leitung: Pumpen gesperrt, nur Ventile schalten.
+    tap_water: bool
 
     @classmethod
     def from_options(cls, options: Mapping[str, Any]) -> Self:
@@ -457,4 +459,5 @@ class IrrigationConfig:
             notifications=NotificationConfig.from_dict(
                 options.get(c.SECTION_NOTIFICATIONS, {})
             ),
+            tap_water=bool(options.get(c.SECTION_OPERATION, {}).get(c.CONF_TAP_WATER)),
         )

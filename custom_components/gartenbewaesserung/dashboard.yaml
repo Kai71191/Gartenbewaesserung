@@ -30,6 +30,15 @@ views:
             grid_options:
               columns: full
           - type: tile
+            entity: switch.gartenbewaesserung_leitungswasser
+            name: Leitungswasser
+            color: orange
+            features:
+              - type: toggle
+            features_position: inline
+            grid_options:
+              columns: full
+          - type: tile
             entity: binary_sensor.gartenbewaesserung_wetterfreigabe
             name: Wetter
             color: green

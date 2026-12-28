@@ -53,6 +53,8 @@ class TransferController(PumpController):
             return "Startet"
         if self.data.faults:
             return "Störung"
+        if self._manager.config.tap_water:
+            return "Gesperrt: Leitungswasser"
         run = self.data.last_run
         if run is None or run.liters is None:
             return "Aus"
@@ -68,6 +70,9 @@ class TransferController(PumpController):
         found = [check for check in checks if not check.ok]
         if self.config.pump is None:
             return found
+        if manager.config.tap_water:
+            text = "Leitungswasser ist eingeschaltet, die Pumpen sind gesperrt"
+            found.append(blocked(CheckKey.TRANSFER, text))
         target = self.target
         if target is not None and target.config.full_sensor:
             name = target.config.name

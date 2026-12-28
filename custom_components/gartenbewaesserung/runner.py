@@ -87,6 +87,8 @@ class Run:
     duration: float
     meter: ConsumptionMeter
     begun_at: datetime
+    # Ohne Pumpe läuft der Vorgang mit Leitungsdruck nur über die Ventile.
+    pump: str | None
     touched: bool = False
     started: float | None = None
     started_at: datetime | None = None
@@ -190,6 +192,18 @@ class PumpController:
         return self._run is not None and self._run.touched
 
     @property
+    def devices(self) -> tuple[str, ...]:
+        """Geräte, die der laufende Vorgang schaltet, die Pumpe zuerst."""
+        if self._run is None:
+            return ()
+        return ((self._run.pump,) if self._run.pump else ()) + self.config.valves
+
+    @property
+    def uses_tap_water(self) -> bool:
+        """Ob der laufende Vorgang Leitungswasser nutzt."""
+        return self._run is not None and self._run.pump is None
+
+    @property
     def trigger(self) -> Trigger | None:
         """Auslöser des laufenden Vorgangs."""
         return self._run.trigger if self._run else None
@@ -287,6 +301,7 @@ class PumpController:
             duration=min(config.duration, config.max_runtime) * 60,
             meter=ConsumptionMeter(self._hass, config),
             begun_at=dt_util.utcnow(),
+            pump=None if self._manager.config.tap_water else config.pump,
         )
         self._phase = CircuitState.CHECKING
         self._task = self._hass.async_create_background_task(
@@ -379,25 +394,22 @@ class PumpController:
                 failed = await self._async_switch_off_sequence(run, info)
         except asyncio.CancelledError:
             if run.touched:
-                await self._async_emergency_off()
+                await self._async_emergency_off(run)
             raise
         except Exception as err:
             LOGGER.exception("%s: Fehler beim Beenden des Vorgangs", self.config.name)
             info = StopInfo(StopReason.FAULT, self._fault(FaultCode.INTERNAL, str(err)))
             if run.touched:
-                await self._async_emergency_off()
+                await self._async_emergency_off(run)
                 failed = [
                     SwitchResult(entity_id, Outcome.NOT_CONFIRMED)
-                    for entity_id in self.config.switches
+                    for entity_id in self.devices
                 ]
         await self._async_finish(run, info, failed)
 
     async def _async_switch_on_sequence(self, run: Run) -> None:
         """Ventile öffnen, warten, Pumpe einschalten, überwachen."""
         config = self.config
-        general = self._manager.config.general
-        pump = config.pump
-        assert pump is not None
         if self._stop.done():
             return
 
@@ -408,25 +420,12 @@ class PumpController:
 
         run.touched = True
         self._set_phase(CircuitState.OPENING_VALVES)
+        if run.pump is None:
+            # Mit Leitungsdruck fließt das Wasser schon beim Öffnen.
+            self._start_meter(run)
         if not await self._async_switch_on(config.valves):
             return
-        if not await self._async_pause(general.on_delay):
-            return
-
-        # Zwischen Ventil und Pumpe kann sich noch etwas geändert haben.
-        for valve in config.valves:
-            if switch_state(self._hass.states.get(valve)) is False:
-                self.async_request_stop(
-                    StopReason.FAULT, self._fault(FaultCode.VALVE_CLOSED, valve)
-                )
-        if self._stop.done():
-            return
-
-        self._set_phase(CircuitState.STARTING_PUMP)
-        run.meter.start(
-            time.monotonic(), self._manager.meter_outdated(config.meter_entity)
-        )
-        if not await self._async_switch_on((pump,)):
+        if run.pump is not None and not await self._async_start_pump(run, run.pump):
             return
 
         run.started = time.monotonic()
@@ -448,6 +447,27 @@ class PumpController:
             await self._async_pause(min(TICK_INTERVAL, remaining))
             self._async_tick(run)
 
+    def _start_meter(self, run: Run) -> None:
+        run.meter.start(
+            time.monotonic(), self._manager.meter_outdated(self.config.meter_entity)
+        )
+
+    async def _async_start_pump(self, run: Run, pump: str) -> bool:
+        """Pumpe nach der Verzögerung einschalten, wenn die Ventile noch offen sind."""
+        if not await self._async_pause(self._manager.config.general.on_delay):
+            return False
+        # Zwischen Ventil und Pumpe kann sich noch etwas geändert haben.
+        for valve in self.config.valves:
+            if switch_state(self._hass.states.get(valve)) is False:
+                self.async_request_stop(
+                    StopReason.FAULT, self._fault(FaultCode.VALVE_CLOSED, valve)
+                )
+        if self._stop.done():
+            return False
+        self._set_phase(CircuitState.STARTING_PUMP)
+        self._start_meter(run)
+        return await self._async_switch_on((pump,))
+
     async def _async_switch_off_sequence(
         self, run: Run, info: StopInfo
     ) -> list[SwitchResult]:
@@ -456,26 +476,28 @@ class PumpController:
         general = self._manager.config.general
         quick = info.reason is StopReason.SHUTDOWN
         failed: list[SwitchResult] = []
-        assert config.pump is not None
+        pump = run.pump
 
-        self._set_phase(CircuitState.STOPPING_PUMP)
         self._cancel_max_runtime()
         self._account(run)
         run.ended = time.monotonic()
         run.ended_at = dt_util.utcnow()
-        result = await self._async_switch_off(config.pump, quick)
+        result: SwitchResult | None = None
+        if pump is not None:
+            self._set_phase(CircuitState.STOPPING_PUMP)
+            result = await self._async_switch_off(pump, quick)
         if self._inflight is not None:
             # Ein beim Stopp noch laufender Einschaltbefehl kann nachträglich wirken.
             await asyncio.wait({self._inflight})
-            if switch_state(self._hass.states.get(config.pump)):
-                result = await self._async_switch_off(config.pump, quick)
+            if pump is not None and switch_state(self._hass.states.get(pump)):
+                result = await self._async_switch_off(pump, quick)
             self._inflight = None
         self._account(run)
         run.meter.freeze_flow(time.monotonic())
-        if not result.ok:
-            failed.append(result)
-
-        await asyncio.sleep(general.off_delay)
+        if result is not None:
+            if not result.ok:
+                failed.append(result)
+            await asyncio.sleep(general.off_delay)
 
         self._set_phase(CircuitState.CLOSING_VALVES)
         results = await asyncio.gather(
@@ -587,17 +609,17 @@ class PumpController:
         await asyncio.wait({self._stop}, timeout=seconds)
         return not self._stop.done()
 
-    async def _async_emergency_off(self) -> None:
+    async def _async_emergency_off(self, run: Run) -> None:
         """Letzter Versuch, wenn der geordnete Ablauf nicht mehr möglich ist."""
-        LOGGER.error("%s: Ablauf gestört, schalte Pumpe aus", self.config.name)
-        pump = self.config.pump
-        assert pump is not None
-        await self._hass.services.async_call(
-            pump.partition(".")[0],
-            SERVICE_TURN_OFF,
-            {ATTR_ENTITY_ID: pump},
-            blocking=False,
-        )
+        LOGGER.error("%s: Ablauf gestört, stoppe das Wasser", self.config.name)
+        # Ohne Pumpe hält nur ein geschlossenes Ventil das Wasser auf.
+        for entity_id in (run.pump,) if run.pump else self.config.valves:
+            await self._hass.services.async_call(
+                entity_id.partition(".")[0],
+                SERVICE_TURN_OFF,
+                {ATTR_ENTITY_ID: entity_id},
+                blocking=False,
+            )
 
     # --- Überwachung ---
 
@@ -624,7 +646,8 @@ class PumpController:
         """Verbrauch sofort dem laufenden Tag zurechnen."""
         if delta := run.meter.update(time.monotonic()):
             self.data.totals.add(delta, dt_util.now().date())
-            self._book(delta)
+            if run.pump is not None:
+                self._book(delta)
 
     @callback
     def async_meter_changed(self) -> None:
@@ -667,12 +690,12 @@ class PumpController:
         def fault(code: FaultCode, detail: str = "") -> None:
             self.async_request_stop(StopReason.FAULT, self._fault(code, detail))
 
-        if switch_state(states.get(config.pump or "")) is False:
+        if run.pump and switch_state(states.get(run.pump)) is False:
             self.async_request_stop(StopReason.PUMP_EXTERNAL_OFF)
         for valve in config.valves:
             if switch_state(states.get(valve)) is False:
                 fault(FaultCode.VALVE_CLOSED, valve)
-        lost = [e for e in config.switches if not is_reachable(self._hass, e)]
+        lost = [e for e in self.devices if not is_reachable(self._hass, e)]
         if persists("devices", bool(lost), config.sensor_timeout):
             fault(FaultCode.DEVICE_UNREACHABLE, ", ".join(lost))
 
@@ -781,6 +804,14 @@ class PumpController:
             *(self._async_make_safe(valve) for valve in config.valves)
         )
         failed = [result for result in results if not result.ok]
+        if self._manager.config.tap_water:
+            # Eine abgezogene Pumpe stört hier nicht. Kommt sie zurück, greift die Sperre.
+            failed = [
+                result
+                for result in failed
+                if result.entity_id != config.pump
+                or result.outcome is not Outcome.UNREACHABLE
+            ]
         if failed:
             self.pending_off.update(result.entity_id for result in failed)
             fault = self._switch_fault(failed, turn_on=False)

@@ -89,11 +89,12 @@ class CircuitController(PumpController):
         return [f"Nächster geplanter Start: {moment(planned)}"]
 
     def _notify_started(self, run: Run) -> None:
+        lines = [
+            f"Geplante Laufzeit: {duration(run.duration)}",
+            f"Auslöser: {'Zeitplan' if run.trigger is Trigger.AUTO else 'manuell'}",
+        ]
+        if self.uses_tap_water:
+            lines.append("Mit Leitungswasser, ohne Pumpe")
         self._manager.notifier.send(
-            (NotifyEvent.STARTED,),
-            f"{self.label} gestartet",
-            [
-                f"Geplante Laufzeit: {duration(run.duration)}",
-                f"Auslöser: {'Zeitplan' if run.trigger is Trigger.AUTO else 'manuell'}",
-            ],
+            (NotifyEvent.STARTED,), f"{self.label} gestartet", lines
         )

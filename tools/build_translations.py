@@ -706,6 +706,7 @@ ENTITIES = {
     "switch": names(
         {
             "freigabe": "Bewässerungsfreigabe",
+            "leitungswasser": "Leitungswasser",
             "aktiv": "Umpumpen",
             "autostart": "Automatisch starten",
             "temperatur_pruefen": "Temperatur prüfen",

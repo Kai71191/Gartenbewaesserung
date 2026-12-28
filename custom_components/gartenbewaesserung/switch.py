@@ -14,6 +14,7 @@ from .const import (
     CONF_RAIN_PAST_CHECK,
     CONF_RAIN_TODAY_CHECK,
     CONF_RAIN_TOMORROW_CHECK,
+    CONF_TAP_WATER,
     CONF_TEMP_CHECK,
     CONF_WEEKDAYS,
     SECTION_GENERAL,
@@ -46,6 +47,7 @@ async def async_setup_entry(
     async_add_entities(
         [
             ReleaseSwitch(manager),
+            TapWaterSwitch(manager),
             *(CheckSwitch(manager, key) for key in CHECK_SWITCHES),
             *(WeekdaySwitch(manager, day) for day in WEEKDAYS),
             *(
@@ -76,6 +78,27 @@ class ReleaseSwitch(CentralEntity, SwitchEntity):
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Sperren und laufende Bewässerungen beenden."""
         self.manager.async_set_enabled(False)
+
+
+class TapWaterSwitch(CentralEntity, SwitchEntity):
+    """Bewässern mit Leitungsdruck statt aus den Fässern."""
+
+    def __init__(self, manager: IrrigationManager) -> None:
+        """Schalter anlegen."""
+        super().__init__(manager, "switch", SwitchEntityDescription(key=CONF_TAP_WATER))
+
+    @property
+    def is_on(self) -> bool:
+        """Ob Leitungswasser genutzt wird."""
+        return self.manager.config.tap_water
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Pumpen sperren, nur noch Ventile schalten."""
+        self.manager.async_set_tap_water(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Wieder aus den Fässern bewässern."""
+        self.manager.async_set_tap_water(False)
 
 
 class CheckSwitch(CentralEntity, SwitchEntity):
