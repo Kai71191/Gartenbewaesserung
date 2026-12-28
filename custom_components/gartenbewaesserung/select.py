@@ -21,9 +21,7 @@ async def async_setup_entry(
 ) -> None:
     """Auswahl je Kreis anlegen."""
     manager = entry.runtime_data
-    async_add_entities(
-        ModeSelect(manager, circuit) for circuit in manager.circuits.values()
-    )
+    async_add_entities(ModeSelect(manager, circuit) for circuit in manager.used_circuits)
 
 
 class ModeSelect(RunEntity[CircuitController], SelectEntity):

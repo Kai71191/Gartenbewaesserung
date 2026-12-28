@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from unittest.mock import patch
 
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.data_entry_flow import FlowResultType, section
@@ -140,6 +141,123 @@ async def test_optionen_aendern(plant):
     assert plant.value("sensor.kreis_1_status") == "wartend"
 
 
+async def _general(plant, **changes):
+    """Allgemeine Einstellungen über das Zahnrad speichern."""
+    options = plant.hass.config_entries.options
+    result = await options.async_init(plant.entry.entry_id)
+    result = await options.async_configure(
+        result["flow_id"], {"next_step_id": "allgemein"}
+    )
+    result = await options.async_configure(result["flow_id"], changes)
+    if result["type"] is FlowResultType.CREATE_ENTRY:
+        await plant.advance(3)
+    return result
+
+
+def _devices(plant):
+    registry = dr.async_get(plant.hass)
+    found = dr.async_entries_for_config_entry(registry, plant.entry.entry_id)
+    return {device.name for device in found}
+
+
+async def test_kreis_abwaehlen_und_wieder_zuschalten(plant):
+    """Ein abgewählter Kreis verschwindet überall und startet nicht mehr."""
+    entry = await plant.setup()
+    hass = plant.hass
+    await _general(plant, verwendete_kreise=["kreis_2", "kreis_3"])
+    entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+    assert not [e for e in entities if "_kreis_1_" in e.entity_id]
+    assert "Rasen" not in _devices(plant)
+    assert plant.value("sensor.verwendete_kreise") == "2, 3"
+    assert {"Beeren", "Pflanzbeete", "Großes Fass"} <= _devices(plant)
+    menu = (await hass.config_entries.options.async_init(entry.entry_id))["menu_options"]
+    assert "kreis_1" not in menu
+    assert menu["kreis_2"] == "Kreis 2: Beeren"
+    # Die Startzeit des abgewählten Kreises um 05:00 Uhr verstreicht ohne Folgen.
+    plant.log.clear()
+    plant.freezer.move_to("2026-06-16 04:59:58+02:00")
+    await plant.advance(30)
+    assert not plant.log
+    # Alle Angaben sind noch da.
+    await _general(plant, verwendete_kreise=["kreis_1", "kreis_2"])
+    assert entry.options["kreise"]["kreis_1"]["pumpe"] == "input_boolean.pumpe_1"
+    assert plant.value("sensor.kreis_1_status") == "wartend"
+    assert "Rasen" in _devices(plant)
+    assert "Pflanzbeete" not in _devices(plant)
+
+
+async def test_abwaehlen_beendet_laufende_bewaesserung(plant):
+    """Läuft der Kreis gerade, gehen Pumpe und Ventile vorher aus."""
+    await plant.setup()
+    await plant.press("kreis_1_starten")
+    await plant.advance(5)
+    assert plant.hass.states.get("input_boolean.pumpe_1").state == "on"
+    # Mit angehaltener Uhr käme das Neuladen nicht voran, deshalb in Einzelschritten.
+    with patch.object(plant.hass.config_entries, "async_schedule_reload") as reload:
+        await _general(plant, verwendete_kreise=["kreis_2"])
+    reload.assert_called_once()
+    await plant.unload()
+    assert await plant.hass.config_entries.async_setup(plant.entry.entry_id)
+    await plant.advance(2)
+    assert "Rasen" not in _devices(plant)
+    for entity in ("pumpe_1", "ventil_1a", "ventil_1b"):
+        assert plant.hass.states.get(f"input_boolean.{entity}").state == "off"
+
+
+async def test_mindestens_ein_kreis(plant):
+    """Ohne Kreis wird die Auswahl abgelehnt."""
+    await plant.setup()
+    result = await _general(plant, verwendete_kreise=[])
+    assert result["errors"] == {"verwendete_kreise": "no_circuit"}
+
+
+async def test_kreis_ohne_pumpe_ist_nach_dem_update_ausgeblendet(plant):
+    """Bestehende Einrichtungen zeigen nur Kreise mit Pumpe."""
+    del plant.options["kreise"]["kreis_1"]["pumpe"]
+    plant.options["kreise"]["kreis_1"]["betriebsart"] = "aus"
+    await plant.setup()
+    assert not {"Rasen"} & _devices(plant)
+    assert "Beeren" in _devices(plant)
+    result = await plant.hass.config_entries.options.async_init(plant.entry.entry_id)
+    result = await plant.hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "allgemein"}
+    )
+    field = next(k for k in result["data_schema"].schema if k == "verwendete_kreise")
+    assert field.default() == ["kreis_2", "kreis_3"]
+
+
+async def test_einrichtung_ueberspringt_nicht_verwendete_kreise(plant):
+    """Nach den Fässern folgt gleich der erste verwendete Kreis."""
+    configure = plant.hass.config_entries.flow.async_configure
+    result = await plant.hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    for data in (
+        {"verwendete_kreise": ["kreis_2"]},
+        WEATHER_INPUT,
+        TANK_INPUT,
+        {**TANK_INPUT, "kapazitaet": 300, "inhalt_entitaet": "sensor.fass_2"},
+    ):
+        result = await configure(result["flow_id"], data)
+    assert result["step_id"] == "kreis_2"
+    result = await configure(result["flow_id"], circuit_input(2))
+    assert result["step_id"] == "umpumpen_1"
+    for data in (TRANSFER_INPUT, TRANSFER_INPUT, {}, {"durchsage": {}, "in_ha": {}}):
+        result = await configure(result["flow_id"], data)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    plant.entry = result["result"]
+    await plant.advance(2)
+    # Ein noch nie eingerichteter Kreis erscheint nach dem Zuschalten im Menü.
+    await _general(plant, verwendete_kreise=["kreis_1", "kreis_2"])
+    options = plant.hass.config_entries.options
+    result = await options.async_init(plant.entry.entry_id)
+    assert result["menu_options"]["kreis_1"] == "Kreis 1: Rasen"
+    result = await options.async_configure(result["flow_id"], {"next_step_id": "kreis_1"})
+    await options.async_configure(result["flow_id"], circuit_input(1))
+    await plant.advance(3)
+    assert plant.value("sensor.kreis_1_status") == "wartend"
+
+
 @pytest.mark.parametrize(
     ("changes", "error"),
     [
@@ -218,7 +336,7 @@ async def test_jede_entitaet_hat_einen_deutschen_namen(plant):
 def test_formulare_sind_vollstaendig_uebersetzt(plant):
     """Jedes Feld und jeder Bereich hat eine Beschriftung."""
     schemas = {
-        "allgemein": flow.general_schema(),
+        "allgemein": flow.general_schema(plant.options),
         "wetter": flow.weather_schema(),
         "fass_1": flow.tank_schema("fass_1", initial=True),
         "fass_2": flow.tank_schema("fass_2", initial=True),

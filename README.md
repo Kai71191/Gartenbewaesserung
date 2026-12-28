@@ -1,6 +1,6 @@
 # Gartenbewässerung für Home Assistant
 
-Custom Integration für drei Bewässerungskreise: Zeitplan, Wetterfreigabe, Verbrauchsmessung, Warteschlange und Störungsspeicher. Dazu kommen zwei Wasserbehälter mit eigener Füllstandsrechnung und das Umpumpen zwischen ihnen. Alles wird über die Oberfläche eingerichtet, läuft lokal und braucht keine zusätzlichen YAML-Automatisierungen oder Helfer.
+Custom Integration für bis zu drei Bewässerungskreise: Zeitplan, Wetterfreigabe, Verbrauchsmessung, Warteschlange und Störungsspeicher. Dazu kommen zwei Wasserbehälter mit eigener Füllstandsrechnung und das Umpumpen zwischen ihnen. Alles wird über die Oberfläche eingerichtet, läuft lokal und braucht keine zusätzlichen YAML-Automatisierungen oder Helfer.
 
 Benötigt Home Assistant 2026.10 oder neuer. Getestet mit 2026.10.4 und 2026.12.3.
 
@@ -37,7 +37,7 @@ Die Einrichtung führt durch elf Seiten. Später erreichst du jede Seite einzeln
 
 | Seite | Was du brauchst |
 |:--|:--|
-| Allgemein | Wochentage, Warteschlange, Schaltverzögerungen. Die Vorgaben passen meistens. |
+| Allgemein | Verwendete Kreise, Wochentage, Warteschlange, Schaltverzögerungen. Die übrigen Vorgaben passen meistens. |
 | Wetter | Entitäten für Höchsttemperatur, Regen heute, Regen morgen und optional Regen der letzten 24 Stunden. Sensoren und Zahlen-Helfer (`input_number`) funktionieren. |
 | Wasserbehälter 1 und 2 | Kapazität, aktueller Inhalt, Warnschwelle, Füllstandssensoren mit Schaltpunkt in Litern und Geräte, die bei vollem Fass ausgehen. Optional ein echter Füllstandsmesser (l, m³ oder %). |
 | Kreis 1 bis 3 | Pumpe, bis zu drei Ventile, Fass, aus dem das Wasser stammt, Zeitplan, Verbrauchssensor, Sicherheitsgrenzen, eigene Wettergrenzwerte. |
@@ -73,6 +73,14 @@ Beim Tageszähler merkt sich die Integration den Stand beim Start und rechnet da
 | Meldung in Home Assistant | Unter Benachrichtigungen in der Seitenleiste |
 
 Jeder Weg hat eine eigene Auswahl an Ereignissen.
+
+### Kreise abwählen und zuschalten
+
+Unter **Allgemeine Einstellungen > Verwendete Kreise** legst du fest, welche Kreise es gibt. Ein abgewählter Kreis startet nie und verschwindet aus dem Dashboard, dem Zahnrad-Menü und den Geräten. Läuft er gerade, wird er vorher beendet. Seine Angaben und Verbrauchswerte bleiben gespeichert, sein bisheriger Verbrauch zählt weiter zur Gesamtsumme.
+
+Schaltest du einen Kreis zum ersten Mal zu, richte danach im Zahnrad-Menü seine Seite ein.
+
+Beim Update von einer Version vor 1.5 sind alle Kreise ausgewählt, bei denen eine Pumpe eingetragen ist.
 
 ## Dashboard
 
@@ -219,6 +227,7 @@ Muster: `sensor.gartenbewaesserung_<name>`, bei Kreisen `sensor.gartenbewaesseru
 | `binary_sensor…_wochentag_freigegeben` | Wochentag global freigegeben |
 | `binary_sensor…_wetterfreigabe`, `_gesamtfreigabe` | Zusammenfassungen |
 | `binary_sensor…_sammelstoerung` | Störung in mindestens einem Kreis oder beim Umpumpen |
+| `sensor…_verwendete_kreise` | Nummern der verwendeten Kreise, zum Beispiel `2, 3` |
 | `sensor…_wasserweg` | Laufende Pumpe und offene Ventile, Text für Karten im Attribut `anzeige` |
 | `sensor…_sperrgrund`, `_laufender_kreis`, `_wartende_kreise`, `_naechster_start` | Übersicht |
 | `sensor…_temperaturprognose`, `_niederschlag_heute`, `_niederschlag_morgen`, `_niederschlag_24h` | Eingelesene Wetterwerte |

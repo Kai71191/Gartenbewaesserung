@@ -35,8 +35,11 @@ class Waterway:
         """Alle Pumpen und Ventile, die in der Integration eingetragen sind."""
         config = self._manager.config
         found = set(config.refresh.valves)
-        for controller in self._manager.controllers:
+        for controller in (*self._manager.used_circuits, *self._manager.usable_transfers):
             found.update(controller.config.switches)
+        for controller in self._manager.controllers:
+            # Auch ein abgewählter Kreis kann noch ein Gerät ausschalten müssen.
+            found.update(controller.pending_off)
         for tank in config.tanks.values():
             found.update(tank.full_switch_off)
         return found

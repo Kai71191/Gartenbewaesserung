@@ -90,7 +90,7 @@ async def async_setup_entry(
             *(CentralButton(manager, item) for item in CENTRAL_BUTTONS),
             *(
                 RunButton(manager, circuit, item)
-                for circuit in manager.circuits.values()
+                for circuit in manager.used_circuits
                 for item in CIRCUIT_BUTTONS
             ),
             *(

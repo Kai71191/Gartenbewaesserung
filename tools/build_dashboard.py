@@ -6,6 +6,7 @@ gleich. Aufruf: python tools/build_dashboard.py
 
 from __future__ import annotations
 
+from itertools import combinations
 from pathlib import Path
 
 import yaml
@@ -40,6 +41,19 @@ def central(platform: str, key: str) -> str:
 def visible_state(entity: str, state: str) -> list[dict]:
     """Karte nur bei einem bestimmten Zustand zeigen."""
     return [{"condition": "state", "entity": entity, "state": state}]
+
+
+def visible_if_exists(entity: str) -> list[dict]:
+    """Nur zeigen, wenn es die Entität mit den Zuständen Ein und Aus gibt."""
+    return [
+        {
+            "condition": "or",
+            "conditions": [
+                {"condition": "state", "entity": entity, "state": state}
+                for state in ("on", "off")
+            ],
+        }
+    ]
 
 
 def tile(entity: str, name: str | dict | None = None, **extra) -> dict:
@@ -162,6 +176,8 @@ def circuit_section(number: int) -> dict:
     fault = f"binary_sensor.{e}_stoerung"
     return {
         "type": "grid",
+        # Abgewählte Kreise haben keine Entitäten.
+        "visibility": visible_if_exists(running),
         "cards": [
             {
                 "type": "markdown",
@@ -281,15 +297,7 @@ def transfer_tile(number: int) -> dict:
         features_position="inline",
         grid_options={"columns": "full"},
         # Ohne eingerichtete Pumpe gibt es den Schalter nicht.
-        visibility=[
-            {
-                "condition": "or",
-                "conditions": [
-                    {"condition": "state", "entity": entity, "state": state}
-                    for state in ("on", "off")
-                ],
-            }
-        ],
+        visibility=visible_if_exists(entity),
     )
 
 
@@ -352,6 +360,37 @@ def tank_details(number: int, sensors: dict[str, str]) -> list[dict]:
     ]
 
 
+def history_graphs() -> list[dict]:
+    """Verbrauch pro Tag, je ein Diagramm für jede Auswahl verwendeter Kreise.
+
+    Ein Diagramm kann einzelne Kreise nicht ausblenden. Sichtbar ist immer nur das, das
+    genau zu den verwendeten Kreisen passt.
+    """
+    numbers = (1, 2, 3)
+    cards = []
+    for size in (3, 2, 1):
+        for used in combinations(numbers, size):
+            cards.append(
+                {
+                    "type": "statistics-graph",
+                    "title": "Verbrauch pro Tag",
+                    "days_to_show": 14,
+                    "period": "day",
+                    "stat_types": ["change"],
+                    "chart_type": "bar",
+                    "entities": [
+                        f"sensor.{P}_kreis_{number}_verbrauch_gesamt" for number in used
+                    ],
+                    "grid_options": {"columns": "full"},
+                    "visibility": visible_state(
+                        central("sensor", "verwendete_kreise"),
+                        ", ".join(str(number) for number in used),
+                    ),
+                }
+            )
+    return cards
+
+
 def settings_view() -> dict:
     """Einstellungen und Verbrauch."""
     days = ("mo", "di", "mi", "do", "fr", "sa", "so")
@@ -387,18 +426,6 @@ def settings_view() -> dict:
                 ("gesamt", "Gesamt"),
             )
         ],
-    }
-    history = {
-        "type": "statistics-graph",
-        "title": "Verbrauch pro Tag",
-        "days_to_show": 14,
-        "period": "day",
-        "stat_types": ["change"],
-        "chart_type": "bar",
-        "entities": [
-            f"sensor.{P}_kreis_{number}_verbrauch_gesamt" for number in (1, 2, 3)
-        ],
-        "grid_options": {"columns": "full"},
     }
     tanks = [
         {"type": "heading", "heading": "Fässer", "icon": "mdi:barrel"},
@@ -440,7 +467,7 @@ def settings_view() -> dict:
                         "icon": "mdi:water",
                     },
                     usage,
-                    history,
+                    *history_graphs(),
                 ],
             },
             {"type": "grid", "cards": tanks},

@@ -133,7 +133,7 @@ async def async_setup_entry(
     entities += [CentralBinarySensor(manager, item) for item in CENTRAL_SENSORS]
     entities += [
         RunBinarySensor(manager, circuit, item)
-        for circuit in manager.circuits.values()
+        for circuit in manager.used_circuits
         for item in CIRCUIT_SENSORS
     ]
     entities += [

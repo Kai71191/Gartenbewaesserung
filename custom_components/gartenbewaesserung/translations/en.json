@@ -7,6 +7,7 @@
         "description": "Grundeinstellungen für alle Bewässerungskreise.",
         "data": {
           "name": "Name",
+          "verwendete_kreise": "Verwendete Kreise",
           "freigabe": "Globale Bewässerungsfreigabe",
           "wochentage": "Globale Wochentage",
           "warteschlange": "Warteschlange",
@@ -19,6 +20,7 @@
           "dashboard": "Dashboard in der Seitenleiste"
         },
         "data_description": {
+          "verwendete_kreise": "Nur diese Kreise laufen und erscheinen im Dashboard. Angaben abgewählter Kreise bleiben gespeichert.",
           "freigabe": "Hauptschalter. Ohne Freigabe startet nichts, auch nicht von Hand.",
           "wochentage": "An nicht gewählten Tagen startet nichts automatisch.",
           "warteschlange": "Überschneiden sich Startzeiten, laufen die Kreise nacheinander. Ohne Warteschlange fällt der spätere Start aus.",
@@ -566,6 +568,7 @@
       }
     },
     "error": {
+      "no_circuit": "Wähle mindestens einen Kreis aus.",
       "entity_required": "Für eine aktivierte Prüfung wird eine Entität benötigt.",
       "warn_too_high": "Die Füllstandswarnung liegt über der Kapazität des Fasses.",
       "point_too_high": "Ein Schaltpunkt liegt über der Kapazität des Fasses.",
@@ -591,13 +594,14 @@
     "step": {
       "init": {
         "title": "Gartenbewässerung konfigurieren",
-        "description": "Jeder Bereich wird einzeln gespeichert. Beim Speichern wird eine laufende Bewässerung kontrolliert beendet."
+        "description": "Jeder Bereich wird einzeln gespeichert. Beim Speichern wird eine laufende Bewässerung kontrolliert beendet. Weitere Kreise schaltest du in den allgemeinen Einstellungen zu."
       },
       "allgemein": {
         "title": "Allgemeine Einstellungen",
         "description": "Grundeinstellungen für alle Bewässerungskreise.",
         "data": {
           "name": "Name",
+          "verwendete_kreise": "Verwendete Kreise",
           "freigabe": "Globale Bewässerungsfreigabe",
           "wochentage": "Globale Wochentage",
           "warteschlange": "Warteschlange",
@@ -610,6 +614,7 @@
           "dashboard": "Dashboard in der Seitenleiste"
         },
         "data_description": {
+          "verwendete_kreise": "Nur diese Kreise laufen und erscheinen im Dashboard. Angaben abgewählter Kreise bleiben gespeichert.",
           "freigabe": "Hauptschalter. Ohne Freigabe startet nichts, auch nicht von Hand.",
           "wochentage": "An nicht gewählten Tagen startet nichts automatisch.",
           "warteschlange": "Überschneiden sich Startzeiten, laufen die Kreise nacheinander. Ohne Warteschlange fällt der spätere Start aus.",
@@ -1157,6 +1162,7 @@
       }
     },
     "error": {
+      "no_circuit": "Wähle mindestens einen Kreis aus.",
       "entity_required": "Für eine aktivierte Prüfung wird eine Entität benötigt.",
       "warn_too_high": "Die Füllstandswarnung liegt über der Kapazität des Fasses.",
       "point_too_high": "Ein Schaltpunkt liegt über der Kapazität des Fasses.",
@@ -1451,6 +1457,9 @@
       },
       "wasserweg": {
         "name": "Wasserweg"
+      },
+      "verwendete_kreise": {
+        "name": "Verwendete Kreise"
       },
       "wartende_kreise": {
         "name": "Wartende Kreise"

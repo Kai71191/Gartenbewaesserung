@@ -80,6 +80,7 @@ CONF_OFF_DELAY: Final = "ausschaltverzoegerung"
 CONF_CONFIRM_TIMEOUT: Final = "schaltbestaetigung"
 CONF_EXTEND_MINUTES: Final = "verlaengerung"
 CONF_DASHBOARD: Final = "dashboard"
+CONF_USED_CIRCUITS: Final = "verwendete_kreise"
 
 # Adresse des eigenen Dashboards. Home Assistant verlangt einen Bindestrich.
 DASHBOARD_URL: Final = "garten-bewaesserung"

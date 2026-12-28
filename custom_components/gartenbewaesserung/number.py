@@ -84,7 +84,7 @@ async def async_setup_entry(
             *(LimitNumber(manager, *item) for item in LIMITS.values()),
             *(
                 DurationNumber(manager, item, SECTION_CIRCUITS)
-                for item in manager.circuits.values()
+                for item in manager.used_circuits
             ),
             *(
                 DurationNumber(manager, item, SECTION_TRANSFERS)

@@ -27,6 +27,7 @@ async def async_get_config_entry_diagnostics(
         "warteschlange": manager.waiting,
         "kreise": {
             circuit_id: {
+                "verwendet": circuit.config.used,
                 "status": circuit.state,
                 "kriterien": [check.as_dict() for check in circuit.checks.values()],
                 "stoerungen": [fault.text for fault in circuit.data.faults],

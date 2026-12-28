@@ -286,6 +286,8 @@ class RunConfig:
 class CircuitConfig(RunConfig):
     """Ein Bewässerungskreis."""
 
+    # Nicht verwendete Kreise behalten ihre Angaben, haben aber keine Entitäten.
+    used: bool
     mode: c.Mode
     tank: str | None
     priority: int
@@ -299,12 +301,13 @@ class CircuitConfig(RunConfig):
     tomorrow_mode: c.TomorrowMode
 
     @classmethod
-    def from_dict(cls, circuit_id: str, data: Mapping[str, Any]) -> Self:
+    def from_dict(cls, circuit_id: str, data: Mapping[str, Any], used: bool) -> Self:
         """Aus den Optionen erzeugen."""
         tank = data.get(c.CONF_TANK)
         return cls(
             **cls.common(circuit_id, data, 15),
             max_runtime=_float(data, c.CONF_MAX_RUNTIME, 60),
+            used=used,
             mode=c.Mode(data.get(c.CONF_MODE, c.Mode.OFF)),
             tank=tank if tank in c.TANK_IDS else None,
             priority=int(_float(data, c.CONF_PRIORITY, 0)),
@@ -394,6 +397,20 @@ class NotificationConfig:
         )
 
 
+def used_circuits(options: Mapping[str, Any]) -> tuple[str, ...]:
+    """Kreise, die verwendet und angezeigt werden.
+
+    Einrichtungen vor Version 1.5 kennen die Auswahl nicht. Dort gelten alle Kreise mit
+    Pumpe als verwendet.
+    """
+    chosen = options.get(c.SECTION_GENERAL, {}).get(c.CONF_USED_CIRCUITS)
+    if chosen is None:
+        saved = options.get(c.SECTION_CIRCUITS, {})
+        chosen = [key for key, data in saved.items() if data.get(c.CONF_PUMP)]
+        chosen = chosen or c.CIRCUIT_IDS
+    return tuple(key for key in c.CIRCUIT_IDS if key in chosen)
+
+
 @dataclass(frozen=True, slots=True)
 class IrrigationConfig:
     """Gesamte Konfiguration der Anlage."""
@@ -412,6 +429,7 @@ class IrrigationConfig:
         tanks = options.get(c.SECTION_TANKS, {})
         circuits = options.get(c.SECTION_CIRCUITS, {})
         transfers = options.get(c.SECTION_TRANSFERS, {})
+        used = used_circuits(options)
         return cls(
             general=GeneralConfig.from_dict(options.get(c.SECTION_GENERAL, {})),
             weather=WeatherConfig.from_dict(options.get(c.SECTION_WEATHER, {})),
@@ -421,7 +439,9 @@ class IrrigationConfig:
                 if tank_id in tanks
             },
             circuits={
-                circuit_id: CircuitConfig.from_dict(circuit_id, circuits[circuit_id])
+                circuit_id: CircuitConfig.from_dict(
+                    circuit_id, circuits[circuit_id], circuit_id in used
+                )
                 for circuit_id in c.CIRCUIT_IDS
                 if circuit_id in circuits
             },

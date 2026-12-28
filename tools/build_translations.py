@@ -39,6 +39,11 @@ GENERAL = {
     **fields(
         {
             "name": "Name",
+            "verwendete_kreise": (
+                "Verwendete Kreise",
+                "Nur diese Kreise laufen und erscheinen im Dashboard. Angaben "
+                "abgewählter Kreise bleiben gespeichert.",
+            ),
             "freigabe": (
                 "Globale Bewässerungsfreigabe",
                 "Hauptschalter. Ohne Freigabe startet nichts, auch nicht von Hand.",
@@ -451,6 +456,7 @@ STEPS = {
 }
 
 ERRORS = {
+    "no_circuit": "Wähle mindestens einen Kreis aus.",
     "entity_required": "Für eine aktivierte Prüfung wird eine Entität benötigt.",
     "warn_too_high": "Die Füllstandswarnung liegt über der Kapazität des Fasses.",
     "point_too_high": "Ein Schaltpunkt liegt über der Kapazität des Fasses.",
@@ -660,6 +666,7 @@ ENTITIES = {
                 "sperrgrund": "Sperrgrund",
                 "laufender_kreis": "Laufender Kreis",
                 "wasserweg": "Wasserweg",
+                "verwendete_kreise": "Verwendete Kreise",
                 "wartende_kreise": "Wartende Kreise",
                 "temperaturprognose": "Temperaturprognose",
                 "niederschlag_heute": "Niederschlag heute",
@@ -725,7 +732,8 @@ RESULT = {
                 "title": "Gartenbewässerung konfigurieren",
                 "description": (
                     "Jeder Bereich wird einzeln gespeichert. Beim Speichern wird eine "
-                    "laufende Bewässerung kontrolliert beendet."
+                    "laufende Bewässerung kontrolliert beendet. Weitere Kreise schaltest "
+                    "du in den allgemeinen Einstellungen zu."
                 ),
             },
             **STEPS,

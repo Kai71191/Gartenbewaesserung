@@ -152,6 +152,9 @@
       "laufender_kreis": {
         "default": "mdi:sprinkler"
       },
+      "verwendete_kreise": {
+        "default": "mdi:format-list-checks"
+      },
       "wasserweg": {
         "default": "mdi:pipe"
       },

@@ -196,6 +196,15 @@ views:
               target:
                 entity_id: button.gartenbewaesserung_alle_quittieren
       - type: grid
+        visibility:
+          - condition: or
+            conditions:
+              - condition: state
+                entity: binary_sensor.gartenbewaesserung_kreis_1_laeuft
+                state: 'on'
+              - condition: state
+                entity: binary_sensor.gartenbewaesserung_kreis_1_laeuft
+                state: 'off'
         cards:
           - type: markdown
             text_only: true
@@ -321,6 +330,15 @@ views:
             grid_options:
               columns: full
       - type: grid
+        visibility:
+          - condition: or
+            conditions:
+              - condition: state
+                entity: binary_sensor.gartenbewaesserung_kreis_2_laeuft
+                state: 'on'
+              - condition: state
+                entity: binary_sensor.gartenbewaesserung_kreis_2_laeuft
+                state: 'off'
         cards:
           - type: markdown
             text_only: true
@@ -446,6 +464,15 @@ views:
             grid_options:
               columns: full
       - type: grid
+        visibility:
+          - condition: or
+            conditions:
+              - condition: state
+                entity: binary_sensor.gartenbewaesserung_kreis_3_laeuft
+                state: 'on'
+              - condition: state
+                entity: binary_sensor.gartenbewaesserung_kreis_3_laeuft
+                state: 'off'
         cards:
           - type: markdown
             text_only: true
@@ -655,6 +682,103 @@ views:
               - sensor.gartenbewaesserung_kreis_3_verbrauch_gesamt
             grid_options:
               columns: full
+            visibility:
+              - condition: state
+                entity: sensor.gartenbewaesserung_verwendete_kreise
+                state: 1, 2, 3
+          - type: statistics-graph
+            title: Verbrauch pro Tag
+            days_to_show: 14
+            period: day
+            stat_types:
+              - change
+            chart_type: bar
+            entities:
+              - sensor.gartenbewaesserung_kreis_1_verbrauch_gesamt
+              - sensor.gartenbewaesserung_kreis_2_verbrauch_gesamt
+            grid_options:
+              columns: full
+            visibility:
+              - condition: state
+                entity: sensor.gartenbewaesserung_verwendete_kreise
+                state: 1, 2
+          - type: statistics-graph
+            title: Verbrauch pro Tag
+            days_to_show: 14
+            period: day
+            stat_types:
+              - change
+            chart_type: bar
+            entities:
+              - sensor.gartenbewaesserung_kreis_1_verbrauch_gesamt
+              - sensor.gartenbewaesserung_kreis_3_verbrauch_gesamt
+            grid_options:
+              columns: full
+            visibility:
+              - condition: state
+                entity: sensor.gartenbewaesserung_verwendete_kreise
+                state: 1, 3
+          - type: statistics-graph
+            title: Verbrauch pro Tag
+            days_to_show: 14
+            period: day
+            stat_types:
+              - change
+            chart_type: bar
+            entities:
+              - sensor.gartenbewaesserung_kreis_2_verbrauch_gesamt
+              - sensor.gartenbewaesserung_kreis_3_verbrauch_gesamt
+            grid_options:
+              columns: full
+            visibility:
+              - condition: state
+                entity: sensor.gartenbewaesserung_verwendete_kreise
+                state: 2, 3
+          - type: statistics-graph
+            title: Verbrauch pro Tag
+            days_to_show: 14
+            period: day
+            stat_types:
+              - change
+            chart_type: bar
+            entities:
+              - sensor.gartenbewaesserung_kreis_1_verbrauch_gesamt
+            grid_options:
+              columns: full
+            visibility:
+              - condition: state
+                entity: sensor.gartenbewaesserung_verwendete_kreise
+                state: '1'
+          - type: statistics-graph
+            title: Verbrauch pro Tag
+            days_to_show: 14
+            period: day
+            stat_types:
+              - change
+            chart_type: bar
+            entities:
+              - sensor.gartenbewaesserung_kreis_2_verbrauch_gesamt
+            grid_options:
+              columns: full
+            visibility:
+              - condition: state
+                entity: sensor.gartenbewaesserung_verwendete_kreise
+                state: '2'
+          - type: statistics-graph
+            title: Verbrauch pro Tag
+            days_to_show: 14
+            period: day
+            stat_types:
+              - change
+            chart_type: bar
+            entities:
+              - sensor.gartenbewaesserung_kreis_3_verbrauch_gesamt
+            grid_options:
+              columns: full
+            visibility:
+              - condition: state
+                entity: sensor.gartenbewaesserung_verwendete_kreise
+                state: '3'
       - type: grid
         cards:
           - type: heading

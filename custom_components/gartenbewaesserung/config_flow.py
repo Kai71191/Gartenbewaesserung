@@ -21,7 +21,13 @@ import voluptuous as vol
 
 from . import const as c
 from .metering import meter_unit_valid
-from .models import CircuitConfig, RunConfig, TankConfig, TransferConfig
+from .models import (
+    CircuitConfig,
+    RunConfig,
+    TankConfig,
+    TransferConfig,
+    used_circuits,
+)
 from .notifications import available_targets
 from .switching import SWITCH_DOMAINS, VALVE_DOMAINS
 
@@ -91,11 +97,32 @@ TEXT = sel.TextSelector()
 # --- Formulare ---
 
 
-def general_schema() -> vol.Schema:
+def _circuit_name(circuit_id: str, options: Mapping[str, Any]) -> str:
+    """Bezeichnung mit Nummer, zum Beispiel „Kreis 2: Beeren“."""
+    saved = options.get(c.SECTION_CIRCUITS, {}).get(circuit_id, {})
+    name = saved.get(c.CONF_NAME) or CIRCUIT_DEFAULTS[circuit_id][0]
+    return f"Kreis {c.CIRCUIT_IDS.index(circuit_id) + 1}: {name}"
+
+
+def validate_general(data: Mapping[str, Any]) -> dict[str, str]:
+    """Mindestens ein Kreis muss verwendet werden."""
+    if data[c.CONF_USED_CIRCUITS]:
+        return {}
+    return {c.CONF_USED_CIRCUITS: "no_circuit"}
+
+
+def general_schema(options: Mapping[str, Any]) -> vol.Schema:
     """Schritt 1: Allgemeine Einstellungen."""
+    circuits = [
+        sel.SelectOptionDict(value=item, label=_circuit_name(item, options))
+        for item in c.CIRCUIT_IDS
+    ]
     return vol.Schema(
         {
             vol.Required(c.CONF_NAME, default=c.DEFAULT_NAME): TEXT,
+            vol.Required(
+                c.CONF_USED_CIRCUITS, default=list(used_circuits(options))
+            ): _choice(circuits, multiple=True, mode=sel.SelectSelectorMode.LIST),
             vol.Required(c.CONF_ENABLED, default=True): BOOLEAN,
             vol.Required(c.CONF_WEEKDAYS, default=list(c.WEEKDAYS)): _weekdays(),
             vol.Required(c.CONF_QUEUE, default=True): BOOLEAN,
@@ -463,7 +490,7 @@ def validate_circuit(
 ) -> dict[str, str]:
     """Widersprüchliche Angaben eines Kreises finden."""
     try:
-        config = CircuitConfig.from_dict(circuit_id, data)
+        config = CircuitConfig.from_dict(circuit_id, data, True)
     except KeyError, ValueError:
         return {"base": "invalid_time"}
     if config.mode is not c.Mode.OFF and not config.pump:
@@ -579,7 +606,11 @@ class _StepsMixin:
     ) -> ConfigFlowResult:
         """Allgemeine Einstellungen."""
         return await self._async_form(
-            "allgemein", (c.SECTION_GENERAL,), general_schema(), user_input
+            "allgemein",
+            (c.SECTION_GENERAL,),
+            general_schema(self._options),
+            user_input,
+            validate_general,
         )
 
     async def async_step_wetter(
@@ -733,9 +764,10 @@ class GartenbewaesserungConfigFlow(_StepsMixin, ConfigFlow, domain=c.DOMAIN):
         return step_id == SETUP_ORDER[-1]
 
     async def _async_done(self, step_id: str) -> ConfigFlowResult:
-        index = SETUP_ORDER.index(step_id) + 1
-        if index < len(SETUP_ORDER):
-            return await getattr(self, f"async_step_{SETUP_ORDER[index]}")()
+        skipped = set(c.CIRCUIT_IDS) - set(used_circuits(self._options))
+        for following in SETUP_ORDER[SETUP_ORDER.index(step_id) + 1 :]:
+            if following not in skipped:
+                return await getattr(self, f"async_step_{following}")()
         return self.async_create_entry(
             title=self._options[c.SECTION_GENERAL][c.CONF_NAME],
             data={},
@@ -761,10 +793,8 @@ class GartenbewaesserungOptions(_StepsMixin, OptionsFlow):
         menu = {"allgemein": "Allgemeine Einstellungen", "wetter": "Wetter"}
         for tank_id, tank in options[c.SECTION_TANKS].items():
             menu[tank_id] = f"Wasserbehälter: {tank[c.CONF_NAME]}"
-        for number, (circuit_id, circuit) in enumerate(
-            options[c.SECTION_CIRCUITS].items(), 1
-        ):
-            menu[circuit_id] = f"Kreis {number}: {circuit[c.CONF_NAME]}"
+        for circuit_id in used_circuits(options):
+            menu[circuit_id] = _circuit_name(circuit_id, options)
         transfers = options.get(c.SECTION_TRANSFERS, {})
         for transfer_id in c.TRANSFER_IDS:
             saved = transfers.get(transfer_id, {})

@@ -52,6 +52,13 @@ async def async_setup_entry(
     for item in er.async_entries_for_config_entry(registry, entry.entry_id):
         if item.unique_id not in manager.unique_ids:
             registry.async_remove(item.entity_id)
+    # Geräte abgewählter Kreise bleiben sonst leer zurück.
+    devices = dr.async_get(hass)
+    for item in dr.async_entries_for_config_entry(devices, entry.entry_id):
+        if item.id != device.id and not er.async_entries_for_device(
+            registry, item.id, include_disabled_entities=True
+        ):
+            devices.async_update_device(item.id, remove_config_entry_id=entry.entry_id)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     general = manager.config.general
     async_update_dashboard(hass, general.name if general.dashboard else None)

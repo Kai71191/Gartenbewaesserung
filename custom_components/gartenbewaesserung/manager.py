@@ -195,6 +195,11 @@ class IrrigationManager:
         )
 
     @property
+    def used_circuits(self) -> list[CircuitController]:
+        """Verwendete Kreise. Die übrigen haben keine Entitäten und laufen nie."""
+        return [item for item in self.circuits.values() if item.config.used]
+
+    @property
     def usable_transfers(self) -> list[TransferController]:
         """Eingerichtete Umpumpvorgänge. Ohne Pumpe gibt es keine Entitäten."""
         return [item for item in self.transfers.values() if item.config.pump]
@@ -286,7 +291,7 @@ class IrrigationManager:
     def next_start(self, circuit_id: str) -> datetime | None:
         """Nächster geplanter Termin, unabhängig von der Wetterfreigabe."""
         circuit = self.config.circuits[circuit_id]
-        if circuit.mode is not Mode.AUTO:
+        if circuit.mode is not Mode.AUTO or not circuit.used:
             return None
         return next_start(
             dt_util.utcnow(),
@@ -310,7 +315,7 @@ class IrrigationManager:
         if unsub := self._schedules.pop(circuit_id, None):
             unsub()
         circuit = self.config.circuits[circuit_id]
-        if circuit.mode is not Mode.AUTO or self._closing:
+        if circuit.mode is not Mode.AUTO or not circuit.used or self._closing:
             return
         planned = next_start(
             dt_util.utcnow(),

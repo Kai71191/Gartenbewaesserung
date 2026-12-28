@@ -26,7 +26,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .circuit import CircuitController
-from .const import CheckKey, CheckStatus, CircuitState, RunResult
+from .const import CIRCUIT_IDS, CheckKey, CheckStatus, CircuitState, RunResult
 from .entity import CentralEntity, RunEntity, TankEntity
 from .manager import GartenbewaesserungConfigEntry, IrrigationManager
 from .release import Check
@@ -108,7 +108,18 @@ def _forecast(
     )
 
 
+def _used_circuits(manager: IrrigationManager) -> str:
+    """Nummern der verwendeten Kreise, zum Beispiel „2, 3“. Steuert das Dashboard."""
+    used = {circuit.key for circuit in manager.used_circuits}
+    return ", ".join(str(n) for n, key in enumerate(CIRCUIT_IDS, 1) if key in used)
+
+
 CENTRAL_SENSORS: tuple[CentralSensorDescription, ...] = (
+    CentralSensorDescription(
+        key="verwendete_kreise",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value=_used_circuits,
+    ),
     _forecast("temperaturprognose", CheckKey.TEMPERATURE, temperature=True),
     _forecast("niederschlag_heute", CheckKey.RAIN_TODAY),
     _forecast("niederschlag_morgen", CheckKey.RAIN_TOMORROW),
@@ -286,7 +297,7 @@ async def async_setup_entry(
         WaterwaySensor(manager),
     ]
     entities += [CentralSensor(manager, item) for item in CENTRAL_SENSORS]
-    for circuit in manager.circuits.values():
+    for circuit in manager.used_circuits:
         entities += [
             StateSensor(manager, circuit),
             CircuitReasonSensor(manager, circuit),
