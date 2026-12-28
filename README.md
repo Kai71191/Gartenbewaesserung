@@ -1,0 +1,300 @@
+# Gartenbewässerung für Home Assistant
+
+Custom Integration für drei Bewässerungskreise: Zeitplan, Wetterfreigabe, Verbrauchsmessung, Warteschlange und Störungsspeicher. Dazu kommen zwei Wasserbehälter mit eigener Füllstandsrechnung und das Umpumpen zwischen ihnen. Alles wird über die Oberfläche eingerichtet, läuft lokal und braucht keine zusätzlichen YAML-Automatisierungen oder Helfer.
+
+Benötigt Home Assistant 2026.10 oder neuer. Getestet mit 2026.10.4 und 2026.12.3.
+
+> **Es gibt keinen Trockenlaufschutz über den Füllstand.** Auch bei leerem Fass laufen Bewässerung und Umpumpen weiter. Sichere die Pumpe am Gerät ab. Mit einem Verbrauchssensor hilft zusätzlich „Störung ohne Durchfluss nach“: Kommt kein Wasser mehr, stoppt die Pumpe nach der eingestellten Zeit.
+>
+> **Fällt der Server aus, kann niemand mehr eine laufende Pumpe ausschalten.** Stelle am Pumpenschalter selbst eine maximale Einschaltdauer ein (bei Shelly zum Beispiel „Auto-Off“), etwas länger als die maximale Sicherheitslaufzeit des Kreises oder die längste Dauer des Umpumpens.
+
+## Installation
+
+### Über den Marketplace
+
+1. **Einstellungen > Marketplace** öffnen und oben rechts **Über Link hinzufügen** wählen.
+2. `https://github.com/Kai71191/Gartenbewaesserung` einfügen und hinzufügen. Dafür muss der Marketplace mit GitHub verbunden sein.
+3. „Gartenbewässerung“ installieren und Home Assistant neu starten.
+4. **Einstellungen > Geräte & Dienste > Integration hinzufügen** öffnen und „Gartenbewässerung“ auswählen.
+
+Neue Versionen erscheinen im Marketplace als Update. Bei selbst hinzugefügten Repositorys sucht er nur etwa alle zwei Tage danach. Sofort geht es im Menü des Eintrags mit **Informationen aktualisieren**. Nach einem Update Home Assistant neu starten.
+
+In Home Assistant 2026.10 heißt der Marketplace noch HACS.
+
+### Von Hand
+
+Den Ordner `custom_components/gartenbewaesserung` nach `/config/custom_components/` kopieren und Home Assistant neu starten. Für ein Update den Ordner ersetzen.
+
+Einstellungen und Verbrauchswerte bleiben bei jedem Update erhalten. Das eingebaute Dashboard erneuert sich mit, ein selbst eingefügtes nicht.
+
+### Vorhandene Automationen ablösen
+
+Schalten bisher eigene Automationen dieselben Pumpen und Ventile, schalte sie vor der Nutzung ab. Sonst steuern beide dieselben Geräte.
+
+## Konfiguration
+
+Die Einrichtung führt durch elf Seiten. Später erreichst du jede Seite einzeln über **Einstellungen > Geräte & Dienste > Gartenbewässerung > Zahnrad**. Beim Speichern lädt die Integration neu und beendet dabei laufende Vorgänge kontrolliert.
+
+| Seite | Was du brauchst |
+|:--|:--|
+| Allgemein | Wochentage, Warteschlange, Schaltverzögerungen. Die Vorgaben passen meistens. |
+| Wetter | Entitäten für Höchsttemperatur, Regen heute, Regen morgen und optional Regen der letzten 24 Stunden. Sensoren und Zahlen-Helfer (`input_number`) funktionieren. |
+| Wasserbehälter 1 und 2 | Kapazität, aktueller Inhalt, Warnschwelle, Füllstandssensoren mit Schaltpunkt in Litern und Geräte, die bei vollem Fass ausgehen. Optional ein echter Füllstandsmesser (l, m³ oder %). |
+| Kreis 1 bis 3 | Pumpe, bis zu drei Ventile, Fass, aus dem das Wasser stammt, Zeitplan, Verbrauchssensor, Sicherheitsgrenzen, eigene Wettergrenzwerte. |
+| Umpumpen 1 und 2 | Richtung, Pumpe, bis zu drei Ventile, längste Dauer, Verbrauchssensor, automatischer Start. Ohne Pumpe bleibt die Funktion ungenutzt. |
+| Tageszähler auffrischen | Uhrzeit und Ventile, nur für Zähler mit verzögertem Zurücksetzen. |
+| Benachrichtigungen | Empfänger und Ereignisse für Push, Durchsage und Meldung in Home Assistant. |
+
+Nach der Einrichtung stehen alle Kreise auf **Manuell**. Teste zuerst Start und Stopp von Hand und stelle danach auf **Automatik** um.
+
+Diese Werte lassen sich auch direkt über Entitäten ändern, ohne einen laufenden Vorgang zu beenden: Freigabe, Betriebsart, Bewässerungsdauer, Wochentage, Wetterprüfungen und ihre Grenzwerte, Füllstandswarnung, längste Dauer und automatischer Start des Umpumpens. Eine neue Dauer gilt ab dem nächsten Start.
+
+### Verbrauchssensor
+
+| Messverfahren | Passende Entität |
+|:--|:--|
+| Wasserzähler | Fortlaufender Zähler in l oder m³ |
+| Tageszähler | Menge des Tages, die um Mitternacht wieder bei null beginnt |
+| Durchflusssensor | Momentanwert in l/min, l/h oder m³/h |
+| Impulszähler | Zahl der Impulse, dazu „Liter pro Impuls“ |
+
+Meldet dein Zähler nur alle 60 Sekunden, stelle „Störung ohne Durchfluss nach“ deutlich höher ein, zum Beispiel auf 150 Sekunden. Sonst entsteht eine Störung, obwohl Wasser fließt.
+
+Beim Tageszähler merkt sich die Integration den Stand beim Start und rechnet daraus die Liter dieses Vorgangs. Springt der Zähler mittendrin auf null, zählt die Menge ab dort weiter. Zeigt er beim Start noch den Stand von gestern, zählt der erste neue Wert ganz, sofern so viel Wasser in der Zeit überhaupt fließen kann. Helfer sind dafür nicht nötig.
+
+**Tageszähler auffrischen:** Manche Ventile melden den zurückgesetzten Zähler erst beim nächsten Schalten. Die Integration öffnet sie deshalb nachts kurz, ohne eine Pumpe einzuschalten. Ventile, die gerade offen oder in Benutzung sind, lässt sie aus. Schließt eines nicht, wiederholt sie den Befehl alle 30 Sekunden und meldet es, auch über einen Neustart hinweg.
+
+### Benachrichtigungen
+
+| Weg | Besonderheit |
+|:--|:--|
+| Push | Vollständiger Text an Smartphones oder andere Empfänger |
+| Durchsage | Ein Satz an Lautsprecher, nur im eingestellten Zeitraum |
+| Meldung in Home Assistant | Unter Benachrichtigungen in der Seitenleiste |
+
+Jeder Weg hat eine eigene Auswahl an Ereignissen.
+
+## Dashboard
+
+Die Integration legt ihr Dashboard selbst an. Nach der Einrichtung steht es in der Seitenleiste, unter dem Namen aus den allgemeinen Einstellungen, und wird bei Updates mit erneuert. Es nutzt nur native Karten.
+
+- **Nicht gewünscht:** In den allgemeinen Einstellungen „Dashboard in der Seitenleiste“ ausschalten.
+- **Karten ändern:** Das eingebaute Dashboard lässt sich nicht bearbeiten. Lege dafür ein eigenes an:
+
+1. **Einstellungen > Dashboards > Dashboard hinzufügen > Neues Dashboard von Grund auf**.
+2. Dashboard öffnen, Stift antippen, im Drei-Punkte-Menü den **Raw-Konfigurationseditor** öffnen.
+3. Inhalt durch den Text aus `dashboard/gartenbewaesserung.yaml` ersetzen und speichern.
+
+Die Entity-IDs sind bei jeder Einrichtung gleich, egal wie deine Kreise heißen. Überschriften und Fassnamen kommen aus der Integration. Die Fässer erscheinen in der Übersicht als schmale Zeile mit Balken, bei niedrigem Füllstand rot. Darunter steht je Umpumpvorgang ein Schalter mit Restzeit und Menge. Der „Wasserweg“ zeigt, welche Pumpe läuft und welche Ventile offen sind. Er liest den gemeldeten Zustand der Geräte und zeigt deshalb auch, was von Hand oder durch andere Automationen eingeschaltet ist, soweit das Gerät in der Integration eingetragen ist. Alle Einzelwerte stehen auf der Seite „Einstellungen“.
+
+## Betriebsarten
+
+| Betriebsart | Zeitplan | Start von Hand |
+|:--|:-:|:-:|
+| Automatik | ja | ja |
+| Manuell | nein | ja |
+| Aus | nein | nein |
+
+- Der Wechsel auf „Aus“ beendet jede laufende Bewässerung des Kreises.
+- Der Wechsel von „Automatik“ auf „Manuell“ beendet eine automatisch gestartete, aber keine von Hand gestartete Bewässerung.
+
+## Freigabelogik
+
+Ein automatischer Start braucht alle aktivierten Kriterien. Sie werden zum geplanten Zeitpunkt geprüft und noch einmal unmittelbar vor dem Öffnen der Ventile, auch nach einer Wartezeit in der Warteschlange.
+
+| Kriterium | Erfüllt, wenn | Von Hand übergehbar |
+|:--|:--|:-:|
+| Globale Freigabe | Hauptschalter an | nein |
+| Betriebsart | „Automatik“, von Hand auch „Manuell“ | nein |
+| Wochentag | global **und** im Kreis ausgewählt | ja |
+| Temperatur | Prognose **über** dem Grenzwert | ja |
+| Niederschlag heute, morgen, letzte 24 h | Wert **unter** dem Grenzwert | ja |
+| Keine Störung | keine gespeicherte Störung | nein |
+| Pumpe und Ventile bereit | alle erreichbar, Pumpe nicht schon eingeschaltet | nein |
+
+- Fehlt der Wert einer aktivierten Prüfung, startet nichts. Deaktivierte Prüfungen blockieren nie und erscheinen als „Nicht berücksichtigt“.
+- Der Sensor **Sperrgrund** zeigt alle zutreffenden Gründe. Das Attribut `kriterien` enthält jedes Kriterium mit Bewertung, Wert und Grenzwert.
+- **Nächster Start** zeigt den geplanten Termin, unabhängig vom Wetter.
+- Ein ausgefallener Termin wird nicht nachgeholt.
+
+## Ablauf und Sicherheit
+
+**Einschalten:** Freigabe prüfen, Ventile öffnen, Bestätigung abwarten, 1 Sekunde warten, Pumpe einschalten, Laufzeit und Verbrauch starten.
+
+**Ausschalten:** Pumpe aus, 1 Sekunde warten, Ventile schließen, Werte speichern. Diese Reihenfolge gilt bei jedem Ende: Zeitablauf, Stopp, Störung, Betriebsartwechsel, Neuladen und Beenden von Home Assistant.
+
+| Ereignis während der Bewässerung | Reaktion |
+|:--|:--|
+| Pumpe oder Ventil nicht erreichbar | Nach der Toleranzzeit beenden, Störung |
+| Ventil schließt unerwartet | Sofort beenden, Störung |
+| Pumpe wird außerhalb der Integration ausgeschaltet | Ventile schließen, Vorgang abgebrochen |
+| Kein, zu hoher oder zu niedriger Durchfluss | Nach Anlauf- und Toleranzzeit beenden, Störung |
+| Maximale Wassermenge oder Laufzeit überschritten | Beenden, Störung |
+| Verbrauchssensor fällt aus | Beenden und Störung nur, wenn eine Grenze davon abhängt, sonst Messung als unvollständig markieren |
+
+**Störungen** bleiben auch über Neustarts gespeichert, bis du sie quittierst oder die eingestellte Zeit für die automatische Rücksetzung abläuft.
+
+**Lässt sich die Pumpe nicht ausschalten,** meldet die Integration eine Störung, schließt die Ventile und wiederholt den Ausschaltbefehl alle 30 Sekunden. Quittieren geht erst, wenn das Ausschalten bestätigt ist.
+
+**Nach einem Neustart** prüft die Integration zuerst alle Pumpen, dann alle Ventile und schaltet ab, was noch läuft. Auf Geräte, die später laden, wartet sie nach dem Start bis zu zwei Minuten. Danach entsteht eine Störung. Bis zum Ende der Prüfung startet nichts. Unterbrochene Vorgänge gelten als abgebrochen und werden nicht fortgesetzt.
+
+## Warteschlange
+
+Standardmäßig läuft immer nur ein Kreis. Überschneiden sich Termine, warten die anderen: höhere Priorität zuerst, sonst in der Reihenfolge der Anforderung. Nach der maximalen Wartezeit verfällt eine Anforderung.
+
+Im gleichzeitigen Betrieb laufen Kreise mit gemeinsamem Zähler, gemeinsamer Pumpe oder gemeinsamem Ventil trotzdem nacheinander.
+
+Eine Bewässerung hat Vorrang vor dem Umpumpen: Braucht sie dieselben Geräte, endet das Umpumpen zuerst. Ohne gemeinsame Geräte läuft beides nebeneinander.
+
+## Fässer
+
+Die Fässer beeinflussen keine Bewässerung. Weder ein leeres oder volles Fass noch ein ausgefallener oder widersprüchlicher Sensor sperrt oder stoppt einen Kreis.
+
+**Eigene Füllstandsrechnung.** Ohne Füllstandsmesser rechnet die Integration vom eingetragenen Startwert aus weiter:
+
+- Bewässerung verringert den Inhalt des Fasses, das beim Kreis unter „Wasser stammt aus“ steht.
+- Umpumpen verringert das eine Fass und erhöht das andere um dieselbe Menge.
+- Die Füllstandssensoren berichtigen den Wert, siehe unten.
+- Regen und Entnahmen mit der Gießkanne kennt die Rechnung nicht. Den Wert stellst du mit „Inhalt richtigstellen“ von Hand nach.
+
+Ein Vorgang ohne Verbrauchssensor verändert den Inhalt nicht.
+
+| Korrektur durch Sensoren | Wirkung am Beispiel eines Schaltpunkts bei 1250 l |
+|:--|:--|
+| Mindestens | Meldet der Sensor Wasser, sind es mindestens 1250 l |
+| Mindestens und höchstens | Zusätzlich: Meldet er kein Wasser, sind es höchstens 1250 l |
+| Keine Korrektur | Sensoren werden nur angezeigt |
+
+**Fass voll.** Meldet der oberste Sensor länger als die Wartezeit Wasser, gilt das Fass als voll. Dann endet das Umpumpen in dieses Fass, die Meldung geht hinaus, und die unter „Zusätzlich ausschalten“ eingetragenen Geräte gehen aus. Geräte, die eine laufende Bewässerung gerade braucht, bleiben an.
+
+- **Füllstandswarnung:** Unter der Warnschwelle schaltet „Füllstand niedrig“ ein. Auf Wunsch kommt eine Benachrichtigung, erneut erst nach deutlichem Anstieg.
+- **Plausibilität:** Gemeldet wird, wenn ein oberer Sensor Wasser erkennt, ein tieferer aber nicht, oder wenn ein gemessener Inhalt nicht zum Schaltpunkt passt. Der Widerspruch muss eine Minute bestehen.
+
+## Umpumpen
+
+Start und Stopp erfolgen über den Schalter `switch.gartenbewaesserung_umpumpen_1_aktiv` oder `_2_aktiv`. Mit „Automatisch starten“ beginnt der Vorgang von selbst, sobald das Ausgangsfass voll wird.
+
+Es gilt dieselbe Reihenfolge wie bei der Bewässerung: Ventile vor Pumpe, beim Beenden Pumpe vor Ventilen. Das Umpumpen endet, wenn
+
+- das Zielfass voll meldet,
+- die längste Dauer erreicht ist,
+- du den Schalter ausschaltest,
+- eine Bewässerung dieselben Geräte braucht oder
+- eine Störung auftritt.
+
+Nicht möglich ist ein Start, wenn das Zielfass voll ist, sein Vollsensor keinen Wert liefert, das andere Umpumpen läuft oder eine Störung gespeichert ist. Hat das Zielfass keinen Vollsensor, begrenzt nur die längste Dauer die Menge. Wetter, Wochentage und die globale Freigabe spielen keine Rolle.
+
+Nach dem Ausschalten wartet die Integration noch auf den letzten Zählerstand, voreingestellt 30 Sekunden. So lange steht „Wird beendet“ im Dashboard, Pumpe und Ventile sind dann schon aus.
+
+## Entitäten
+
+Muster: `sensor.gartenbewaesserung_<name>`, bei Kreisen `sensor.gartenbewaesserung_kreis_1_<name>`, bei Fässern `sensor.gartenbewaesserung_fass_1_<name>`, beim Umpumpen `sensor.gartenbewaesserung_umpumpen_1_<name>`.
+
+### Je Kreis
+
+| Entität | Bedeutung |
+|:--|:--|
+| `select…_betriebsart` | Aus, Automatik, Manuell |
+| `number…_dauer` | Bewässerungsdauer in Minuten, in Schritten von 30 Sekunden, begrenzt durch die Sicherheitslaufzeit |
+| `button…_starten`, `_stoppen`, `_verlaengern`, `_quittieren` | Bedienung |
+| `sensor…_status` | Zustand der Ablaufsteuerung |
+| `sensor…_sperrgrund` | Alle Sperrgründe, Einzelheiten in den Attributen |
+| `sensor…_restzeit`, `_fortschritt`, `_ende` | Laufender Vorgang, alle 5 Sekunden aktualisiert |
+| `sensor…_naechster_start` | Nächster geplanter Termin |
+| `sensor…_verbrauch_aktuell`, `_verbrauch_letzter` | Aktueller und letzter Vorgang |
+| `sensor…_verbrauch_heute`, `_verbrauch_monat`, `_verbrauch_jahr`, `_verbrauch_gesamt` | Summen, geeignet für das Energie-Dashboard |
+| `sensor…_durchfluss`, `_durchfluss_mittel` | Aktuell und Durchschnitt in l/min |
+| `sensor…_letzter_start`, `_letzter_abschluss`, `_letzte_dauer`, `_letztes_ergebnis` | Letzter Vorgang mit Grund |
+| `binary_sensor…_laeuft`, `_freigabe`, `_stoerung` | Läuft, Automatik freigegeben, Störung |
+
+### Zentral
+
+| Entität | Bedeutung |
+|:--|:--|
+| `switch…_freigabe` | Globale Bewässerungsfreigabe |
+| `switch…_wochentag_mo` bis `_so` | Globale Wochentage |
+| `switch…_temperatur_pruefen`, `_regen_heute_pruefen`, `_regen_morgen_pruefen`, `_regen_24h_pruefen` | Wetterprüfungen |
+| `number…_temperatur_min`, `_regen_heute_max`, `_regen_morgen_max`, `_regen_24h_max` | Grenzwerte |
+| `binary_sensor…_temperatur_erfuellt`, `_niederschlag_heute_erfuellt`, `_niederschlag_morgen_erfuellt`, `_niederschlag_24h_erfuellt` | Einzelne Kriterien, Bewertung im Attribut |
+| `binary_sensor…_wochentag_freigegeben` | Wochentag global freigegeben |
+| `binary_sensor…_wetterfreigabe`, `_gesamtfreigabe` | Zusammenfassungen |
+| `binary_sensor…_sammelstoerung` | Störung in mindestens einem Kreis oder beim Umpumpen |
+| `sensor…_wasserweg` | Laufende Pumpe und offene Ventile, Text für Karten im Attribut `anzeige` |
+| `sensor…_sperrgrund`, `_laufender_kreis`, `_wartende_kreise`, `_naechster_start` | Übersicht |
+| `sensor…_temperaturprognose`, `_niederschlag_heute`, `_niederschlag_morgen`, `_niederschlag_24h` | Eingelesene Wetterwerte |
+| `sensor…_verbrauch_heute`, `_verbrauch_monat`, `_verbrauch_jahr`, `_verbrauch_gesamt` | Verbrauch aller Kreise |
+| `sensor…_wasserinhalt_gesamt`, `_kapazitaet_gesamt`, `_fuellstand_gesamt` | Beide Fässer |
+| `button…_alle_stoppen`, `_alle_quittieren` | Zentrale Bedienung |
+
+### Je Fass
+
+| Entität | Bedeutung |
+|:--|:--|
+| `sensor…_inhalt`, `_fuellstand`, `_frei`, `_kapazitaet` | Liter, Prozent, freie Kapazität, Kapazität |
+| `number…_warnschwelle` | Schwelle für die Füllstandswarnung in Litern |
+| `number…_inhalt` | Berechneten Inhalt richtigstellen, nicht mit Füllstandsmesser |
+| `binary_sensor…_fuellstand_niedrig`, `_unplausibel` | Warnungen, nur zur Anzeige |
+| `binary_sensor…_sensor_oben`, `_sensor_mitte`, `_sensor_unten`, `_sensor_voll` | Eingerichtete Füllstandssensoren |
+
+### Je Umpumpvorgang
+
+Die Entitäten erscheinen, sobald eine Pumpe eingerichtet ist.
+
+| Entität | Bedeutung |
+|:--|:--|
+| `switch…_aktiv` | Starten und stoppen |
+| `switch…_autostart` | Automatisch starten, wenn das Ausgangsfass voll ist |
+| `number…_dauer` | Längste Dauer in Minuten |
+| `sensor…_status`, `_restzeit`, `_ende` | Laufender Vorgang |
+| `sensor…_menge_aktuell`, `_menge_letzter` | Liter des laufenden und des letzten Vorgangs |
+| `sensor…_menge_heute`, `_menge_monat`, `_menge_jahr`, `_menge_gesamt` | Summen |
+| `sensor…_letzter_start`, `_letzte_dauer`, `_letztes_ergebnis` | Letzter Vorgang mit Grund |
+| `binary_sensor…_stoerung`, `button…_quittieren` | Störung und Quittierung |
+
+## Testen ohne Wasser
+
+`docs/simulation.yaml` legt simulierte Pumpen, Ventile, Füllstandssensoren, Wetterwerte, einen Wasserzähler und zwei Tageszähler an. Die Anleitung zum Einbinden steht am Anfang der Datei. Wähle danach in der Einrichtung die Entitäten mit „Sim“ im Namen.
+
+| Test | Vorgehen | Erwartung |
+|:--|:--|:--|
+| Reihenfolge | Kreis von Hand starten und stoppen, Verlauf ansehen | Ventile vor Pumpe, Pumpe vor Ventilen, je 1 Sekunde Abstand |
+| Automatik | Startzeit auf in 2 Minuten, Betriebsart Automatik | Start zur eingestellten Zeit |
+| Wetter | „Sim Regen morgen“ auf 12 mm | Kein Start, Sperrgrund sichtbar |
+| Manuell trotz Regen | Bei 12 mm „Starten“ antippen | Bewässerung läuft |
+| Leeres Fass | Während der Bewässerung „Inhalt richtigstellen“ auf 0 l | Warnung am Fass, Bewässerung läuft weiter |
+| Umpumpen | Schalter IBC nach Fass einschalten, nach einer Minute aus | Menge erscheint, ein Fass sinkt, das andere steigt |
+| Fass voll | Beim Umpumpen „Sim Fass voll“ einschalten | Umpumpen endet, Fass steht auf seiner Kapazität |
+| Kein Durchfluss | Grenze setzen, „Sim Durchfluss“ auf 0 | Störung nach Anlauf- und Wartezeit |
+| Warteschlange | Zwei Kreise direkt nacheinander starten | Der zweite wartet |
+| Neustart | Während der Bewässerung neu starten | Pumpe und Ventile aus, Vorgang abgebrochen |
+
+Automatische Tests, Python 3.14 nötig:
+
+```bash
+pip install "pytest-homeassistant[bluetooth]==2026.12.3"
+pytest
+```
+
+## Neue Version veröffentlichen
+
+1. `version` in `manifest.json` erhöhen.
+2. Auf GitHub ein Release mit demselben Namen anlegen, zum Beispiel `v1.4.1`. Ein Tag allein genügt nicht.
+
+## Erweitern
+
+Weitere Kreise oder Fässer brauchen Einträge in `CIRCUIT_IDS` beziehungsweise `TANK_IDS` und `TANK_LEVEL_SENSORS` (`const.py`), einen Schritt mit Vorgaben in `config_flow.py` und den Text in `tools/build_translations.py`. Ablaufsteuerung, Freigabe, Warteschlange und Entitäten arbeiten mit beliebig vielen.
+
+| Datei | Aufgabe |
+|:--|:--|
+| `runner.py` | Gemeinsame Zustandsmaschine für Pumpe und Ventile, Überwachung, Neustartprüfung |
+| `circuit.py`, `transfer.py` | Regeln für Bewässerungskreis und Umpumpen |
+| `refresh.py` | Nächtliches Auffrischen der Tageszähler |
+| `manager.py` | Zeitplan, Warteschlange, volles Fass, Aktualisierung der Entitäten |
+| `release.py` | Freigabekriterien und Sperrgründe |
+| `metering.py` | Verbrauch und Durchfluss |
+| `tanks.py` | Füllstandsrechnung, Plausibilität |
+| `waterway.py` | Anzeige des Wasserwegs |
+| `switching.py` | Schalten mit Rückmeldung |
+| `storage.py` | Gespeicherte Betriebsdaten |
+| `config_flow.py` | Einrichtung und Optionen |
+| `dashboard.py`, `dashboard.yaml` | Eingebautes Dashboard, erzeugt mit `tools/build_dashboard.py` |

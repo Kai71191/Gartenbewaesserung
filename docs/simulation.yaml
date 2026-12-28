@@ -1,0 +1,103 @@
+# Simulierte Bewässerungsanlage zum Testen ohne Wasser und ohne echte Geräte.
+#
+# Nur für Tests. Die Integration selbst braucht kein YAML.
+#
+# Einrichten:
+#   1. Datei nach /config/packages/gartenbewaesserung_simulation.yaml kopieren.
+#   2. In der configuration.yaml unter „homeassistant:“ eintragen:
+#        packages: !include_dir_named packages
+#   3. Home Assistant neu starten.
+#
+# Läuft eine Pumpe bei geöffnetem Ventil, steigt der zugehörige Zähler. Die Menge pro
+# Minute stellt „Sim Durchfluss“ ein. Die beiden Tageszähler springen um Mitternacht
+# auf null. Vollmeldungen schaltest du von Hand.
+
+input_boolean:
+  sim_pumpe_1: { name: Sim Pumpe 1, icon: mdi:pump }
+  sim_pumpe_2: { name: Sim Pumpe 2, icon: mdi:pump }
+  sim_pumpe_3: { name: Sim Pumpe 3, icon: mdi:pump }
+  sim_ventil_1a: { name: Sim Ventil 1a, icon: mdi:valve }
+  sim_ventil_1b: { name: Sim Ventil 1b, icon: mdi:valve }
+  sim_ventil_2a: { name: Sim Ventil 2a, icon: mdi:valve }
+  sim_ventil_3a: { name: Sim Ventil 3a, icon: mdi:valve }
+  sim_pumpe_fass: { name: Sim Pumpe Fass nach IBC, icon: mdi:pump }
+  sim_ventil_fass: { name: Sim Ventil Fass nach IBC, icon: mdi:valve }
+  sim_pumpe_ibc: { name: Sim Pumpe IBC nach Fass, icon: mdi:pump }
+  sim_ventil_ibc: { name: Sim Ventil IBC nach Fass, icon: mdi:valve }
+  sim_ibc_oben: { name: Sim IBC oben, icon: mdi:water }
+  sim_ibc_mitte: { name: Sim IBC Mitte, icon: mdi:water }
+  sim_ibc_unten: { name: Sim IBC unten, icon: mdi:water, initial: true }
+  sim_fass_voll: { name: Sim Fass voll, icon: mdi:water }
+
+input_number:
+  sim_temperatur:
+    { name: Sim Höchsttemperatur, min: -10, max: 45, step: 0.5, unit_of_measurement: "°C", initial: 28 }
+  sim_regen_heute:
+    { name: Sim Regen heute, min: 0, max: 50, step: 0.1, unit_of_measurement: mm, initial: 0 }
+  sim_regen_morgen:
+    { name: Sim Regen morgen, min: 0, max: 50, step: 0.1, unit_of_measurement: mm, initial: 0 }
+  sim_regen_24h:
+    { name: Sim Regen 24 h, min: 0, max: 50, step: 0.1, unit_of_measurement: mm, initial: 0 }
+  sim_zaehler:
+    { name: Sim Wasserzähler, min: 0, max: 1000000, step: 0.001, unit_of_measurement: L, initial: 5000 }
+  sim_tag_fass:
+    { name: Sim Tageszähler Fass nach IBC, min: 0, max: 100000, step: 0.001, unit_of_measurement: L }
+  sim_tag_ibc:
+    { name: Sim Tageszähler IBC nach Fass, min: 0, max: 100000, step: 0.001, unit_of_measurement: L }
+  sim_durchfluss:
+    { name: Sim Durchfluss, min: 0, max: 60, step: 0.5, unit_of_measurement: L/min, initial: 12 }
+
+automation:
+  - id: gartenbewaesserung_simulation
+    alias: Simulation Gartenbewässerung
+    mode: single
+    triggers:
+      - trigger: time_pattern
+        seconds: "/2"
+    actions:
+      - variables:
+          menge: "{{ states('input_number.sim_durchfluss') | float / 30 }}"
+      - if:
+          - condition: template
+            value_template: >
+              {{ (is_state('input_boolean.sim_pumpe_1', 'on')
+                  and (is_state('input_boolean.sim_ventil_1a', 'on')
+                       or is_state('input_boolean.sim_ventil_1b', 'on')))
+                 or (is_state('input_boolean.sim_pumpe_2', 'on')
+                     and is_state('input_boolean.sim_ventil_2a', 'on'))
+                 or (is_state('input_boolean.sim_pumpe_3', 'on')
+                     and is_state('input_boolean.sim_ventil_3a', 'on')) }}
+        then:
+          - action: input_number.set_value
+            target: { entity_id: input_number.sim_zaehler }
+            data:
+              value: "{{ states('input_number.sim_zaehler') | float + menge }}"
+      - if:
+          - condition: state
+            entity_id: [input_boolean.sim_pumpe_fass, input_boolean.sim_ventil_fass]
+            state: "on"
+        then:
+          - action: input_number.set_value
+            target: { entity_id: input_number.sim_tag_fass }
+            data:
+              value: "{{ states('input_number.sim_tag_fass') | float + menge }}"
+      - if:
+          - condition: state
+            entity_id: [input_boolean.sim_pumpe_ibc, input_boolean.sim_ventil_ibc]
+            state: "on"
+        then:
+          - action: input_number.set_value
+            target: { entity_id: input_number.sim_tag_ibc }
+            data:
+              value: "{{ states('input_number.sim_tag_ibc') | float + menge }}"
+
+  - id: gartenbewaesserung_simulation_mitternacht
+    alias: Simulation Tageszähler zurücksetzen
+    triggers:
+      - trigger: time
+        at: "00:00:00"
+    actions:
+      - action: input_number.set_value
+        target:
+          entity_id: [input_number.sim_tag_fass, input_number.sim_tag_ibc]
+        data: { value: 0 }

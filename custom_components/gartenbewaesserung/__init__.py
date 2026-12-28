@@ -1,0 +1,119 @@
+"""Gartenbewässerung für Home Assistant."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+
+from .const import (
+    CONF_CONTENT_ENTITY,
+    CONF_CORRECTION,
+    CONF_NOTIFY_EVENTS,
+    CONF_START_ENTITY,
+    CONFIG_VERSION,
+    DOMAIN,
+    MANUFACTURER,
+    PLATFORMS,
+    SECTION_NOTIFICATIONS,
+    SECTION_TANKS,
+    Correction,
+    NotifyEvent,
+    StopReason,
+)
+from .dashboard import async_update_dashboard
+from .manager import GartenbewaesserungConfigEntry, IrrigationManager
+from .models import IrrigationConfig
+from .storage import IrrigationStore
+
+
+async def async_setup_entry(
+    hass: HomeAssistant, entry: GartenbewaesserungConfigEntry
+) -> bool:
+    """Integration einrichten."""
+    manager = IrrigationManager(hass, entry)
+    entry.runtime_data = manager
+    # Kreise und Fässer verweisen auf dieses Gerät, deshalb zuerst anlegen.
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(DOMAIN, entry.entry_id)},
+        manufacturer=MANUFACTURER,
+        model="Zentrale Steuerung",
+        name=manager.config.general.name,
+        entry_type=dr.DeviceEntryType.SERVICE,
+    )
+    manager.device_id = device.id
+    await manager.async_setup()
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    # Abgewählte Füllstandssensoren und Entitäten früherer Versionen entfernen.
+    registry = er.async_get(hass)
+    for item in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if item.unique_id not in manager.unique_ids:
+            registry.async_remove(item.entity_id)
+    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
+    general = manager.config.general
+    async_update_dashboard(hass, general.name if general.dashboard else None)
+    return True
+
+
+async def async_migrate_entry(
+    hass: HomeAssistant, entry: GartenbewaesserungConfigEntry
+) -> bool:
+    """Einstellungen früherer Versionen übernehmen."""
+    if entry.version > CONFIG_VERSION:
+        return False
+    if entry.version == 1:
+        options = deepcopy(dict(entry.options))
+        for tank in options.get(SECTION_TANKS, {}).values():
+            # Ein Zahlen-Helfer misst nichts. Sein Wert wird Startwert der eigenen
+            # Berechnung, danach wird er nicht mehr gebraucht.
+            content = tank.get(CONF_CONTENT_ENTITY) or ""
+            helper = content.startswith("input_number.")
+            if helper:
+                tank[CONF_START_ENTITY] = tank.pop(CONF_CONTENT_ENTITY)
+            if tank.pop("autokorrektur", False):
+                tank[CONF_CORRECTION] = Correction.BOTH.value
+            else:
+                mode = Correction.OFF if content and not helper else Correction.MIN
+                tank[CONF_CORRECTION] = mode.value
+        # Wer bisher alles gemeldet bekam, bekommt auch die neuen Ereignisse.
+        notify = options.get(SECTION_NOTIFICATIONS, {})
+        new = {NotifyEvent.TANK_FULL, NotifyEvent.TRANSFER}
+        if set(NotifyEvent) - new <= set(notify.get(CONF_NOTIFY_EVENTS, [])):
+            notify[CONF_NOTIFY_EVENTS] = [event.value for event in NotifyEvent]
+        hass.config_entries.async_update_entry(
+            entry, options=options, version=CONFIG_VERSION
+        )
+    return True
+
+
+async def async_unload_entry(
+    hass: HomeAssistant, entry: GartenbewaesserungConfigEntry
+) -> bool:
+    """Integration entladen, laufende Vorgänge vorher kontrolliert beenden."""
+    await entry.runtime_data.async_shutdown(StopReason.UNLOAD)
+    # Beim Neuladen bleibt das Dashboard stehen, sonst verschwände die offene Seite.
+    if entry.disabled_by:
+        async_update_dashboard(hass, None)
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(
+    hass: HomeAssistant, entry: GartenbewaesserungConfigEntry
+) -> None:
+    """Dashboard und gespeicherte Betriebsdaten löschen."""
+    async_update_dashboard(hass, None)
+    await IrrigationStore(hass, entry.entry_id).async_remove()
+
+
+async def _async_options_updated(
+    hass: HomeAssistant, entry: GartenbewaesserungConfigEntry
+) -> None:
+    """Nach Änderungen im Options-Flow neu laden.
+
+    Von Entitäten geänderte Werte hat der Manager schon übernommen.
+    """
+    if entry.runtime_data.config != IrrigationConfig.from_options(entry.options):
+        hass.config_entries.async_schedule_reload(entry.entry_id)

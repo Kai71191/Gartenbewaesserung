@@ -1,0 +1,1600 @@
+{
+  "title": "Gartenbewässerung",
+  "config": {
+    "step": {
+      "allgemein": {
+        "title": "Allgemeine Einstellungen",
+        "description": "Grundeinstellungen für alle Bewässerungskreise.",
+        "data": {
+          "name": "Name",
+          "freigabe": "Globale Bewässerungsfreigabe",
+          "wochentage": "Globale Wochentage",
+          "warteschlange": "Warteschlange",
+          "max_wartezeit": "Maximale Wartezeit",
+          "parallelbetrieb": "Gleichzeitiger Betrieb",
+          "einschaltverzoegerung": "Verzögerung beim Einschalten",
+          "ausschaltverzoegerung": "Verzögerung beim Ausschalten",
+          "schaltbestaetigung": "Zeitlimit für die Schaltbestätigung",
+          "verlaengerung": "Verlängerung",
+          "dashboard": "Dashboard in der Seitenleiste"
+        },
+        "data_description": {
+          "freigabe": "Hauptschalter. Ohne Freigabe startet nichts, auch nicht von Hand.",
+          "wochentage": "An nicht gewählten Tagen startet nichts automatisch.",
+          "warteschlange": "Überschneiden sich Startzeiten, laufen die Kreise nacheinander. Ohne Warteschlange fällt der spätere Start aus.",
+          "max_wartezeit": "Ältere Startanforderungen in der Warteschlange verfallen.",
+          "parallelbetrieb": "Nur für hydraulisch unabhängige Kreise. Kreise mit gemeinsamem Verbrauchssensor, gemeinsamer Pumpe oder gemeinsamem Ventil laufen trotzdem nacheinander.",
+          "einschaltverzoegerung": "Zeit zwischen Öffnen der Ventile und Einschalten der Pumpe.",
+          "ausschaltverzoegerung": "Zeit zwischen Ausschalten der Pumpe und Schließen der Ventile.",
+          "schaltbestaetigung": "So lange darf ein Gerät brauchen, um den neuen Zustand zu melden. Danach gilt der Schaltbefehl als fehlgeschlagen.",
+          "verlaengerung": "Minuten pro Druck auf „Laufzeit verlängern“.",
+          "dashboard": "Legt ein fertiges Dashboard an und hält es bei Updates aktuell."
+        }
+      },
+      "wetter": {
+        "title": "Wetter",
+        "description": "Alle aktivierten Prüfungen müssen erfüllt sein. Fehlt der Wert einer aktivierten Prüfung, startet nichts automatisch.",
+        "data": {
+          "temperatur_pruefen": "Temperatur prüfen",
+          "temperatur_entitaet": "Prognostizierte Tageshöchsttemperatur",
+          "temperatur_min": "Mindesttemperatur",
+          "regen_heute_pruefen": "Niederschlag heute prüfen",
+          "regen_heute_entitaet": "Niederschlagsprognose heute",
+          "regen_heute_max": "Niederschlagsgrenze heute",
+          "regen_morgen_pruefen": "Niederschlag morgen prüfen",
+          "regen_morgen_entitaet": "Niederschlagsprognose morgen",
+          "regen_morgen_max": "Niederschlagsgrenze morgen",
+          "regen_24h_pruefen": "Niederschlag der letzten 24 Stunden prüfen",
+          "regen_24h_entitaet": "Gemessener Niederschlag der letzten 24 Stunden",
+          "regen_24h_max": "Niederschlagsgrenze der letzten 24 Stunden"
+        },
+        "data_description": {
+          "temperatur_entitaet": "Sensor oder Zahlen-Helfer mit dem Wert als Zustand.",
+          "temperatur_min": "Bewässert wird nur, wenn die Prognose darüber liegt.",
+          "regen_heute_entitaet": "Sensor oder Zahlen-Helfer mit dem Wert als Zustand.",
+          "regen_heute_max": "Bewässert wird nur, wenn die Prognose darunter liegt.",
+          "regen_morgen_entitaet": "Sensor oder Zahlen-Helfer mit dem Wert als Zustand.",
+          "regen_24h_entitaet": "Sensor oder Zahlen-Helfer mit dem Wert als Zustand."
+        }
+      },
+      "fass_1": {
+        "title": "Wasserbehälter 1",
+        "description": "Die Fässer dienen nur der Anzeige. Sie sperren und stoppen keine Bewässerung.",
+        "data": {
+          "name": "Name",
+          "kapazitaet": "Kapazität",
+          "startinhalt": "Aktueller Inhalt",
+          "inhalt_entitaet": "Füllstandsmesser (optional)",
+          "warnschwelle": "Füllstandswarnung"
+        },
+        "data_description": {
+          "startinhalt": "Startwert in Litern. Danach rechnet die Integration selbst weiter.",
+          "inhalt_entitaet": "Nur für einen Sensor, der den Inhalt wirklich misst, in Litern, m³ oder Prozent. Leer lassen, damit die Integration selbst rechnet.",
+          "warnschwelle": "Darunter meldet die Integration „Füllstand niedrig“."
+        },
+        "sections": {
+          "voll": {
+            "name": "Wenn das Fass voll ist",
+            "description": "Voll ist das Fass, wenn der oberste Füllstandssensor Wasser meldet.",
+            "data": {
+              "voll_verzoegerung": "Wartezeit",
+              "voll_ausschalten": "Zusätzlich ausschalten"
+            },
+            "data_description": {
+              "voll_verzoegerung": "So lange muss der Sensor Wasser melden.",
+              "voll_ausschalten": "Pumpen und Ventile, die dieses Fass füllen. Sie werden in dieser Reihenfolge ausgeschaltet. Was eine laufende Bewässerung gerade braucht, bleibt an."
+            }
+          },
+          "sensoren": {
+            "name": "Füllstandssensoren (optional)",
+            "description": "Schaltpunkt ist die Wassermenge, ab der der Sensor Wasser meldet.",
+            "data": {
+              "sensor_oben": "Oberer Sensor",
+              "sensor_oben_liter": "Oberer Sensor: Schaltpunkt",
+              "sensor_oben_invertiert": "Oberer Sensor: Meldung umkehren",
+              "sensor_mitte": "Mittlerer Sensor",
+              "sensor_mitte_liter": "Mittlerer Sensor: Schaltpunkt",
+              "sensor_mitte_invertiert": "Mittlerer Sensor: Meldung umkehren",
+              "sensor_unten": "Unterer Sensor",
+              "sensor_unten_liter": "Unterer Sensor: Schaltpunkt",
+              "sensor_unten_invertiert": "Unterer Sensor: Meldung umkehren"
+            },
+            "data_description": {
+              "sensor_oben_invertiert": "Aktivieren, wenn der Sensor „an“ meldet, sobald kein Wasser ansteht.",
+              "sensor_mitte_invertiert": "Aktivieren, wenn der Sensor „an“ meldet, sobald kein Wasser ansteht.",
+              "sensor_unten_invertiert": "Aktivieren, wenn der Sensor „an“ meldet, sobald kein Wasser ansteht."
+            }
+          },
+          "pruefung": {
+            "name": "Plausibilitätsprüfung und Korrektur",
+            "data": {
+              "plausibilitaet": "Plausibilität prüfen",
+              "plausibilitaet_toleranz": "Toleranz",
+              "korrektur": "Korrektur durch die Füllstandssensoren"
+            },
+            "data_description": {
+              "plausibilitaet": "Meldet Widersprüche der Sensoren untereinander und zum gemessenen Inhalt.",
+              "plausibilitaet_toleranz": "Erlaubte Abweichung zwischen Inhalt und Schaltpunkt.",
+              "korrektur": "Mindestens: Meldet ein Sensor Wasser, ist der Inhalt nie kleiner als sein Schaltpunkt. Mindestens und höchstens: Meldet er kein Wasser, ist der Inhalt auch nie größer."
+            }
+          }
+        }
+      },
+      "fass_2": {
+        "title": "Wasserbehälter 2",
+        "description": "Die Fässer dienen nur der Anzeige. Sie sperren und stoppen keine Bewässerung.",
+        "data": {
+          "name": "Name",
+          "kapazitaet": "Kapazität",
+          "startinhalt": "Aktueller Inhalt",
+          "inhalt_entitaet": "Füllstandsmesser (optional)",
+          "warnschwelle": "Füllstandswarnung"
+        },
+        "data_description": {
+          "startinhalt": "Startwert in Litern. Danach rechnet die Integration selbst weiter.",
+          "inhalt_entitaet": "Nur für einen Sensor, der den Inhalt wirklich misst, in Litern, m³ oder Prozent. Leer lassen, damit die Integration selbst rechnet.",
+          "warnschwelle": "Darunter meldet die Integration „Füllstand niedrig“."
+        },
+        "sections": {
+          "voll": {
+            "name": "Wenn das Fass voll ist",
+            "description": "Voll ist das Fass, wenn der oberste Füllstandssensor Wasser meldet.",
+            "data": {
+              "voll_verzoegerung": "Wartezeit",
+              "voll_ausschalten": "Zusätzlich ausschalten"
+            },
+            "data_description": {
+              "voll_verzoegerung": "So lange muss der Sensor Wasser melden.",
+              "voll_ausschalten": "Pumpen und Ventile, die dieses Fass füllen. Sie werden in dieser Reihenfolge ausgeschaltet. Was eine laufende Bewässerung gerade braucht, bleibt an."
+            }
+          },
+          "sensoren": {
+            "name": "Füllstandssensoren (optional)",
+            "description": "Schaltpunkt ist die Wassermenge, ab der der Sensor Wasser meldet.",
+            "data": {
+              "sensor_voll": "Vollsensor",
+              "sensor_voll_liter": "Vollsensor: Schaltpunkt",
+              "sensor_voll_invertiert": "Vollsensor: Meldung umkehren"
+            },
+            "data_description": {
+              "sensor_voll_invertiert": "Aktivieren, wenn der Sensor „an“ meldet, sobald kein Wasser ansteht."
+            }
+          },
+          "pruefung": {
+            "name": "Plausibilitätsprüfung und Korrektur",
+            "data": {
+              "plausibilitaet": "Plausibilität prüfen",
+              "plausibilitaet_toleranz": "Toleranz",
+              "korrektur": "Korrektur durch die Füllstandssensoren"
+            },
+            "data_description": {
+              "plausibilitaet": "Meldet Widersprüche der Sensoren untereinander und zum gemessenen Inhalt.",
+              "plausibilitaet_toleranz": "Erlaubte Abweichung zwischen Inhalt und Schaltpunkt.",
+              "korrektur": "Mindestens: Meldet ein Sensor Wasser, ist der Inhalt nie kleiner als sein Schaltpunkt. Mindestens und höchstens: Meldet er kein Wasser, ist der Inhalt auch nie größer."
+            }
+          }
+        }
+      },
+      "kreis_1": {
+        "title": "Bewässerungskreis 1",
+        "description": "Nicht benötigte Ventile bleiben leer. Wird der Kreis nicht gebraucht, Betriebsart „Aus“ wählen.",
+        "data": {
+          "name": "Name",
+          "betriebsart": "Betriebsart",
+          "pumpe": "Pumpe",
+          "ventil_1": "Ventil 1",
+          "ventil_2": "Ventil 2",
+          "ventil_3": "Ventil 3",
+          "entnahme": "Wasser stammt aus"
+        },
+        "data_description": {
+          "betriebsart": "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von Hand. Aus: kein Start.",
+          "entnahme": "Nur für die Füllstandsanzeige: Der Verbrauch wird von diesem Fass abgezogen. Die Bewässerung hängt nicht davon ab."
+        },
+        "sections": {
+          "zeitplan": {
+            "name": "Zeitplan",
+            "data": {
+              "dauer": "Bewässerungsdauer",
+              "startzeiten": "Startzeiten",
+              "wochentage": "Wochentage dieses Kreises",
+              "prioritaet": "Priorität"
+            },
+            "data_description": {
+              "wochentage": "Zusätzlich muss der Tag global freigegeben sein.",
+              "prioritaet": "Höhere Werte kommen in der Warteschlange zuerst dran."
+            }
+          },
+          "messung": {
+            "name": "Verbrauchsmessung",
+            "description": "Zählt dein Sensor nur die Menge des Tages und beginnt um Mitternacht wieder bei null, wähle „Tageszähler“. Die Liter pro Vorgang rechnet die Integration daraus selbst.",
+            "data": {
+              "messverfahren": "Messverfahren",
+              "verbrauchssensor": "Verbrauchssensor",
+              "liter_pro_impuls": "Liter pro Impuls",
+              "zaehler_nachlauf": "Nachlauf der Messung"
+            },
+            "data_description": {
+              "liter_pro_impuls": "Nur für Impulszähler.",
+              "zaehler_nachlauf": "Wartezeit nach dem Schließen der Ventile, bis der letzte Zählerstand übernommen wird. Bei Zählern, die spät melden, etwa 30 Sekunden."
+            }
+          },
+          "sicherheit": {
+            "name": "Sicherheitsgrenzen",
+            "description": "Leere Felder werden nicht überwacht.",
+            "data": {
+              "max_laufzeit": "Maximale Sicherheitslaufzeit",
+              "max_menge": "Maximale Wassermenge pro Vorgang",
+              "durchfluss_min": "Minimaler Durchfluss",
+              "durchfluss_max": "Maximaler Durchfluss",
+              "durchfluss_toleranz": "Toleranzzeit für den Durchfluss",
+              "kein_durchfluss_zeit": "Störung ohne Durchfluss nach",
+              "anlaufzeit": "Anlaufzeit",
+              "sensorausfall_zeit": "Toleranzzeit bei Ausfall",
+              "stoerung_autoreset": "Störung automatisch zurücksetzen nach"
+            },
+            "data_description": {
+              "max_laufzeit": "Gilt immer, auch bei Start von Hand und Verlängerung.",
+              "durchfluss_toleranz": "So lange darf der Durchfluss außerhalb der Grenzen liegen.",
+              "kein_durchfluss_zeit": "Muss länger sein als der Abstand zwischen zwei Meldungen des Zählers.",
+              "anlaufzeit": "So lange wird der Durchfluss nach dem Pumpenstart nicht geprüft.",
+              "sensorausfall_zeit": "So lange dürfen Pumpe, Ventile oder Sensoren während des Betriebs nicht erreichbar sein.",
+              "stoerung_autoreset": "Leer lassen, damit Störungen bis zur Quittierung bestehen bleiben."
+            }
+          },
+          "eigenes_wetter": {
+            "name": "Eigene Wettergrenzwerte",
+            "description": "Leere Felder übernehmen den zentralen Grenzwert.",
+            "data": {
+              "eigene_grenzwerte": "Eigene Grenzwerte verwenden",
+              "temperatur_min": "Mindesttemperatur",
+              "regen_heute_max": "Niederschlagsgrenze heute",
+              "regen_morgen_modus": "Niederschlag morgen prüfen",
+              "regen_morgen_max": "Niederschlagsgrenze morgen",
+              "regen_24h_max": "Niederschlagsgrenze der letzten 24 Stunden"
+            }
+          }
+        }
+      },
+      "kreis_2": {
+        "title": "Bewässerungskreis 2",
+        "description": "Nicht benötigte Ventile bleiben leer. Wird der Kreis nicht gebraucht, Betriebsart „Aus“ wählen.",
+        "data": {
+          "name": "Name",
+          "betriebsart": "Betriebsart",
+          "pumpe": "Pumpe",
+          "ventil_1": "Ventil 1",
+          "ventil_2": "Ventil 2",
+          "ventil_3": "Ventil 3",
+          "entnahme": "Wasser stammt aus"
+        },
+        "data_description": {
+          "betriebsart": "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von Hand. Aus: kein Start.",
+          "entnahme": "Nur für die Füllstandsanzeige: Der Verbrauch wird von diesem Fass abgezogen. Die Bewässerung hängt nicht davon ab."
+        },
+        "sections": {
+          "zeitplan": {
+            "name": "Zeitplan",
+            "data": {
+              "dauer": "Bewässerungsdauer",
+              "startzeiten": "Startzeiten",
+              "wochentage": "Wochentage dieses Kreises",
+              "prioritaet": "Priorität"
+            },
+            "data_description": {
+              "wochentage": "Zusätzlich muss der Tag global freigegeben sein.",
+              "prioritaet": "Höhere Werte kommen in der Warteschlange zuerst dran."
+            }
+          },
+          "messung": {
+            "name": "Verbrauchsmessung",
+            "description": "Zählt dein Sensor nur die Menge des Tages und beginnt um Mitternacht wieder bei null, wähle „Tageszähler“. Die Liter pro Vorgang rechnet die Integration daraus selbst.",
+            "data": {
+              "messverfahren": "Messverfahren",
+              "verbrauchssensor": "Verbrauchssensor",
+              "liter_pro_impuls": "Liter pro Impuls",
+              "zaehler_nachlauf": "Nachlauf der Messung"
+            },
+            "data_description": {
+              "liter_pro_impuls": "Nur für Impulszähler.",
+              "zaehler_nachlauf": "Wartezeit nach dem Schließen der Ventile, bis der letzte Zählerstand übernommen wird. Bei Zählern, die spät melden, etwa 30 Sekunden."
+            }
+          },
+          "sicherheit": {
+            "name": "Sicherheitsgrenzen",
+            "description": "Leere Felder werden nicht überwacht.",
+            "data": {
+              "max_laufzeit": "Maximale Sicherheitslaufzeit",
+              "max_menge": "Maximale Wassermenge pro Vorgang",
+              "durchfluss_min": "Minimaler Durchfluss",
+              "durchfluss_max": "Maximaler Durchfluss",
+              "durchfluss_toleranz": "Toleranzzeit für den Durchfluss",
+              "kein_durchfluss_zeit": "Störung ohne Durchfluss nach",
+              "anlaufzeit": "Anlaufzeit",
+              "sensorausfall_zeit": "Toleranzzeit bei Ausfall",
+              "stoerung_autoreset": "Störung automatisch zurücksetzen nach"
+            },
+            "data_description": {
+              "max_laufzeit": "Gilt immer, auch bei Start von Hand und Verlängerung.",
+              "durchfluss_toleranz": "So lange darf der Durchfluss außerhalb der Grenzen liegen.",
+              "kein_durchfluss_zeit": "Muss länger sein als der Abstand zwischen zwei Meldungen des Zählers.",
+              "anlaufzeit": "So lange wird der Durchfluss nach dem Pumpenstart nicht geprüft.",
+              "sensorausfall_zeit": "So lange dürfen Pumpe, Ventile oder Sensoren während des Betriebs nicht erreichbar sein.",
+              "stoerung_autoreset": "Leer lassen, damit Störungen bis zur Quittierung bestehen bleiben."
+            }
+          },
+          "eigenes_wetter": {
+            "name": "Eigene Wettergrenzwerte",
+            "description": "Leere Felder übernehmen den zentralen Grenzwert.",
+            "data": {
+              "eigene_grenzwerte": "Eigene Grenzwerte verwenden",
+              "temperatur_min": "Mindesttemperatur",
+              "regen_heute_max": "Niederschlagsgrenze heute",
+              "regen_morgen_modus": "Niederschlag morgen prüfen",
+              "regen_morgen_max": "Niederschlagsgrenze morgen",
+              "regen_24h_max": "Niederschlagsgrenze der letzten 24 Stunden"
+            }
+          }
+        }
+      },
+      "kreis_3": {
+        "title": "Bewässerungskreis 3",
+        "description": "Nicht benötigte Ventile bleiben leer. Wird der Kreis nicht gebraucht, Betriebsart „Aus“ wählen.",
+        "data": {
+          "name": "Name",
+          "betriebsart": "Betriebsart",
+          "pumpe": "Pumpe",
+          "ventil_1": "Ventil 1",
+          "ventil_2": "Ventil 2",
+          "ventil_3": "Ventil 3",
+          "entnahme": "Wasser stammt aus"
+        },
+        "data_description": {
+          "betriebsart": "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von Hand. Aus: kein Start.",
+          "entnahme": "Nur für die Füllstandsanzeige: Der Verbrauch wird von diesem Fass abgezogen. Die Bewässerung hängt nicht davon ab."
+        },
+        "sections": {
+          "zeitplan": {
+            "name": "Zeitplan",
+            "data": {
+              "dauer": "Bewässerungsdauer",
+              "startzeiten": "Startzeiten",
+              "wochentage": "Wochentage dieses Kreises",
+              "prioritaet": "Priorität"
+            },
+            "data_description": {
+              "wochentage": "Zusätzlich muss der Tag global freigegeben sein.",
+              "prioritaet": "Höhere Werte kommen in der Warteschlange zuerst dran."
+            }
+          },
+          "messung": {
+            "name": "Verbrauchsmessung",
+            "description": "Zählt dein Sensor nur die Menge des Tages und beginnt um Mitternacht wieder bei null, wähle „Tageszähler“. Die Liter pro Vorgang rechnet die Integration daraus selbst.",
+            "data": {
+              "messverfahren": "Messverfahren",
+              "verbrauchssensor": "Verbrauchssensor",
+              "liter_pro_impuls": "Liter pro Impuls",
+              "zaehler_nachlauf": "Nachlauf der Messung"
+            },
+            "data_description": {
+              "liter_pro_impuls": "Nur für Impulszähler.",
+              "zaehler_nachlauf": "Wartezeit nach dem Schließen der Ventile, bis der letzte Zählerstand übernommen wird. Bei Zählern, die spät melden, etwa 30 Sekunden."
+            }
+          },
+          "sicherheit": {
+            "name": "Sicherheitsgrenzen",
+            "description": "Leere Felder werden nicht überwacht.",
+            "data": {
+              "max_laufzeit": "Maximale Sicherheitslaufzeit",
+              "max_menge": "Maximale Wassermenge pro Vorgang",
+              "durchfluss_min": "Minimaler Durchfluss",
+              "durchfluss_max": "Maximaler Durchfluss",
+              "durchfluss_toleranz": "Toleranzzeit für den Durchfluss",
+              "kein_durchfluss_zeit": "Störung ohne Durchfluss nach",
+              "anlaufzeit": "Anlaufzeit",
+              "sensorausfall_zeit": "Toleranzzeit bei Ausfall",
+              "stoerung_autoreset": "Störung automatisch zurücksetzen nach"
+            },
+            "data_description": {
+              "max_laufzeit": "Gilt immer, auch bei Start von Hand und Verlängerung.",
+              "durchfluss_toleranz": "So lange darf der Durchfluss außerhalb der Grenzen liegen.",
+              "kein_durchfluss_zeit": "Muss länger sein als der Abstand zwischen zwei Meldungen des Zählers.",
+              "anlaufzeit": "So lange wird der Durchfluss nach dem Pumpenstart nicht geprüft.",
+              "sensorausfall_zeit": "So lange dürfen Pumpe, Ventile oder Sensoren während des Betriebs nicht erreichbar sein.",
+              "stoerung_autoreset": "Leer lassen, damit Störungen bis zur Quittierung bestehen bleiben."
+            }
+          },
+          "eigenes_wetter": {
+            "name": "Eigene Wettergrenzwerte",
+            "description": "Leere Felder übernehmen den zentralen Grenzwert.",
+            "data": {
+              "eigene_grenzwerte": "Eigene Grenzwerte verwenden",
+              "temperatur_min": "Mindesttemperatur",
+              "regen_heute_max": "Niederschlagsgrenze heute",
+              "regen_morgen_modus": "Niederschlag morgen prüfen",
+              "regen_morgen_max": "Niederschlagsgrenze morgen",
+              "regen_24h_max": "Niederschlagsgrenze der letzten 24 Stunden"
+            }
+          }
+        }
+      },
+      "umpumpen_1": {
+        "title": "Umpumpen 1",
+        "description": "Pumpt Wasser von einem Fass ins andere und hört auf, wenn das Zielfass voll ist. Ohne Pumpe bleibt die Funktion ungenutzt. Braucht eine Bewässerung dieselben Geräte, hat sie Vorrang.",
+        "data": {
+          "name": "Name",
+          "von": "Von",
+          "nach": "Nach",
+          "pumpe": "Pumpe",
+          "ventil_1": "Ventil 1",
+          "ventil_2": "Ventil 2",
+          "ventil_3": "Ventil 3",
+          "dauer": "Längste Dauer",
+          "autostart": "Automatisch starten"
+        },
+        "data_description": {
+          "dauer": "Danach endet das Umpumpen in jedem Fall.",
+          "autostart": "Beginnt von selbst, sobald das Ausgangsfass voll ist."
+        },
+        "sections": {
+          "messung": {
+            "name": "Verbrauchsmessung",
+            "description": "Zählt dein Sensor nur die Menge des Tages und beginnt um Mitternacht wieder bei null, wähle „Tageszähler“. Die Liter pro Vorgang rechnet die Integration daraus selbst.",
+            "data": {
+              "messverfahren": "Messverfahren",
+              "verbrauchssensor": "Verbrauchssensor",
+              "liter_pro_impuls": "Liter pro Impuls",
+              "zaehler_nachlauf": "Nachlauf der Messung"
+            },
+            "data_description": {
+              "liter_pro_impuls": "Nur für Impulszähler.",
+              "zaehler_nachlauf": "Wartezeit nach dem Schließen der Ventile, bis der letzte Zählerstand übernommen wird. Bei Zählern, die spät melden, etwa 30 Sekunden."
+            }
+          },
+          "sicherheit": {
+            "name": "Sicherheitsgrenzen",
+            "description": "Leere Felder werden nicht überwacht.",
+            "data": {
+              "kein_durchfluss_zeit": "Störung ohne Durchfluss nach",
+              "anlaufzeit": "Anlaufzeit",
+              "sensorausfall_zeit": "Toleranzzeit bei Ausfall",
+              "stoerung_autoreset": "Störung automatisch zurücksetzen nach"
+            },
+            "data_description": {
+              "kein_durchfluss_zeit": "Muss länger sein als der Abstand zwischen zwei Meldungen des Zählers.",
+              "anlaufzeit": "So lange wird der Durchfluss nach dem Pumpenstart nicht geprüft.",
+              "sensorausfall_zeit": "So lange dürfen Pumpe, Ventile oder Sensoren während des Betriebs nicht erreichbar sein.",
+              "stoerung_autoreset": "Leer lassen, damit Störungen bis zur Quittierung bestehen bleiben."
+            }
+          }
+        }
+      },
+      "umpumpen_2": {
+        "title": "Umpumpen 2",
+        "description": "Pumpt Wasser von einem Fass ins andere und hört auf, wenn das Zielfass voll ist. Ohne Pumpe bleibt die Funktion ungenutzt. Braucht eine Bewässerung dieselben Geräte, hat sie Vorrang.",
+        "data": {
+          "name": "Name",
+          "von": "Von",
+          "nach": "Nach",
+          "pumpe": "Pumpe",
+          "ventil_1": "Ventil 1",
+          "ventil_2": "Ventil 2",
+          "ventil_3": "Ventil 3",
+          "dauer": "Längste Dauer",
+          "autostart": "Automatisch starten"
+        },
+        "data_description": {
+          "dauer": "Danach endet das Umpumpen in jedem Fall.",
+          "autostart": "Beginnt von selbst, sobald das Ausgangsfass voll ist."
+        },
+        "sections": {
+          "messung": {
+            "name": "Verbrauchsmessung",
+            "description": "Zählt dein Sensor nur die Menge des Tages und beginnt um Mitternacht wieder bei null, wähle „Tageszähler“. Die Liter pro Vorgang rechnet die Integration daraus selbst.",
+            "data": {
+              "messverfahren": "Messverfahren",
+              "verbrauchssensor": "Verbrauchssensor",
+              "liter_pro_impuls": "Liter pro Impuls",
+              "zaehler_nachlauf": "Nachlauf der Messung"
+            },
+            "data_description": {
+              "liter_pro_impuls": "Nur für Impulszähler.",
+              "zaehler_nachlauf": "Wartezeit nach dem Schließen der Ventile, bis der letzte Zählerstand übernommen wird. Bei Zählern, die spät melden, etwa 30 Sekunden."
+            }
+          },
+          "sicherheit": {
+            "name": "Sicherheitsgrenzen",
+            "description": "Leere Felder werden nicht überwacht.",
+            "data": {
+              "kein_durchfluss_zeit": "Störung ohne Durchfluss nach",
+              "anlaufzeit": "Anlaufzeit",
+              "sensorausfall_zeit": "Toleranzzeit bei Ausfall",
+              "stoerung_autoreset": "Störung automatisch zurücksetzen nach"
+            },
+            "data_description": {
+              "kein_durchfluss_zeit": "Muss länger sein als der Abstand zwischen zwei Meldungen des Zählers.",
+              "anlaufzeit": "So lange wird der Durchfluss nach dem Pumpenstart nicht geprüft.",
+              "sensorausfall_zeit": "So lange dürfen Pumpe, Ventile oder Sensoren während des Betriebs nicht erreichbar sein.",
+              "stoerung_autoreset": "Leer lassen, damit Störungen bis zur Quittierung bestehen bleiben."
+            }
+          }
+        }
+      },
+      "zaehler": {
+        "title": "Tageszähler auffrischen",
+        "description": "Manche Ventile melden den zurückgesetzten Tageszähler erst beim nächsten Schalten. Die Integration öffnet sie deshalb nachts kurz, ohne eine Pumpe einzuschalten.",
+        "data": {
+          "auffrischen": "Jede Nacht auffrischen",
+          "uhrzeit": "Uhrzeit",
+          "ventile": "Ventile",
+          "oeffnungszeit": "Öffnungszeit"
+        },
+        "data_description": {
+          "ventile": "Offene und gerade benutzte Ventile werden ausgelassen."
+        }
+      },
+      "benachrichtigungen": {
+        "title": "Benachrichtigungen",
+        "description": "Drei Wege, die sich einzeln einstellen lassen.",
+        "data": {
+          "aktiv": "Push-Nachrichten senden",
+          "ziele": "Empfänger",
+          "ereignisse": "Push-Nachricht bei"
+        },
+        "data_description": {
+          "ziele": "Benachrichtigungsdienste und -entitäten aus Home Assistant."
+        },
+        "sections": {
+          "durchsage": {
+            "name": "Durchsage",
+            "description": "Lautsprecher, zum Beispiel Alexa. Vorgelesen wird ein Satz.",
+            "data": {
+              "durchsage_ziele": "Lautsprecher",
+              "durchsage_von": "Frühestens",
+              "durchsage_bis": "Spätestens",
+              "durchsage_ereignisse": "Durchsage bei"
+            }
+          },
+          "in_ha": {
+            "name": "Meldung in Home Assistant",
+            "description": "Erscheint unter der Glocke in der Seitenleiste.",
+            "data": {
+              "ha_ereignisse": "Meldung bei"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "entity_required": "Für eine aktivierte Prüfung wird eine Entität benötigt.",
+      "warn_too_high": "Die Füllstandswarnung liegt über der Kapazität des Fasses.",
+      "point_too_high": "Ein Schaltpunkt liegt über der Kapazität des Fasses.",
+      "point_order": "Die Schaltpunkte passen nicht zur Reihenfolge der Sensoren: oben muss größer als Mitte, Mitte größer als unten sein.",
+      "same_tank": "Ausgangsfass und Zielfass müssen verschieden sein.",
+      "transfer_pump_required": "Bitte eine Pumpe auswählen oder die Ventile leeren.",
+      "valves_required": "Bitte mindestens ein Ventil auswählen.",
+      "invalid_time": "Eine Startzeit ist ungültig.",
+      "pump_required": "Bitte eine Pumpe auswählen oder die Betriebsart auf „Aus“ stellen.",
+      "duplicate_entity": "Pumpe und Ventile müssen verschiedene Entitäten sein.",
+      "duration_too_long": "Die Bewässerungsdauer ist länger als die maximale Sicherheitslaufzeit.",
+      "meter_incomplete": "Für die Verbrauchsmessung bitte Messverfahren und Verbrauchssensor angeben oder beides leer lassen.",
+      "meter_unit": "Die Maßeinheit des Verbrauchssensors passt nicht zum Messverfahren. Zähler: zum Beispiel l oder m³, Durchfluss: zum Beispiel l/min oder m³/h.",
+      "limit_without_meter": "Wassermenge und Durchfluss lassen sich nur mit einem Verbrauchssensor überwachen.",
+      "flow_limits": "Der minimale Durchfluss muss kleiner als der maximale sein.",
+      "target_required": "Bitte mindestens einen Empfänger auswählen."
+    },
+    "abort": {
+      "single_instance_allowed": "Die Gartenbewässerung ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Gartenbewässerung konfigurieren",
+        "description": "Jeder Bereich wird einzeln gespeichert. Beim Speichern wird eine laufende Bewässerung kontrolliert beendet."
+      },
+      "allgemein": {
+        "title": "Allgemeine Einstellungen",
+        "description": "Grundeinstellungen für alle Bewässerungskreise.",
+        "data": {
+          "name": "Name",
+          "freigabe": "Globale Bewässerungsfreigabe",
+          "wochentage": "Globale Wochentage",
+          "warteschlange": "Warteschlange",
+          "max_wartezeit": "Maximale Wartezeit",
+          "parallelbetrieb": "Gleichzeitiger Betrieb",
+          "einschaltverzoegerung": "Verzögerung beim Einschalten",
+          "ausschaltverzoegerung": "Verzögerung beim Ausschalten",
+          "schaltbestaetigung": "Zeitlimit für die Schaltbestätigung",
+          "verlaengerung": "Verlängerung",
+          "dashboard": "Dashboard in der Seitenleiste"
+        },
+        "data_description": {
+          "freigabe": "Hauptschalter. Ohne Freigabe startet nichts, auch nicht von Hand.",
+          "wochentage": "An nicht gewählten Tagen startet nichts automatisch.",
+          "warteschlange": "Überschneiden sich Startzeiten, laufen die Kreise nacheinander. Ohne Warteschlange fällt der spätere Start aus.",
+          "max_wartezeit": "Ältere Startanforderungen in der Warteschlange verfallen.",
+          "parallelbetrieb": "Nur für hydraulisch unabhängige Kreise. Kreise mit gemeinsamem Verbrauchssensor, gemeinsamer Pumpe oder gemeinsamem Ventil laufen trotzdem nacheinander.",
+          "einschaltverzoegerung": "Zeit zwischen Öffnen der Ventile und Einschalten der Pumpe.",
+          "ausschaltverzoegerung": "Zeit zwischen Ausschalten der Pumpe und Schließen der Ventile.",
+          "schaltbestaetigung": "So lange darf ein Gerät brauchen, um den neuen Zustand zu melden. Danach gilt der Schaltbefehl als fehlgeschlagen.",
+          "verlaengerung": "Minuten pro Druck auf „Laufzeit verlängern“.",
+          "dashboard": "Legt ein fertiges Dashboard an und hält es bei Updates aktuell."
+        }
+      },
+      "wetter": {
+        "title": "Wetter",
+        "description": "Alle aktivierten Prüfungen müssen erfüllt sein. Fehlt der Wert einer aktivierten Prüfung, startet nichts automatisch.",
+        "data": {
+          "temperatur_pruefen": "Temperatur prüfen",
+          "temperatur_entitaet": "Prognostizierte Tageshöchsttemperatur",
+          "temperatur_min": "Mindesttemperatur",
+          "regen_heute_pruefen": "Niederschlag heute prüfen",
+          "regen_heute_entitaet": "Niederschlagsprognose heute",
+          "regen_heute_max": "Niederschlagsgrenze heute",
+          "regen_morgen_pruefen": "Niederschlag morgen prüfen",
+          "regen_morgen_entitaet": "Niederschlagsprognose morgen",
+          "regen_morgen_max": "Niederschlagsgrenze morgen",
+          "regen_24h_pruefen": "Niederschlag der letzten 24 Stunden prüfen",
+          "regen_24h_entitaet": "Gemessener Niederschlag der letzten 24 Stunden",
+          "regen_24h_max": "Niederschlagsgrenze der letzten 24 Stunden"
+        },
+        "data_description": {
+          "temperatur_entitaet": "Sensor oder Zahlen-Helfer mit dem Wert als Zustand.",
+          "temperatur_min": "Bewässert wird nur, wenn die Prognose darüber liegt.",
+          "regen_heute_entitaet": "Sensor oder Zahlen-Helfer mit dem Wert als Zustand.",
+          "regen_heute_max": "Bewässert wird nur, wenn die Prognose darunter liegt.",
+          "regen_morgen_entitaet": "Sensor oder Zahlen-Helfer mit dem Wert als Zustand.",
+          "regen_24h_entitaet": "Sensor oder Zahlen-Helfer mit dem Wert als Zustand."
+        }
+      },
+      "fass_1": {
+        "title": "Wasserbehälter 1",
+        "description": "Die Fässer dienen nur der Anzeige. Sie sperren und stoppen keine Bewässerung.",
+        "data": {
+          "name": "Name",
+          "kapazitaet": "Kapazität",
+          "startinhalt": "Aktueller Inhalt",
+          "inhalt_entitaet": "Füllstandsmesser (optional)",
+          "warnschwelle": "Füllstandswarnung"
+        },
+        "data_description": {
+          "startinhalt": "Startwert in Litern. Danach rechnet die Integration selbst weiter.",
+          "inhalt_entitaet": "Nur für einen Sensor, der den Inhalt wirklich misst, in Litern, m³ oder Prozent. Leer lassen, damit die Integration selbst rechnet.",
+          "warnschwelle": "Darunter meldet die Integration „Füllstand niedrig“."
+        },
+        "sections": {
+          "voll": {
+            "name": "Wenn das Fass voll ist",
+            "description": "Voll ist das Fass, wenn der oberste Füllstandssensor Wasser meldet.",
+            "data": {
+              "voll_verzoegerung": "Wartezeit",
+              "voll_ausschalten": "Zusätzlich ausschalten"
+            },
+            "data_description": {
+              "voll_verzoegerung": "So lange muss der Sensor Wasser melden.",
+              "voll_ausschalten": "Pumpen und Ventile, die dieses Fass füllen. Sie werden in dieser Reihenfolge ausgeschaltet. Was eine laufende Bewässerung gerade braucht, bleibt an."
+            }
+          },
+          "sensoren": {
+            "name": "Füllstandssensoren (optional)",
+            "description": "Schaltpunkt ist die Wassermenge, ab der der Sensor Wasser meldet.",
+            "data": {
+              "sensor_oben": "Oberer Sensor",
+              "sensor_oben_liter": "Oberer Sensor: Schaltpunkt",
+              "sensor_oben_invertiert": "Oberer Sensor: Meldung umkehren",
+              "sensor_mitte": "Mittlerer Sensor",
+              "sensor_mitte_liter": "Mittlerer Sensor: Schaltpunkt",
+              "sensor_mitte_invertiert": "Mittlerer Sensor: Meldung umkehren",
+              "sensor_unten": "Unterer Sensor",
+              "sensor_unten_liter": "Unterer Sensor: Schaltpunkt",
+              "sensor_unten_invertiert": "Unterer Sensor: Meldung umkehren"
+            },
+            "data_description": {
+              "sensor_oben_invertiert": "Aktivieren, wenn der Sensor „an“ meldet, sobald kein Wasser ansteht.",
+              "sensor_mitte_invertiert": "Aktivieren, wenn der Sensor „an“ meldet, sobald kein Wasser ansteht.",
+              "sensor_unten_invertiert": "Aktivieren, wenn der Sensor „an“ meldet, sobald kein Wasser ansteht."
+            }
+          },
+          "pruefung": {
+            "name": "Plausibilitätsprüfung und Korrektur",
+            "data": {
+              "plausibilitaet": "Plausibilität prüfen",
+              "plausibilitaet_toleranz": "Toleranz",
+              "korrektur": "Korrektur durch die Füllstandssensoren"
+            },
+            "data_description": {
+              "plausibilitaet": "Meldet Widersprüche der Sensoren untereinander und zum gemessenen Inhalt.",
+              "plausibilitaet_toleranz": "Erlaubte Abweichung zwischen Inhalt und Schaltpunkt.",
+              "korrektur": "Mindestens: Meldet ein Sensor Wasser, ist der Inhalt nie kleiner als sein Schaltpunkt. Mindestens und höchstens: Meldet er kein Wasser, ist der Inhalt auch nie größer."
+            }
+          }
+        }
+      },
+      "fass_2": {
+        "title": "Wasserbehälter 2",
+        "description": "Die Fässer dienen nur der Anzeige. Sie sperren und stoppen keine Bewässerung.",
+        "data": {
+          "name": "Name",
+          "kapazitaet": "Kapazität",
+          "startinhalt": "Aktueller Inhalt",
+          "inhalt_entitaet": "Füllstandsmesser (optional)",
+          "warnschwelle": "Füllstandswarnung"
+        },
+        "data_description": {
+          "startinhalt": "Startwert in Litern. Danach rechnet die Integration selbst weiter.",
+          "inhalt_entitaet": "Nur für einen Sensor, der den Inhalt wirklich misst, in Litern, m³ oder Prozent. Leer lassen, damit die Integration selbst rechnet.",
+          "warnschwelle": "Darunter meldet die Integration „Füllstand niedrig“."
+        },
+        "sections": {
+          "voll": {
+            "name": "Wenn das Fass voll ist",
+            "description": "Voll ist das Fass, wenn der oberste Füllstandssensor Wasser meldet.",
+            "data": {
+              "voll_verzoegerung": "Wartezeit",
+              "voll_ausschalten": "Zusätzlich ausschalten"
+            },
+            "data_description": {
+              "voll_verzoegerung": "So lange muss der Sensor Wasser melden.",
+              "voll_ausschalten": "Pumpen und Ventile, die dieses Fass füllen. Sie werden in dieser Reihenfolge ausgeschaltet. Was eine laufende Bewässerung gerade braucht, bleibt an."
+            }
+          },
+          "sensoren": {
+            "name": "Füllstandssensoren (optional)",
+            "description": "Schaltpunkt ist die Wassermenge, ab der der Sensor Wasser meldet.",
+            "data": {
+              "sensor_voll": "Vollsensor",
+              "sensor_voll_liter": "Vollsensor: Schaltpunkt",
+              "sensor_voll_invertiert": "Vollsensor: Meldung umkehren"
+            },
+            "data_description": {
+              "sensor_voll_invertiert": "Aktivieren, wenn der Sensor „an“ meldet, sobald kein Wasser ansteht."
+            }
+          },
+          "pruefung": {
+            "name": "Plausibilitätsprüfung und Korrektur",
+            "data": {
+              "plausibilitaet": "Plausibilität prüfen",
+              "plausibilitaet_toleranz": "Toleranz",
+              "korrektur": "Korrektur durch die Füllstandssensoren"
+            },
+            "data_description": {
+              "plausibilitaet": "Meldet Widersprüche der Sensoren untereinander und zum gemessenen Inhalt.",
+              "plausibilitaet_toleranz": "Erlaubte Abweichung zwischen Inhalt und Schaltpunkt.",
+              "korrektur": "Mindestens: Meldet ein Sensor Wasser, ist der Inhalt nie kleiner als sein Schaltpunkt. Mindestens und höchstens: Meldet er kein Wasser, ist der Inhalt auch nie größer."
+            }
+          }
+        }
+      },
+      "kreis_1": {
+        "title": "Bewässerungskreis 1",
+        "description": "Nicht benötigte Ventile bleiben leer. Wird der Kreis nicht gebraucht, Betriebsart „Aus“ wählen.",
+        "data": {
+          "name": "Name",
+          "betriebsart": "Betriebsart",
+          "pumpe": "Pumpe",
+          "ventil_1": "Ventil 1",
+          "ventil_2": "Ventil 2",
+          "ventil_3": "Ventil 3",
+          "entnahme": "Wasser stammt aus"
+        },
+        "data_description": {
+          "betriebsart": "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von Hand. Aus: kein Start.",
+          "entnahme": "Nur für die Füllstandsanzeige: Der Verbrauch wird von diesem Fass abgezogen. Die Bewässerung hängt nicht davon ab."
+        },
+        "sections": {
+          "zeitplan": {
+            "name": "Zeitplan",
+            "data": {
+              "dauer": "Bewässerungsdauer",
+              "startzeiten": "Startzeiten",
+              "wochentage": "Wochentage dieses Kreises",
+              "prioritaet": "Priorität"
+            },
+            "data_description": {
+              "wochentage": "Zusätzlich muss der Tag global freigegeben sein.",
+              "prioritaet": "Höhere Werte kommen in der Warteschlange zuerst dran."
+            }
+          },
+          "messung": {
+            "name": "Verbrauchsmessung",
+            "description": "Zählt dein Sensor nur die Menge des Tages und beginnt um Mitternacht wieder bei null, wähle „Tageszähler“. Die Liter pro Vorgang rechnet die Integration daraus selbst.",
+            "data": {
+              "messverfahren": "Messverfahren",
+              "verbrauchssensor": "Verbrauchssensor",
+              "liter_pro_impuls": "Liter pro Impuls",
+              "zaehler_nachlauf": "Nachlauf der Messung"
+            },
+            "data_description": {
+              "liter_pro_impuls": "Nur für Impulszähler.",
+              "zaehler_nachlauf": "Wartezeit nach dem Schließen der Ventile, bis der letzte Zählerstand übernommen wird. Bei Zählern, die spät melden, etwa 30 Sekunden."
+            }
+          },
+          "sicherheit": {
+            "name": "Sicherheitsgrenzen",
+            "description": "Leere Felder werden nicht überwacht.",
+            "data": {
+              "max_laufzeit": "Maximale Sicherheitslaufzeit",
+              "max_menge": "Maximale Wassermenge pro Vorgang",
+              "durchfluss_min": "Minimaler Durchfluss",
+              "durchfluss_max": "Maximaler Durchfluss",
+              "durchfluss_toleranz": "Toleranzzeit für den Durchfluss",
+              "kein_durchfluss_zeit": "Störung ohne Durchfluss nach",
+              "anlaufzeit": "Anlaufzeit",
+              "sensorausfall_zeit": "Toleranzzeit bei Ausfall",
+              "stoerung_autoreset": "Störung automatisch zurücksetzen nach"
+            },
+            "data_description": {
+              "max_laufzeit": "Gilt immer, auch bei Start von Hand und Verlängerung.",
+              "durchfluss_toleranz": "So lange darf der Durchfluss außerhalb der Grenzen liegen.",
+              "kein_durchfluss_zeit": "Muss länger sein als der Abstand zwischen zwei Meldungen des Zählers.",
+              "anlaufzeit": "So lange wird der Durchfluss nach dem Pumpenstart nicht geprüft.",
+              "sensorausfall_zeit": "So lange dürfen Pumpe, Ventile oder Sensoren während des Betriebs nicht erreichbar sein.",
+              "stoerung_autoreset": "Leer lassen, damit Störungen bis zur Quittierung bestehen bleiben."
+            }
+          },
+          "eigenes_wetter": {
+            "name": "Eigene Wettergrenzwerte",
+            "description": "Leere Felder übernehmen den zentralen Grenzwert.",
+            "data": {
+              "eigene_grenzwerte": "Eigene Grenzwerte verwenden",
+              "temperatur_min": "Mindesttemperatur",
+              "regen_heute_max": "Niederschlagsgrenze heute",
+              "regen_morgen_modus": "Niederschlag morgen prüfen",
+              "regen_morgen_max": "Niederschlagsgrenze morgen",
+              "regen_24h_max": "Niederschlagsgrenze der letzten 24 Stunden"
+            }
+          }
+        }
+      },
+      "kreis_2": {
+        "title": "Bewässerungskreis 2",
+        "description": "Nicht benötigte Ventile bleiben leer. Wird der Kreis nicht gebraucht, Betriebsart „Aus“ wählen.",
+        "data": {
+          "name": "Name",
+          "betriebsart": "Betriebsart",
+          "pumpe": "Pumpe",
+          "ventil_1": "Ventil 1",
+          "ventil_2": "Ventil 2",
+          "ventil_3": "Ventil 3",
+          "entnahme": "Wasser stammt aus"
+        },
+        "data_description": {
+          "betriebsart": "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von Hand. Aus: kein Start.",
+          "entnahme": "Nur für die Füllstandsanzeige: Der Verbrauch wird von diesem Fass abgezogen. Die Bewässerung hängt nicht davon ab."
+        },
+        "sections": {
+          "zeitplan": {
+            "name": "Zeitplan",
+            "data": {
+              "dauer": "Bewässerungsdauer",
+              "startzeiten": "Startzeiten",
+              "wochentage": "Wochentage dieses Kreises",
+              "prioritaet": "Priorität"
+            },
+            "data_description": {
+              "wochentage": "Zusätzlich muss der Tag global freigegeben sein.",
+              "prioritaet": "Höhere Werte kommen in der Warteschlange zuerst dran."
+            }
+          },
+          "messung": {
+            "name": "Verbrauchsmessung",
+            "description": "Zählt dein Sensor nur die Menge des Tages und beginnt um Mitternacht wieder bei null, wähle „Tageszähler“. Die Liter pro Vorgang rechnet die Integration daraus selbst.",
+            "data": {
+              "messverfahren": "Messverfahren",
+              "verbrauchssensor": "Verbrauchssensor",
+              "liter_pro_impuls": "Liter pro Impuls",
+              "zaehler_nachlauf": "Nachlauf der Messung"
+            },
+            "data_description": {
+              "liter_pro_impuls": "Nur für Impulszähler.",
+              "zaehler_nachlauf": "Wartezeit nach dem Schließen der Ventile, bis der letzte Zählerstand übernommen wird. Bei Zählern, die spät melden, etwa 30 Sekunden."
+            }
+          },
+          "sicherheit": {
+            "name": "Sicherheitsgrenzen",
+            "description": "Leere Felder werden nicht überwacht.",
+            "data": {
+              "max_laufzeit": "Maximale Sicherheitslaufzeit",
+              "max_menge": "Maximale Wassermenge pro Vorgang",
+              "durchfluss_min": "Minimaler Durchfluss",
+              "durchfluss_max": "Maximaler Durchfluss",
+              "durchfluss_toleranz": "Toleranzzeit für den Durchfluss",
+              "kein_durchfluss_zeit": "Störung ohne Durchfluss nach",
+              "anlaufzeit": "Anlaufzeit",
+              "sensorausfall_zeit": "Toleranzzeit bei Ausfall",
+              "stoerung_autoreset": "Störung automatisch zurücksetzen nach"
+            },
+            "data_description": {
+              "max_laufzeit": "Gilt immer, auch bei Start von Hand und Verlängerung.",
+              "durchfluss_toleranz": "So lange darf der Durchfluss außerhalb der Grenzen liegen.",
+              "kein_durchfluss_zeit": "Muss länger sein als der Abstand zwischen zwei Meldungen des Zählers.",
+              "anlaufzeit": "So lange wird der Durchfluss nach dem Pumpenstart nicht geprüft.",
+              "sensorausfall_zeit": "So lange dürfen Pumpe, Ventile oder Sensoren während des Betriebs nicht erreichbar sein.",
+              "stoerung_autoreset": "Leer lassen, damit Störungen bis zur Quittierung bestehen bleiben."
+            }
+          },
+          "eigenes_wetter": {
+            "name": "Eigene Wettergrenzwerte",
+            "description": "Leere Felder übernehmen den zentralen Grenzwert.",
+            "data": {
+              "eigene_grenzwerte": "Eigene Grenzwerte verwenden",
+              "temperatur_min": "Mindesttemperatur",
+              "regen_heute_max": "Niederschlagsgrenze heute",
+              "regen_morgen_modus": "Niederschlag morgen prüfen",
+              "regen_morgen_max": "Niederschlagsgrenze morgen",
+              "regen_24h_max": "Niederschlagsgrenze der letzten 24 Stunden"
+            }
+          }
+        }
+      },
+      "kreis_3": {
+        "title": "Bewässerungskreis 3",
+        "description": "Nicht benötigte Ventile bleiben leer. Wird der Kreis nicht gebraucht, Betriebsart „Aus“ wählen.",
+        "data": {
+          "name": "Name",
+          "betriebsart": "Betriebsart",
+          "pumpe": "Pumpe",
+          "ventil_1": "Ventil 1",
+          "ventil_2": "Ventil 2",
+          "ventil_3": "Ventil 3",
+          "entnahme": "Wasser stammt aus"
+        },
+        "data_description": {
+          "betriebsart": "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von Hand. Aus: kein Start.",
+          "entnahme": "Nur für die Füllstandsanzeige: Der Verbrauch wird von diesem Fass abgezogen. Die Bewässerung hängt nicht davon ab."
+        },
+        "sections": {
+          "zeitplan": {
+            "name": "Zeitplan",
+            "data": {
+              "dauer": "Bewässerungsdauer",
+              "startzeiten": "Startzeiten",
+              "wochentage": "Wochentage dieses Kreises",
+              "prioritaet": "Priorität"
+            },
+            "data_description": {
+              "wochentage": "Zusätzlich muss der Tag global freigegeben sein.",
+              "prioritaet": "Höhere Werte kommen in der Warteschlange zuerst dran."
+            }
+          },
+          "messung": {
+            "name": "Verbrauchsmessung",
+            "description": "Zählt dein Sensor nur die Menge des Tages und beginnt um Mitternacht wieder bei null, wähle „Tageszähler“. Die Liter pro Vorgang rechnet die Integration daraus selbst.",
+            "data": {
+              "messverfahren": "Messverfahren",
+              "verbrauchssensor": "Verbrauchssensor",
+              "liter_pro_impuls": "Liter pro Impuls",
+              "zaehler_nachlauf": "Nachlauf der Messung"
+            },
+            "data_description": {
+              "liter_pro_impuls": "Nur für Impulszähler.",
+              "zaehler_nachlauf": "Wartezeit nach dem Schließen der Ventile, bis der letzte Zählerstand übernommen wird. Bei Zählern, die spät melden, etwa 30 Sekunden."
+            }
+          },
+          "sicherheit": {
+            "name": "Sicherheitsgrenzen",
+            "description": "Leere Felder werden nicht überwacht.",
+            "data": {
+              "max_laufzeit": "Maximale Sicherheitslaufzeit",
+              "max_menge": "Maximale Wassermenge pro Vorgang",
+              "durchfluss_min": "Minimaler Durchfluss",
+              "durchfluss_max": "Maximaler Durchfluss",
+              "durchfluss_toleranz": "Toleranzzeit für den Durchfluss",
+              "kein_durchfluss_zeit": "Störung ohne Durchfluss nach",
+              "anlaufzeit": "Anlaufzeit",
+              "sensorausfall_zeit": "Toleranzzeit bei Ausfall",
+              "stoerung_autoreset": "Störung automatisch zurücksetzen nach"
+            },
+            "data_description": {
+              "max_laufzeit": "Gilt immer, auch bei Start von Hand und Verlängerung.",
+              "durchfluss_toleranz": "So lange darf der Durchfluss außerhalb der Grenzen liegen.",
+              "kein_durchfluss_zeit": "Muss länger sein als der Abstand zwischen zwei Meldungen des Zählers.",
+              "anlaufzeit": "So lange wird der Durchfluss nach dem Pumpenstart nicht geprüft.",
+              "sensorausfall_zeit": "So lange dürfen Pumpe, Ventile oder Sensoren während des Betriebs nicht erreichbar sein.",
+              "stoerung_autoreset": "Leer lassen, damit Störungen bis zur Quittierung bestehen bleiben."
+            }
+          },
+          "eigenes_wetter": {
+            "name": "Eigene Wettergrenzwerte",
+            "description": "Leere Felder übernehmen den zentralen Grenzwert.",
+            "data": {
+              "eigene_grenzwerte": "Eigene Grenzwerte verwenden",
+              "temperatur_min": "Mindesttemperatur",
+              "regen_heute_max": "Niederschlagsgrenze heute",
+              "regen_morgen_modus": "Niederschlag morgen prüfen",
+              "regen_morgen_max": "Niederschlagsgrenze morgen",
+              "regen_24h_max": "Niederschlagsgrenze der letzten 24 Stunden"
+            }
+          }
+        }
+      },
+      "umpumpen_1": {
+        "title": "Umpumpen 1",
+        "description": "Pumpt Wasser von einem Fass ins andere und hört auf, wenn das Zielfass voll ist. Ohne Pumpe bleibt die Funktion ungenutzt. Braucht eine Bewässerung dieselben Geräte, hat sie Vorrang.",
+        "data": {
+          "name": "Name",
+          "von": "Von",
+          "nach": "Nach",
+          "pumpe": "Pumpe",
+          "ventil_1": "Ventil 1",
+          "ventil_2": "Ventil 2",
+          "ventil_3": "Ventil 3",
+          "dauer": "Längste Dauer",
+          "autostart": "Automatisch starten"
+        },
+        "data_description": {
+          "dauer": "Danach endet das Umpumpen in jedem Fall.",
+          "autostart": "Beginnt von selbst, sobald das Ausgangsfass voll ist."
+        },
+        "sections": {
+          "messung": {
+            "name": "Verbrauchsmessung",
+            "description": "Zählt dein Sensor nur die Menge des Tages und beginnt um Mitternacht wieder bei null, wähle „Tageszähler“. Die Liter pro Vorgang rechnet die Integration daraus selbst.",
+            "data": {
+              "messverfahren": "Messverfahren",
+              "verbrauchssensor": "Verbrauchssensor",
+              "liter_pro_impuls": "Liter pro Impuls",
+              "zaehler_nachlauf": "Nachlauf der Messung"
+            },
+            "data_description": {
+              "liter_pro_impuls": "Nur für Impulszähler.",
+              "zaehler_nachlauf": "Wartezeit nach dem Schließen der Ventile, bis der letzte Zählerstand übernommen wird. Bei Zählern, die spät melden, etwa 30 Sekunden."
+            }
+          },
+          "sicherheit": {
+            "name": "Sicherheitsgrenzen",
+            "description": "Leere Felder werden nicht überwacht.",
+            "data": {
+              "kein_durchfluss_zeit": "Störung ohne Durchfluss nach",
+              "anlaufzeit": "Anlaufzeit",
+              "sensorausfall_zeit": "Toleranzzeit bei Ausfall",
+              "stoerung_autoreset": "Störung automatisch zurücksetzen nach"
+            },
+            "data_description": {
+              "kein_durchfluss_zeit": "Muss länger sein als der Abstand zwischen zwei Meldungen des Zählers.",
+              "anlaufzeit": "So lange wird der Durchfluss nach dem Pumpenstart nicht geprüft.",
+              "sensorausfall_zeit": "So lange dürfen Pumpe, Ventile oder Sensoren während des Betriebs nicht erreichbar sein.",
+              "stoerung_autoreset": "Leer lassen, damit Störungen bis zur Quittierung bestehen bleiben."
+            }
+          }
+        }
+      },
+      "umpumpen_2": {
+        "title": "Umpumpen 2",
+        "description": "Pumpt Wasser von einem Fass ins andere und hört auf, wenn das Zielfass voll ist. Ohne Pumpe bleibt die Funktion ungenutzt. Braucht eine Bewässerung dieselben Geräte, hat sie Vorrang.",
+        "data": {
+          "name": "Name",
+          "von": "Von",
+          "nach": "Nach",
+          "pumpe": "Pumpe",
+          "ventil_1": "Ventil 1",
+          "ventil_2": "Ventil 2",
+          "ventil_3": "Ventil 3",
+          "dauer": "Längste Dauer",
+          "autostart": "Automatisch starten"
+        },
+        "data_description": {
+          "dauer": "Danach endet das Umpumpen in jedem Fall.",
+          "autostart": "Beginnt von selbst, sobald das Ausgangsfass voll ist."
+        },
+        "sections": {
+          "messung": {
+            "name": "Verbrauchsmessung",
+            "description": "Zählt dein Sensor nur die Menge des Tages und beginnt um Mitternacht wieder bei null, wähle „Tageszähler“. Die Liter pro Vorgang rechnet die Integration daraus selbst.",
+            "data": {
+              "messverfahren": "Messverfahren",
+              "verbrauchssensor": "Verbrauchssensor",
+              "liter_pro_impuls": "Liter pro Impuls",
+              "zaehler_nachlauf": "Nachlauf der Messung"
+            },
+            "data_description": {
+              "liter_pro_impuls": "Nur für Impulszähler.",
+              "zaehler_nachlauf": "Wartezeit nach dem Schließen der Ventile, bis der letzte Zählerstand übernommen wird. Bei Zählern, die spät melden, etwa 30 Sekunden."
+            }
+          },
+          "sicherheit": {
+            "name": "Sicherheitsgrenzen",
+            "description": "Leere Felder werden nicht überwacht.",
+            "data": {
+              "kein_durchfluss_zeit": "Störung ohne Durchfluss nach",
+              "anlaufzeit": "Anlaufzeit",
+              "sensorausfall_zeit": "Toleranzzeit bei Ausfall",
+              "stoerung_autoreset": "Störung automatisch zurücksetzen nach"
+            },
+            "data_description": {
+              "kein_durchfluss_zeit": "Muss länger sein als der Abstand zwischen zwei Meldungen des Zählers.",
+              "anlaufzeit": "So lange wird der Durchfluss nach dem Pumpenstart nicht geprüft.",
+              "sensorausfall_zeit": "So lange dürfen Pumpe, Ventile oder Sensoren während des Betriebs nicht erreichbar sein.",
+              "stoerung_autoreset": "Leer lassen, damit Störungen bis zur Quittierung bestehen bleiben."
+            }
+          }
+        }
+      },
+      "zaehler": {
+        "title": "Tageszähler auffrischen",
+        "description": "Manche Ventile melden den zurückgesetzten Tageszähler erst beim nächsten Schalten. Die Integration öffnet sie deshalb nachts kurz, ohne eine Pumpe einzuschalten.",
+        "data": {
+          "auffrischen": "Jede Nacht auffrischen",
+          "uhrzeit": "Uhrzeit",
+          "ventile": "Ventile",
+          "oeffnungszeit": "Öffnungszeit"
+        },
+        "data_description": {
+          "ventile": "Offene und gerade benutzte Ventile werden ausgelassen."
+        }
+      },
+      "benachrichtigungen": {
+        "title": "Benachrichtigungen",
+        "description": "Drei Wege, die sich einzeln einstellen lassen.",
+        "data": {
+          "aktiv": "Push-Nachrichten senden",
+          "ziele": "Empfänger",
+          "ereignisse": "Push-Nachricht bei"
+        },
+        "data_description": {
+          "ziele": "Benachrichtigungsdienste und -entitäten aus Home Assistant."
+        },
+        "sections": {
+          "durchsage": {
+            "name": "Durchsage",
+            "description": "Lautsprecher, zum Beispiel Alexa. Vorgelesen wird ein Satz.",
+            "data": {
+              "durchsage_ziele": "Lautsprecher",
+              "durchsage_von": "Frühestens",
+              "durchsage_bis": "Spätestens",
+              "durchsage_ereignisse": "Durchsage bei"
+            }
+          },
+          "in_ha": {
+            "name": "Meldung in Home Assistant",
+            "description": "Erscheint unter der Glocke in der Seitenleiste.",
+            "data": {
+              "ha_ereignisse": "Meldung bei"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "entity_required": "Für eine aktivierte Prüfung wird eine Entität benötigt.",
+      "warn_too_high": "Die Füllstandswarnung liegt über der Kapazität des Fasses.",
+      "point_too_high": "Ein Schaltpunkt liegt über der Kapazität des Fasses.",
+      "point_order": "Die Schaltpunkte passen nicht zur Reihenfolge der Sensoren: oben muss größer als Mitte, Mitte größer als unten sein.",
+      "same_tank": "Ausgangsfass und Zielfass müssen verschieden sein.",
+      "transfer_pump_required": "Bitte eine Pumpe auswählen oder die Ventile leeren.",
+      "valves_required": "Bitte mindestens ein Ventil auswählen.",
+      "invalid_time": "Eine Startzeit ist ungültig.",
+      "pump_required": "Bitte eine Pumpe auswählen oder die Betriebsart auf „Aus“ stellen.",
+      "duplicate_entity": "Pumpe und Ventile müssen verschiedene Entitäten sein.",
+      "duration_too_long": "Die Bewässerungsdauer ist länger als die maximale Sicherheitslaufzeit.",
+      "meter_incomplete": "Für die Verbrauchsmessung bitte Messverfahren und Verbrauchssensor angeben oder beides leer lassen.",
+      "meter_unit": "Die Maßeinheit des Verbrauchssensors passt nicht zum Messverfahren. Zähler: zum Beispiel l oder m³, Durchfluss: zum Beispiel l/min oder m³/h.",
+      "limit_without_meter": "Wassermenge und Durchfluss lassen sich nur mit einem Verbrauchssensor überwachen.",
+      "flow_limits": "Der minimale Durchfluss muss kleiner als der maximale sein.",
+      "target_required": "Bitte mindestens einen Empfänger auswählen."
+    }
+  },
+  "selector": {
+    "wochentage": {
+      "options": {
+        "mo": "Montag",
+        "di": "Dienstag",
+        "mi": "Mittwoch",
+        "do": "Donnerstag",
+        "fr": "Freitag",
+        "sa": "Samstag",
+        "so": "Sonntag"
+      }
+    },
+    "betriebsart": {
+      "options": {
+        "aus": "Aus",
+        "automatik": "Automatik",
+        "manuell": "Manuell"
+      }
+    },
+    "messverfahren": {
+      "options": {
+        "keine": "Keine Messung",
+        "zaehler": "Wasserzähler, fortlaufend (l oder m³)",
+        "tageszaehler": "Tageszähler, beginnt täglich bei null",
+        "durchfluss": "Durchflusssensor (l/min)",
+        "impulse": "Impulszähler"
+      }
+    },
+    "korrektur": {
+      "options": {
+        "aus": "Keine Korrektur",
+        "mindest": "Mindestens",
+        "beide": "Mindestens und höchstens"
+      }
+    },
+    "regen_morgen_modus": {
+      "options": {
+        "global": "Wie zentral eingestellt",
+        "an": "Immer prüfen",
+        "aus": "Nicht prüfen"
+      }
+    },
+    "ereignisse": {
+      "options": {
+        "gestartet": "Bewässerung gestartet",
+        "abgeschlossen": "Bewässerung abgeschlossen",
+        "wetter": "Wegen des Wetters ausgelassen",
+        "wochentag": "Wegen des Wochentags ausgelassen",
+        "ausgelassen": "Aus anderem Grund ausgelassen",
+        "wassermangel": "Füllstand eines Fasses niedrig",
+        "fass_voll": "Fass voll",
+        "umpumpen": "Umpumpen gestartet, beendet oder ausgelassen",
+        "kein_durchfluss": "Kein Durchfluss",
+        "hoher_verbrauch": "Ungewöhnlich hoher Wasserverbrauch",
+        "schaltfehler": "Schaltfehler",
+        "abgebrochen": "Bewässerung oder Umpumpen abgebrochen",
+        "unplausibel": "Füllstandssensor unplausibel"
+      }
+    },
+    "startzeiten": {
+      "fields": {
+        "zeit": {
+          "name": "Uhrzeit"
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "temperatur_erfuellt": {
+        "name": "Temperaturkriterium",
+        "state": {
+          "on": "Erfüllt",
+          "off": "Nicht erfüllt"
+        }
+      },
+      "niederschlag_heute_erfuellt": {
+        "name": "Niederschlagskriterium heute",
+        "state": {
+          "on": "Erfüllt",
+          "off": "Nicht erfüllt"
+        }
+      },
+      "niederschlag_morgen_erfuellt": {
+        "name": "Niederschlagskriterium morgen",
+        "state": {
+          "on": "Erfüllt",
+          "off": "Nicht erfüllt"
+        }
+      },
+      "niederschlag_24h_erfuellt": {
+        "name": "Niederschlagskriterium letzte 24 h",
+        "state": {
+          "on": "Erfüllt",
+          "off": "Nicht erfüllt"
+        }
+      },
+      "wochentag_freigegeben": {
+        "name": "Wochentag",
+        "state": {
+          "on": "Freigegeben",
+          "off": "Gesperrt"
+        }
+      },
+      "wetterfreigabe": {
+        "name": "Wetterfreigabe",
+        "state": {
+          "on": "Freigegeben",
+          "off": "Gesperrt"
+        }
+      },
+      "gesamtfreigabe": {
+        "name": "Gesamtfreigabe Automatik",
+        "state": {
+          "on": "Freigegeben",
+          "off": "Gesperrt"
+        }
+      },
+      "freigabe": {
+        "name": "Automatikfreigabe",
+        "state": {
+          "on": "Freigegeben",
+          "off": "Gesperrt"
+        }
+      },
+      "sensor_oben": {
+        "name": "Oberer Füllstandssensor",
+        "state": {
+          "on": "Wasser",
+          "off": "Kein Wasser"
+        }
+      },
+      "sensor_mitte": {
+        "name": "Mittlerer Füllstandssensor",
+        "state": {
+          "on": "Wasser",
+          "off": "Kein Wasser"
+        }
+      },
+      "sensor_unten": {
+        "name": "Unterer Füllstandssensor",
+        "state": {
+          "on": "Wasser",
+          "off": "Kein Wasser"
+        }
+      },
+      "sensor_voll": {
+        "name": "Vollsensor",
+        "state": {
+          "on": "Wasser",
+          "off": "Kein Wasser"
+        }
+      },
+      "sammelstoerung": {
+        "name": "Sammelstörung"
+      },
+      "laeuft": {
+        "name": "Bewässerung"
+      },
+      "stoerung": {
+        "name": "Störung"
+      },
+      "fuellstand_niedrig": {
+        "name": "Füllstand niedrig"
+      },
+      "unplausibel": {
+        "name": "Plausibilitätsstörung"
+      }
+    },
+    "button": {
+      "starten": {
+        "name": "Bewässerung starten"
+      },
+      "stoppen": {
+        "name": "Bewässerung stoppen"
+      },
+      "verlaengern": {
+        "name": "Laufzeit verlängern"
+      },
+      "quittieren": {
+        "name": "Störung quittieren"
+      },
+      "alle_stoppen": {
+        "name": "Alle Kreise stoppen"
+      },
+      "alle_quittieren": {
+        "name": "Alle Störungen quittieren"
+      }
+    },
+    "number": {
+      "temperatur_min": {
+        "name": "Mindesttemperatur"
+      },
+      "regen_heute_max": {
+        "name": "Niederschlagsgrenze heute"
+      },
+      "regen_morgen_max": {
+        "name": "Niederschlagsgrenze morgen"
+      },
+      "regen_24h_max": {
+        "name": "Niederschlagsgrenze letzte 24 h"
+      },
+      "dauer": {
+        "name": "Bewässerungsdauer"
+      },
+      "dauer_umpumpen": {
+        "name": "Längste Dauer"
+      },
+      "inhalt": {
+        "name": "Inhalt setzen"
+      },
+      "warnschwelle": {
+        "name": "Füllstandswarnung"
+      }
+    },
+    "select": {
+      "betriebsart": {
+        "name": "Betriebsart",
+        "state": {
+          "aus": "Aus",
+          "automatik": "Automatik",
+          "manuell": "Manuell"
+        }
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "aus": "Aus",
+          "wartend": "Wartend",
+          "gesperrt": "Gesperrt",
+          "freigabepruefung": "Freigabeprüfung",
+          "ventile_oeffnen": "Ventile öffnen",
+          "pumpe_starten": "Pumpe starten",
+          "bewaesserung_laeuft": "Bewässerung läuft",
+          "pumpe_stoppen": "Pumpe stoppen",
+          "ventile_schliessen": "Ventile schließen",
+          "abgeschlossen": "Abgeschlossen",
+          "abgebrochen": "Abgebrochen",
+          "stoerung": "Störung"
+        }
+      },
+      "status_umpumpen": {
+        "name": "Status",
+        "state": {
+          "aus": "Aus",
+          "wartend": "Wartend",
+          "gesperrt": "Gesperrt",
+          "freigabepruefung": "Prüfung",
+          "ventile_oeffnen": "Ventile öffnen",
+          "pumpe_starten": "Pumpe starten",
+          "bewaesserung_laeuft": "Pumpt",
+          "pumpe_stoppen": "Pumpe stoppen",
+          "ventile_schliessen": "Ventile schließen",
+          "abgeschlossen": "Abgeschlossen",
+          "abgebrochen": "Abgebrochen",
+          "stoerung": "Störung"
+        }
+      },
+      "letztes_ergebnis": {
+        "name": "Letztes Ergebnis",
+        "state": {
+          "abgeschlossen": "Abgeschlossen",
+          "abgebrochen": "Abgebrochen",
+          "stoerung": "Störung"
+        }
+      },
+      "sperrgrund": {
+        "name": "Sperrgrund"
+      },
+      "laufender_kreis": {
+        "name": "Laufender Kreis"
+      },
+      "wasserweg": {
+        "name": "Wasserweg"
+      },
+      "wartende_kreise": {
+        "name": "Wartende Kreise"
+      },
+      "temperaturprognose": {
+        "name": "Temperaturprognose"
+      },
+      "niederschlag_heute": {
+        "name": "Niederschlag heute"
+      },
+      "niederschlag_morgen": {
+        "name": "Niederschlag morgen"
+      },
+      "niederschlag_24h": {
+        "name": "Niederschlag letzte 24 h"
+      },
+      "naechster_start": {
+        "name": "Nächster Start"
+      },
+      "verbrauch_aktuell": {
+        "name": "Verbrauch aktueller Vorgang"
+      },
+      "verbrauch_letzter": {
+        "name": "Verbrauch letzter Vorgang"
+      },
+      "verbrauch_heute": {
+        "name": "Verbrauch heute"
+      },
+      "verbrauch_monat": {
+        "name": "Verbrauch Monat"
+      },
+      "verbrauch_jahr": {
+        "name": "Verbrauch Jahr"
+      },
+      "verbrauch_gesamt": {
+        "name": "Verbrauch gesamt"
+      },
+      "wasserinhalt_gesamt": {
+        "name": "Wasserinhalt gesamt"
+      },
+      "kapazitaet_gesamt": {
+        "name": "Kapazität gesamt"
+      },
+      "fuellstand_gesamt": {
+        "name": "Füllstand gesamt"
+      },
+      "menge_aktuell": {
+        "name": "Menge aktueller Vorgang"
+      },
+      "menge_letzter": {
+        "name": "Menge letzter Vorgang"
+      },
+      "menge_heute": {
+        "name": "Menge heute"
+      },
+      "menge_monat": {
+        "name": "Menge Monat"
+      },
+      "menge_jahr": {
+        "name": "Menge Jahr"
+      },
+      "menge_gesamt": {
+        "name": "Menge gesamt"
+      },
+      "restzeit": {
+        "name": "Restzeit"
+      },
+      "fortschritt": {
+        "name": "Fortschritt"
+      },
+      "ende": {
+        "name": "Voraussichtliches Ende"
+      },
+      "letzter_start": {
+        "name": "Letzter Start"
+      },
+      "letzter_abschluss": {
+        "name": "Letzter Abschluss"
+      },
+      "letzte_dauer": {
+        "name": "Dauer letzter Vorgang"
+      },
+      "durchfluss": {
+        "name": "Durchfluss"
+      },
+      "durchfluss_mittel": {
+        "name": "Mittlerer Durchfluss"
+      },
+      "inhalt": {
+        "name": "Inhalt"
+      },
+      "fuellstand": {
+        "name": "Füllstand"
+      },
+      "frei": {
+        "name": "Freie Kapazität"
+      },
+      "kapazitaet": {
+        "name": "Kapazität"
+      }
+    },
+    "switch": {
+      "freigabe": {
+        "name": "Bewässerungsfreigabe"
+      },
+      "aktiv": {
+        "name": "Umpumpen"
+      },
+      "autostart": {
+        "name": "Automatisch starten"
+      },
+      "temperatur_pruefen": {
+        "name": "Temperatur prüfen"
+      },
+      "regen_heute_pruefen": {
+        "name": "Niederschlag heute prüfen"
+      },
+      "regen_morgen_pruefen": {
+        "name": "Niederschlag morgen prüfen"
+      },
+      "regen_24h_pruefen": {
+        "name": "Niederschlag letzte 24 h prüfen"
+      },
+      "wochentag_mo": {
+        "name": "Montag"
+      },
+      "wochentag_di": {
+        "name": "Dienstag"
+      },
+      "wochentag_mi": {
+        "name": "Mittwoch"
+      },
+      "wochentag_do": {
+        "name": "Donnerstag"
+      },
+      "wochentag_fr": {
+        "name": "Freitag"
+      },
+      "wochentag_sa": {
+        "name": "Samstag"
+      },
+      "wochentag_so": {
+        "name": "Sonntag"
+      }
+    }
+  }
+}

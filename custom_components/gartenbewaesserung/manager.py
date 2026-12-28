@@ -1,0 +1,731 @@
+"""Zentrale Steuerung: Zeitplan, Warteschlange und Aktualisierung."""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Callable
+from copy import deepcopy
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from functools import partial
+import time
+from typing import Any
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EVENT_CORE_CONFIG_UPDATE
+from homeassistant.core import (
+    CALLBACK_TYPE,
+    Event,
+    EventStateChangedData,
+    HassJob,
+    HomeAssistant,
+    callback,
+)
+from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers.event import (
+    async_call_later,
+    async_track_point_in_utc_time,
+    async_track_state_change_event,
+    async_track_time_change,
+    async_track_time_interval,
+)
+from homeassistant.util import dt as dt_util
+
+from .circuit import CircuitController
+from .const import (
+    CONF_ENABLED,
+    CONF_MODE,
+    LOGGER,
+    MISSED_START_GRACE,
+    SECTION_CIRCUITS,
+    SECTION_GENERAL,
+    WEATHER_CHECKS,
+    CheckKey,
+    MeterType,
+    Mode,
+    NotifyEvent,
+    StopReason,
+    Trigger,
+)
+from .models import IrrigationConfig
+from .notifications import Notifier
+from .refresh import MeterRefresh
+from .release import Check, ReleaseEvaluator
+from .runner import PumpController
+from .schedule import next_start
+from .storage import IrrigationStore, MeterReading
+from .switching import async_switch
+from .tanks import Tank, TankGroup
+from .texts import liters
+from .transfer import TransferController
+from .values import state_number
+from .waterway import Waterway
+
+type GartenbewaesserungConfigEntry = ConfigEntry[IrrigationManager]
+
+SCOPE_CENTRAL = "zentral"
+HOUSEKEEPING_INTERVAL = timedelta(seconds=15)
+
+
+@dataclass(slots=True)
+class StartRequest:
+    """Wartende Startanforderung."""
+
+    circuit_id: str
+    trigger: Trigger
+    requested: float
+    planned: datetime | None
+
+
+class IrrigationManager:
+    """Verbindet Kreise, Fässer, Freigabe und Warteschlange."""
+
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        """Steuerung anlegen."""
+        self.device_id: str | None = None
+        self.hass = hass
+        self.entry = entry
+        self.config = IrrigationConfig.from_options(entry.options)
+        self.store = IrrigationStore(hass, entry.entry_id)
+        self.notifier = Notifier(hass, self)
+        self.release = ReleaseEvaluator(hass, self)
+        self.tanks: TankGroup
+        self.circuits: dict[str, CircuitController] = {}
+        self.transfers: dict[str, TransferController] = {}
+        self.refresh = MeterRefresh(hass, self)
+        self.central_checks: dict[CheckKey, Check] = {}
+        self._queue: list[StartRequest] = []
+        self._listeners: dict[str, list[Callable[[], None]]] = {}
+        self._schedules: dict[str, CALLBACK_TYPE] = {}
+        self._unsubs: list[CALLBACK_TYPE] = []
+        self._watched: set[str] = set()
+        self._low_alerts: dict[str, bool] = {}
+        self._level_alerts: dict[str, bool] = {}
+        self._full_timers: dict[str, CALLBACK_TYPE] = {}
+        self._daily_meters: set[str] = set()
+        # Alle angelegten Entitäten, um überzählige aus der Verwaltung zu entfernen.
+        self.unique_ids: set[str] = set()
+        self.waterway = Waterway(self)
+        self._closing = False
+
+    # --- Lebenszyklus ---
+
+    async def async_setup(self) -> None:
+        """Daten laden, sicheren Zustand herstellen und Zeitplan starten."""
+        await self.store.async_load(
+            list(self.config.circuits),
+            list(self.config.transfers),
+            list(self.config.tanks),
+        )
+        self.tanks = TankGroup(self.hass, self.config, self.store.tanks)
+        for key, data in self.store.circuits.items():
+            self.circuits[key] = CircuitController(self.hass, self, key, data)
+        for key, data in self.store.transfers.items():
+            self.transfers[key] = TransferController(self.hass, self, key, data)
+        today = dt_util.now().date()
+        for controller in self.controllers:
+            controller.data.totals.roll(today)
+
+        self._watched = self.config.weather.entities.union(
+            *(tank.entities for tank in self.config.tanks.values()),
+            self.waterway.devices,
+        )
+        configs = [controller.config for controller in self.controllers]
+        meters = {config.meter_entity for config in configs if config.meter_entity}
+        self._daily_meters = {
+            config.meter_entity
+            for config in configs
+            if config.meter_entity and config.meter_type is MeterType.DAILY
+        }
+        for entity_id in self._daily_meters:
+            self._note_meter(entity_id)
+        if entities := self._watched | meters:
+            self._unsubs.append(
+                async_track_state_change_event(
+                    self.hass, entities, self._async_state_changed
+                )
+            )
+        self._unsubs += [
+            async_track_time_change(
+                self.hass, self._async_midnight, hour=0, minute=0, second=0
+            ),
+            async_track_time_interval(
+                self.hass, self._async_housekeeping, HOUSEKEEPING_INTERVAL
+            ),
+            self.hass.bus.async_listen(
+                EVENT_CORE_CONFIG_UPDATE, self._async_core_config_changed
+            ),
+            self.hass.async_add_shutdown_job(
+                HassJob(self._async_hass_stopping, "gartenbewaesserung stop")
+            ),
+        ]
+
+        for controller in self.controllers:
+            controller.async_start_recovery()
+        self.refresh.async_start()
+        self._reschedule()
+        self.async_refresh()
+
+    async def async_shutdown(self, reason: StopReason) -> None:
+        """Alle Vorgänge kontrolliert beenden und Listener entfernen."""
+        self._closing = True
+        self._queue.clear()
+        for unsub in (
+            *self._schedules.values(),
+            *self._full_timers.values(),
+            *self._unsubs,
+        ):
+            unsub()
+        self._schedules.clear()
+        self._full_timers.clear()
+        self._unsubs.clear()
+        await self._async_stop_controllers(reason)
+        await self.store.async_save()
+
+    async def _async_hass_stopping(self) -> None:
+        """Vor dem Beenden von Home Assistant, solange die Geräte erreichbar sind."""
+        self._closing = True
+        self._queue.clear()
+        await self._async_stop_controllers(StopReason.SHUTDOWN)
+
+    async def _async_stop_controllers(self, reason: StopReason) -> None:
+        await asyncio.gather(
+            self.refresh.async_shutdown(),
+            *(controller.async_shutdown(reason) for controller in self.controllers),
+        )
+
+    @property
+    def usable_transfers(self) -> list[TransferController]:
+        """Eingerichtete Umpumpvorgänge. Ohne Pumpe gibt es keine Entitäten."""
+        return [item for item in self.transfers.values() if item.config.pump]
+
+    @property
+    def controllers(self) -> list[PumpController]:
+        """Alle Kreise und Umpumpvorgänge."""
+        return [*self.circuits.values(), *self.transfers.values()]
+
+    # --- Entitäten benachrichtigen ---
+
+    @callback
+    def async_add_listener(self, scope: str, update: Callable[[], None]) -> CALLBACK_TYPE:
+        """Entität für einen Bereich anmelden."""
+        listeners = self._listeners.setdefault(scope, [])
+        listeners.append(update)
+        return partial(listeners.remove, update)
+
+    @callback
+    def async_update(self, *scopes: str) -> None:
+        """Entitäten der genannten Bereiche aktualisieren."""
+        for scope in scopes:
+            for update in list(self._listeners.get(scope, ())):
+                update()
+
+    @callback
+    def async_update_run(self, key: str) -> None:
+        """Laufenden Vorgang und die Füllstände aktualisieren."""
+        self.tanks.evaluate()
+        self.async_update(key, SCOPE_CENTRAL, *self.tanks.tanks)
+
+    @callback
+    def async_refresh(self) -> None:
+        """Alles neu bewerten und alle Entitäten aktualisieren."""
+        self.tanks.evaluate()
+        self.central_checks = self.release.central()
+        for circuit in self.circuits.values():
+            circuit.checks = self.release.circuit(circuit)
+            trigger = Trigger.AUTO if circuit.config.mode is Mode.AUTO else Trigger.MANUAL
+            circuit.locked = bool(self.release.blockers(circuit, trigger))
+        self._check_full()
+        self._send_tank_alerts()
+        self.async_update(*list(self._listeners))
+
+    # --- Einstellungen ---
+
+    @callback
+    def async_set_option(self, path: tuple[str, ...], value: Any) -> None:
+        """Einstellung aus einer Entität übernehmen, ohne neu zu laden.
+
+        Ein Neuladen würde laufende Bewässerungen beenden. Der Konfigurationseintrag
+        bleibt die einzige Quelle der Einstellungen.
+        """
+        options = deepcopy(dict(self.entry.options))
+        target = options
+        for key in path[:-1]:
+            target = target.setdefault(key, {})
+        target[path[-1]] = value
+        self.config = IrrigationConfig.from_options(options)
+        self.tanks.apply(self.config)
+        self.hass.config_entries.async_update_entry(self.entry, options=options)
+        self._reschedule()
+        self.async_refresh()
+
+    @callback
+    def async_set_enabled(self, enabled: bool) -> None:
+        """Globale Freigabe schalten. Ohne Freigabe endet jede Bewässerung."""
+        self.async_set_option((SECTION_GENERAL, CONF_ENABLED), enabled)
+        if not enabled:
+            self._stop_all(StopReason.GLOBAL_OFF)
+
+    @callback
+    def async_set_mode(self, circuit_id: str, mode: Mode) -> None:
+        """Betriebsart wechseln und nicht mehr erlaubte Vorgänge beenden."""
+        circuit = self.circuits[circuit_id]
+        automatic = circuit.is_active and circuit.trigger is Trigger.AUTO
+        self.async_set_option((SECTION_CIRCUITS, circuit_id, CONF_MODE), mode.value)
+        request = self._queued(circuit_id)
+        if request and (
+            mode is Mode.OFF or (mode is Mode.MANUAL and request.trigger is Trigger.AUTO)
+        ):
+            self._queue.remove(request)
+        if mode is Mode.OFF or (mode is Mode.MANUAL and automatic):
+            circuit.async_request_stop(StopReason.MODE_CHANGE)
+        self.async_refresh()
+
+    # --- Zeitplan ---
+
+    def next_start(self, circuit_id: str) -> datetime | None:
+        """Nächster geplanter Termin, unabhängig von der Wetterfreigabe."""
+        circuit = self.config.circuits[circuit_id]
+        if circuit.mode is not Mode.AUTO:
+            return None
+        return next_start(
+            dt_util.utcnow(),
+            circuit.start_times,
+            circuit.weekdays & self.config.general.weekdays,
+            dt_util.get_default_time_zone(),
+        )
+
+    @callback
+    def _reschedule(self) -> None:
+        for circuit_id in self.circuits:
+            self._schedule(circuit_id)
+
+    @callback
+    def _schedule(self, circuit_id: str) -> None:
+        """Timer für die nächste Startzeit setzen.
+
+        Der Timer läuft an allen Wochentagen. So kann auch ein wegen des Wochentags
+        ausgelassener Start gemeldet werden.
+        """
+        if unsub := self._schedules.pop(circuit_id, None):
+            unsub()
+        circuit = self.config.circuits[circuit_id]
+        if circuit.mode is not Mode.AUTO or self._closing:
+            return
+        planned = next_start(
+            dt_util.utcnow(),
+            circuit.start_times,
+            range(7),
+            dt_util.get_default_time_zone(),
+        )
+        if planned is not None:
+            self._schedules[circuit_id] = async_track_point_in_utc_time(
+                self.hass,
+                partial(self._async_schedule_fired, circuit_id, planned),
+                planned,
+            )
+
+    @callback
+    def _async_schedule_fired(
+        self, circuit_id: str, planned: datetime, _now: datetime
+    ) -> None:
+        self._schedules.pop(circuit_id, None)
+        circuit = self.circuits[circuit_id]
+        late = (dt_util.utcnow() - planned).total_seconds()
+        if late > MISSED_START_GRACE:
+            circuit.async_record_drop("Termin verpasst, kein Nachholen", planned)
+        else:
+            self.async_request_start(circuit_id, Trigger.AUTO, planned)
+        self._schedule(circuit_id)
+        self.async_refresh()
+
+    # --- Warteschlange ---
+
+    def is_queued(self, circuit_id: str) -> bool:
+        """Ob der Kreis auf seinen Start wartet."""
+        return self._queued(circuit_id) is not None
+
+    @property
+    def waiting(self) -> list[str]:
+        """Namen der wartenden Kreise in der Reihenfolge der Abarbeitung."""
+        return [
+            self.config.circuits[request.circuit_id].name for request in self._ordered()
+        ]
+
+    @property
+    def active(self) -> list[str]:
+        """Namen der laufenden Kreise."""
+        return [c.config.name for c in self.circuits.values() if c.is_active]
+
+    @callback
+    def async_request_start(
+        self, circuit_id: str, trigger: Trigger, planned: datetime | None = None
+    ) -> None:
+        """Start anfordern. Ein manueller Start meldet Hindernisse als Fehler."""
+        circuit = self.circuits[circuit_id]
+        if self._closing:
+            return
+        if circuit.is_active:
+            LOGGER.info("%s läuft bereits, Start ignoriert", circuit.config.name)
+            return
+        blockers = self.release.blockers(circuit, trigger)
+        if blockers:
+            if trigger is Trigger.AUTO:
+                circuit.async_record_skip(blockers, planned)
+                return
+            reasons = "; ".join(check.text for check in blockers)
+            raise ServiceValidationError(
+                f"{circuit.config.name} kann nicht starten: {reasons}"
+            )
+        if queued := self._queued(circuit_id):
+            # Ein manueller Start übergeht ab jetzt Wetter und Wochentag.
+            if trigger is Trigger.MANUAL:
+                queued.trigger = trigger
+            return
+        # Umpumpen und Auffrischen machen gleich Platz, darauf wird immer gewartet.
+        if not self.config.general.queue and not self._slot_free(circuit):
+            reason = "Ein anderer Kreis läuft und die Warteschlange ist ausgeschaltet"
+            if trigger is Trigger.AUTO:
+                circuit.async_record_drop(reason, planned)
+                return
+            raise ServiceValidationError(f"{circuit.config.name}: {reason}")
+        self._queue.append(StartRequest(circuit_id, trigger, time.monotonic(), planned))
+        self._process_queue()
+        self.async_refresh()
+
+    @callback
+    def async_request_stop(self, circuit_id: str) -> None:
+        """Kreis stoppen oder aus der Warteschlange nehmen."""
+        if request := self._queued(circuit_id):
+            self._queue.remove(request)
+        self.circuits[circuit_id].async_request_stop(StopReason.USER)
+        self.async_refresh()
+
+    @callback
+    def async_stop_all(self) -> None:
+        """Zentraler Stopp."""
+        self._stop_all(StopReason.STOP_ALL)
+
+    def _stop_all(self, reason: StopReason) -> None:
+        self._queue.clear()
+        for controller in self.controllers:
+            # Die Freigabe betrifft nur die Bewässerung, der zentrale Stopp alles.
+            if reason is StopReason.STOP_ALL or controller.key in self.circuits:
+                controller.async_request_stop(reason)
+        self.async_refresh()
+
+    @callback
+    def async_run_finished(self) -> None:
+        """Nach dem Ende eines Vorgangs den nächsten Kreis starten."""
+        self._process_queue()
+        self.async_refresh()
+
+    def _queued(self, circuit_id: str) -> StartRequest | None:
+        return next((r for r in self._queue if r.circuit_id == circuit_id), None)
+
+    def _ordered(self) -> list[StartRequest]:
+        """Höhere Priorität zuerst, sonst in der Reihenfolge der Anforderung."""
+        return sorted(
+            self._queue,
+            key=lambda r: (-self.config.circuits[r.circuit_id].priority, r.requested),
+        )
+
+    def _slot_free(self, circuit: CircuitController) -> bool:
+        """Ob der Kreis neben den laufenden Kreisen starten darf."""
+        active = [c for c in self.circuits.values() if c.is_active and c is not circuit]
+        if not active:
+            return True
+        if not self.config.general.parallel:
+            return False
+        # Gemeinsamer Zähler, gemeinsame Pumpe oder gemeinsames Ventil:
+        # nur nacheinander, sonst ist die Messung nicht eindeutig.
+        return all(
+            circuit.config.entities.isdisjoint(other.config.entities) for other in active
+        )
+
+    def _devices_free(self, circuit: CircuitController) -> bool:
+        """Geräte für die Bewässerung freimachen.
+
+        Benutzt ein Umpumpvorgang dieselben Geräte, wird er beendet: Die Bewässerung
+        hat Vorrang. Der Kreis startet, sobald alles geschlossen ist.
+        """
+        needed = circuit.config.entities
+        free = needed.isdisjoint(self.refresh.busy)
+        for transfer in self.transfers.values():
+            if transfer.is_active and not needed.isdisjoint(transfer.config.entities):
+                transfer.async_request_stop(StopReason.IRRIGATION)
+                free = False
+        return free
+
+    @callback
+    def _process_queue(self) -> None:
+        if self._closing:
+            return
+        self._drop_expired()
+        for request in self._ordered():
+            circuit = self.circuits[request.circuit_id]
+            if self._slot_free(circuit) and self._devices_free(circuit):
+                self._queue.remove(request)
+                # Der Kreis prüft die Freigabe unmittelbar vor dem Start erneut.
+                circuit.async_begin(request.trigger, request.planned)
+            elif not self.config.general.parallel:
+                break
+
+    def _drop_expired(self) -> None:
+        limit = self.config.general.queue_max_wait * 60
+        now = time.monotonic()
+        for request in list(self._queue):
+            if now - request.requested > limit:
+                self._queue.remove(request)
+                self.circuits[request.circuit_id].async_record_drop(
+                    "Maximale Wartezeit in der Warteschlange überschritten",
+                    request.planned,
+                )
+
+    # --- Umpumpen und volle Fässer ---
+
+    def devices_in_use(self) -> set[str]:
+        """Pumpen und Ventile laufender Vorgänge."""
+        return {
+            entity_id
+            for controller in self.controllers
+            if controller.is_active
+            for entity_id in controller.config.switches
+        }
+
+    def device_user(self, transfer: TransferController) -> str | None:
+        """Laufender oder wartender Kreis, der dieselben Geräte braucht."""
+        for circuit in self.circuits.values():
+            needed = circuit.is_active or self.is_queued(circuit.key)
+            shared = not circuit.config.entities.isdisjoint(transfer.config.entities)
+            if needed and shared:
+                return circuit.config.name
+        return None
+
+    @callback
+    def async_start_transfer(self, key: str, trigger: Trigger) -> None:
+        """Umpumpen starten. Von Hand werden Hindernisse als Fehler gemeldet."""
+        transfer = self.transfers[key]
+        if self._closing or (transfer.is_active and not transfer.is_stopping):
+            return
+        if transfer.is_stopping:
+            raise ServiceValidationError(f"{transfer.config.name} wird noch beendet.")
+        self.tanks.evaluate()
+        if blockers := transfer.blockers(trigger):
+            if trigger is Trigger.AUTO:
+                transfer.async_record_skip(blockers, None)
+                return
+            reasons = "; ".join(check.text for check in blockers)
+            raise ServiceValidationError(
+                f"{transfer.config.name} kann nicht starten: {reasons}"
+            )
+        transfer.async_begin(trigger, None)
+        self.async_refresh()
+
+    @callback
+    def async_stop_transfer(self, key: str) -> None:
+        """Umpumpen von Hand beenden."""
+        self.transfers[key].async_request_stop(StopReason.USER)
+        self.async_refresh()
+
+    def _check_full(self) -> None:
+        """Vollmeldung nach der Wartezeit übernehmen."""
+        for tank_id, tank in self.tanks.tanks.items():
+            reported = tank.full_reported
+            if reported and tank.data.full is None:
+                # Beim allerersten Laden schon voll: kein Ereignis, nichts starten.
+                tank.data.full = True
+                tank.evaluate()
+            elif reported and not tank.data.full and tank_id not in self._full_timers:
+                self._full_timers[tank_id] = async_call_later(
+                    self.hass,
+                    tank.config.full_delay,
+                    partial(self._async_full_confirmed, tank_id),
+                )
+            elif not reported:
+                if unsub := self._full_timers.pop(tank_id, None):
+                    unsub()
+                if reported is False and tank.data.full is not False:
+                    tank.data.full = False
+                    self.store.async_schedule_save()
+
+    @callback
+    def _async_full_confirmed(self, tank_id: str, _now: datetime) -> None:
+        self._full_timers.pop(tank_id, None)
+        if any(transfer.recovering for transfer in self.transfers.values()):
+            # Während der Startprüfung könnte kein Umpumpen starten: später erneut.
+            self._check_full()
+            return
+        tank = self.tanks.tanks[tank_id]
+        tank.data.full = True
+        self.store.async_schedule_save()
+        self.async_refresh()
+        self._handle_full(tank_id, tank)
+
+    def _handle_full(self, tank_id: str, tank: Tank) -> None:
+        """Zulauf beenden, melden und auf Wunsch weiterpumpen."""
+        name = tank.config.name
+        LOGGER.info("%s ist voll", name)
+        for transfer in self.transfers.values():
+            if transfer.config.target == tank_id:
+                transfer.async_request_stop(StopReason.TARGET_FULL)
+        lines = [] if tank.content is None else [f"Inhalt: {liters(tank.content, 0)}"]
+        self.notifier.send((NotifyEvent.TANK_FULL,), f"{name} ist voll", lines)
+        for key, transfer in self.transfers.items():
+            config = transfer.config
+            wanted = config.source == tank_id and config.auto_start and config.pump
+            if wanted and not any(t.is_active for t in self.transfers.values()):
+                self.async_start_transfer(key, Trigger.AUTO)
+        if tank.config.full_switch_off:
+            self.hass.async_create_background_task(
+                self._async_switch_off_inflow(tank),
+                f"gartenbewaesserung {tank_id} voll",
+            )
+
+    async def _async_switch_off_inflow(self, tank: Tank) -> None:
+        """Eingestellte Geräte der Reihe nach ausschalten.
+
+        Geräte laufender Vorgänge bleiben unberührt: Eine Bewässerung läuft weiter,
+        und das Umpumpen beendet sich selbst in der richtigen Reihenfolge.
+        """
+        timeout = self.config.general.confirm_timeout
+        failed: list[str] = []
+        for entity_id in tank.config.full_switch_off:
+            if entity_id in self.devices_in_use():
+                continue
+            result = await async_switch(self.hass, entity_id, False, timeout)
+            if not result.ok:
+                failed.append(entity_id)
+        if failed:
+            names = ", ".join(failed)
+            LOGGER.error("%s ist voll, nicht ausgeschaltet: %s", tank.config.name, names)
+            self.notifier.send(
+                (NotifyEvent.SWITCH_ERROR,),
+                f"{tank.config.name} ist voll",
+                [f"Ausschalten nicht bestätigt: {names}"],
+            )
+
+    @callback
+    def async_set_level(self, tank_id: str, liters_: float) -> None:
+        """Berechneten Inhalt von Hand setzen."""
+        self.tanks.tanks[tank_id].set_level(liters_)
+        self.store.async_schedule_save()
+        self.async_refresh()
+
+    # --- Tageszähler ---
+
+    def _note_meter(self, entity_id: str) -> None:
+        """Festhalten, seit welchem Tag ein Tageszähler seinen Stand zeigt."""
+        value = state_number(self.hass.states.get(entity_id))
+        known = self.store.meters.get(entity_id)
+        if value is None or (known is not None and known.value == value):
+            return
+        today = dt_util.now().date().isoformat()
+        self.store.meters[entity_id] = MeterReading(value, today)
+        self.store.async_schedule_save()
+
+    def meter_outdated(self, entity_id: str | None) -> bool:
+        """Ob ein Tageszähler noch den Stand eines früheren Tages zeigt."""
+        known = self.store.meters.get(entity_id or "")
+        return known is not None and known.day < dt_util.now().date().isoformat()
+
+    # --- Ereignisse ---
+
+    @callback
+    def _async_state_changed(self, event: Event[EventStateChangedData]) -> None:
+        entity_id = event.data["entity_id"]
+        for controller in self.controllers:
+            if entity_id in controller.config.switches:
+                controller.async_device_changed(entity_id)
+            if entity_id == controller.config.meter_entity:
+                controller.async_meter_changed()
+        if entity_id in self._daily_meters:
+            self._note_meter(entity_id)
+        if entity_id in self._watched:
+            self.async_refresh()
+
+    @callback
+    def _async_midnight(self, _now: datetime) -> None:
+        for controller in self.controllers:
+            controller.data.totals.roll(dt_util.now().date())
+        self.store.async_schedule_save()
+        self.async_refresh()
+
+    @callback
+    def _async_housekeeping(self, _now: datetime) -> None:
+        for controller in self.controllers:
+            controller.async_auto_reset()
+        if self._queue:
+            self._process_queue()
+        implausible = {t: tank.implausible for t, tank in self.tanks.tanks.items()}
+        if implausible != self._level_alerts:
+            self.async_refresh()
+
+    @callback
+    def _async_core_config_changed(self, _event: Event) -> None:
+        """Zeitzone geändert."""
+        self._reschedule()
+        self.async_refresh()
+
+    def _send_tank_alerts(self) -> None:
+        """Nur den Wechsel in einen schlechten Zustand melden."""
+        for tank_id, tank in self.tanks.tanks.items():
+            if tank.low is not None:
+                self._send_low_level(tank_id, tank)
+            implausible = tank.implausible
+            if implausible and not self._level_alerts.get(tank_id):
+                LOGGER.warning("%s: %s", tank.config.name, "; ".join(tank.status.issues))
+                self.notifier.send(
+                    (NotifyEvent.IMPLAUSIBLE,),
+                    f"Füllstand unplausibel: {tank.config.name}",
+                    tank.status.issues,
+                )
+            self._level_alerts[tank_id] = implausible
+
+    def _send_low_level(self, tank_id: str, tank: Tank) -> None:
+        """Niedrigen Füllstand einmal melden, erst nach deutlichem Anstieg erneut."""
+        assert tank.content is not None
+        config = tank.config
+        if tank.low:
+            # Beim ersten Wert nach dem Laden nur merken, sonst käme die Meldung
+            # nach jedem Neustart wieder.
+            if self._low_alerts.get(tank_id) is False:
+                text = f"Noch {liters(tank.content, 0)} im Fass."
+                self.notifier.send(
+                    (NotifyEvent.LOW_LEVEL,),
+                    f"Füllstand niedrig: {config.name}",
+                    [text, *self._refill_hint(tank_id)],
+                )
+            self._low_alerts[tank_id] = True
+        elif (
+            tank_id not in self._low_alerts
+            or tank.content >= config.warn_level + 0.02 * config.capacity
+        ):
+            self._low_alerts[tank_id] = False
+
+    def _refill_hint(self, tank_id: str) -> list[str]:
+        return [
+            f"Auffüllen: Umpumpen „{transfer.config.name}“ einschalten."
+            for transfer in self.transfers.values()
+            if transfer.config.target == tank_id and transfer.config.pump
+        ]
+
+    # --- Zusammenfassungen für Entitäten ---
+
+    @property
+    def released(self) -> bool:
+        """Ob alle zentralen Kriterien erfüllt sind."""
+        return all(check.ok for check in self.central_checks.values())
+
+    @property
+    def weather_released(self) -> bool:
+        """Ob alle aktivierten Wetterkriterien erfüllt sind."""
+        return all(
+            check.ok
+            for key, check in self.central_checks.items()
+            if key in WEATHER_CHECKS
+        )
+
+    def total(self, period: str) -> float:
+        """Verbrauch aller Kreise in einem Zeitraum."""
+        return sum(getattr(c.data.totals, period) for c in self.circuits.values())

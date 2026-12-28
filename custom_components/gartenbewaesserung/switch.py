@@ -1,0 +1,198 @@
+"""Schalter für zentrale Freigaben."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
+from homeassistant.const import EntityCategory
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+
+from .const import (
+    CONF_AUTO_START,
+    CONF_RAIN_PAST_CHECK,
+    CONF_RAIN_TODAY_CHECK,
+    CONF_RAIN_TOMORROW_CHECK,
+    CONF_TEMP_CHECK,
+    CONF_WEEKDAYS,
+    SECTION_GENERAL,
+    SECTION_TRANSFERS,
+    SECTION_WEATHER,
+    WEEKDAYS,
+    Trigger,
+)
+from .entity import CentralEntity, RunEntity
+from .manager import GartenbewaesserungConfigEntry, IrrigationManager
+from .transfer import TransferController
+
+PARALLEL_UPDATES = 0
+
+CHECK_SWITCHES = {
+    CONF_TEMP_CHECK: "temperature",
+    CONF_RAIN_TODAY_CHECK: "rain_today",
+    CONF_RAIN_TOMORROW_CHECK: "rain_tomorrow",
+    CONF_RAIN_PAST_CHECK: "rain_past",
+}
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: GartenbewaesserungConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    """Schalter anlegen."""
+    manager = entry.runtime_data
+    async_add_entities(
+        [
+            ReleaseSwitch(manager),
+            *(CheckSwitch(manager, key) for key in CHECK_SWITCHES),
+            *(WeekdaySwitch(manager, day) for day in WEEKDAYS),
+            *(
+                kind(manager, transfer)
+                for transfer in manager.usable_transfers
+                for kind in (TransferSwitch, AutoStartSwitch)
+            ),
+        ]
+    )
+
+
+class ReleaseSwitch(CentralEntity, SwitchEntity):
+    """Globale Bewässerungsfreigabe."""
+
+    def __init__(self, manager: IrrigationManager) -> None:
+        """Schalter anlegen."""
+        super().__init__(manager, "switch", SwitchEntityDescription(key="freigabe"))
+
+    @property
+    def is_on(self) -> bool:
+        """Ob die Bewässerung freigegeben ist."""
+        return self.manager.config.general.enabled
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Freigeben."""
+        self.manager.async_set_enabled(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Sperren und laufende Bewässerungen beenden."""
+        self.manager.async_set_enabled(False)
+
+
+class CheckSwitch(CentralEntity, SwitchEntity):
+    """Aktiviert ein Wetterkriterium."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, manager: IrrigationManager, key: str) -> None:
+        """Schalter anlegen."""
+        super().__init__(manager, "switch", SwitchEntityDescription(key=key))
+
+    @property
+    def is_on(self) -> bool:
+        """Ob das Kriterium geprüft wird."""
+        name = CHECK_SWITCHES[self.entity_description.key]
+        return getattr(self.manager.config.weather, name).enabled
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Kriterium prüfen."""
+        self._set(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Kriterium nicht berücksichtigen."""
+        self._set(False)
+
+    def _set(self, value: bool) -> None:
+        self.manager.async_set_option(
+            (SECTION_WEATHER, self.entity_description.key), value
+        )
+
+
+class WeekdaySwitch(CentralEntity, SwitchEntity):
+    """Global freigegebener Wochentag."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, manager: IrrigationManager, day: str) -> None:
+        """Schalter anlegen."""
+        super().__init__(
+            manager, "switch", SwitchEntityDescription(key=f"wochentag_{day}")
+        )
+        self._index = WEEKDAYS.index(day)
+
+    @property
+    def is_on(self) -> bool:
+        """Ob an diesem Tag automatisch bewässert werden darf."""
+        return self._index in self.manager.config.general.weekdays
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Tag freigeben."""
+        self._set(self.manager.config.general.weekdays | {self._index})
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Tag sperren."""
+        self._set(self.manager.config.general.weekdays - {self._index})
+
+    def _set(self, days: frozenset[int]) -> None:
+        self.manager.async_set_option(
+            (SECTION_GENERAL, CONF_WEEKDAYS), [WEEKDAYS[day] for day in sorted(days)]
+        )
+
+
+class TransferSwitch(RunEntity[TransferController], SwitchEntity):
+    """Umpumpen ein- und ausschalten."""
+
+    _unrecorded_attributes = frozenset({"anzeige"})
+
+    def __init__(self, manager: IrrigationManager, transfer: TransferController) -> None:
+        """Schalter anlegen."""
+        super().__init__(
+            manager, "switch", transfer, SwitchEntityDescription(key="aktiv")
+        )
+
+    @property
+    def is_on(self) -> bool:
+        """Ob gerade umgepumpt wird."""
+        return self.controller.is_active and not self.controller.is_stopping
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Kurzer Stand für das Dashboard."""
+        return {"anzeige": self.controller.summary}
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Umpumpen starten."""
+        self.manager.async_start_transfer(self.controller.key, Trigger.MANUAL)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Umpumpen beenden."""
+        self.manager.async_stop_transfer(self.controller.key)
+
+
+class AutoStartSwitch(RunEntity[TransferController], SwitchEntity):
+    """Automatisch umpumpen, sobald das Ausgangsfass voll ist."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, manager: IrrigationManager, transfer: TransferController) -> None:
+        """Schalter anlegen."""
+        super().__init__(
+            manager, "switch", transfer, SwitchEntityDescription(key=CONF_AUTO_START)
+        )
+
+    @property
+    def is_on(self) -> bool:
+        """Ob der automatische Start eingeschaltet ist."""
+        return self.controller.config.auto_start
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Automatischen Start einschalten."""
+        self._set(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Automatischen Start ausschalten."""
+        self._set(False)
+
+    def _set(self, value: bool) -> None:
+        self.manager.async_set_option(
+            (SECTION_TRANSFERS, self.controller.key, CONF_AUTO_START), value
+        )

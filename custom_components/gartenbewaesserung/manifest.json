@@ -1,0 +1,15 @@
+{
+  "domain": "gartenbewaesserung",
+  "name": "Gartenbewässerung",
+  "after_dependencies": ["frontend", "lovelace"],
+  "codeowners": ["@Kai71191"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/Kai71191/Gartenbewaesserung",
+  "integration_type": "hub",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/Kai71191/Gartenbewaesserung/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "1.4.1"
+}

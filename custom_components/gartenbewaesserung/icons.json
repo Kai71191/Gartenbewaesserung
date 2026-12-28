@@ -1,0 +1,260 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "temperatur_erfuellt": {
+        "default": "mdi:thermometer-alert",
+        "state": {
+          "on": "mdi:thermometer-check"
+        }
+      },
+      "niederschlag_heute_erfuellt": {
+        "default": "mdi:weather-pouring",
+        "state": {
+          "on": "mdi:weather-partly-cloudy"
+        }
+      },
+      "niederschlag_morgen_erfuellt": {
+        "default": "mdi:weather-pouring",
+        "state": {
+          "on": "mdi:weather-partly-cloudy"
+        }
+      },
+      "niederschlag_24h_erfuellt": {
+        "default": "mdi:weather-pouring",
+        "state": {
+          "on": "mdi:weather-partly-cloudy"
+        }
+      },
+      "wochentag_freigegeben": {
+        "default": "mdi:calendar-remove",
+        "state": {
+          "on": "mdi:calendar-check"
+        }
+      },
+      "wetterfreigabe": {
+        "default": "mdi:weather-cloudy-alert",
+        "state": {
+          "on": "mdi:weather-sunny"
+        }
+      },
+      "gesamtfreigabe": {
+        "default": "mdi:lock",
+        "state": {
+          "on": "mdi:lock-open-check"
+        }
+      },
+      "freigabe": {
+        "default": "mdi:lock",
+        "state": {
+          "on": "mdi:lock-open-check"
+        }
+      },
+      "laeuft": {
+        "default": "mdi:sprinkler",
+        "state": {
+          "on": "mdi:sprinkler-variant"
+        }
+      },
+      "fuellstand_niedrig": {
+        "default": "mdi:water-check",
+        "state": {
+          "on": "mdi:water-alert"
+        }
+      },
+      "sensor_oben": {
+        "default": "mdi:water-off-outline",
+        "state": {
+          "on": "mdi:water"
+        }
+      },
+      "sensor_mitte": {
+        "default": "mdi:water-off-outline",
+        "state": {
+          "on": "mdi:water"
+        }
+      },
+      "sensor_unten": {
+        "default": "mdi:water-off-outline",
+        "state": {
+          "on": "mdi:water"
+        }
+      },
+      "sensor_voll": {
+        "default": "mdi:water-off-outline",
+        "state": {
+          "on": "mdi:water"
+        }
+      }
+    },
+    "button": {
+      "starten": {
+        "default": "mdi:play"
+      },
+      "stoppen": {
+        "default": "mdi:stop"
+      },
+      "verlaengern": {
+        "default": "mdi:timer-plus-outline"
+      },
+      "quittieren": {
+        "default": "mdi:check-circle-outline"
+      },
+      "alle_stoppen": {
+        "default": "mdi:stop-circle-outline"
+      },
+      "alle_quittieren": {
+        "default": "mdi:check-all"
+      }
+    },
+    "number": {
+      "dauer": {
+        "default": "mdi:timer-outline"
+      },
+      "warnschwelle": {
+        "default": "mdi:water-alert-outline"
+      },
+      "inhalt": {
+        "default": "mdi:barrel"
+      },
+      "dauer_umpumpen": {
+        "default": "mdi:timer-outline"
+      }
+    },
+    "select": {
+      "betriebsart": {
+        "default": "mdi:cog-outline",
+        "state": {
+          "aus": "mdi:power",
+          "automatik": "mdi:calendar-clock",
+          "manuell": "mdi:hand-back-right-outline"
+        }
+      }
+    },
+    "sensor": {
+      "status": {
+        "default": "mdi:sprinkler",
+        "state": {
+          "aus": "mdi:power",
+          "wartend": "mdi:clock-outline",
+          "gesperrt": "mdi:lock",
+          "bewaesserung_laeuft": "mdi:sprinkler-variant",
+          "abgeschlossen": "mdi:check-circle-outline",
+          "abgebrochen": "mdi:close-circle-outline",
+          "stoerung": "mdi:alert"
+        }
+      },
+      "sperrgrund": {
+        "default": "mdi:lock-question",
+        "state": {
+          "Freigegeben": "mdi:lock-open-check"
+        }
+      },
+      "laufender_kreis": {
+        "default": "mdi:sprinkler"
+      },
+      "wasserweg": {
+        "default": "mdi:pipe"
+      },
+      "wartende_kreise": {
+        "default": "mdi:tray-full"
+      },
+      "naechster_start": {
+        "default": "mdi:calendar-clock"
+      },
+      "restzeit": {
+        "default": "mdi:timer-sand"
+      },
+      "fortschritt": {
+        "default": "mdi:progress-clock"
+      },
+      "ende": {
+        "default": "mdi:clock-end"
+      },
+      "letzter_start": {
+        "default": "mdi:clock-start"
+      },
+      "letzter_abschluss": {
+        "default": "mdi:clock-check-outline"
+      },
+      "letztes_ergebnis": {
+        "default": "mdi:clipboard-check-outline"
+      },
+      "inhalt": {
+        "default": "mdi:barrel"
+      },
+      "fuellstand": {
+        "default": "mdi:water-percent"
+      },
+      "fuellstand_gesamt": {
+        "default": "mdi:water-percent"
+      },
+      "frei": {
+        "default": "mdi:barrel-outline"
+      },
+      "kapazitaet": {
+        "default": "mdi:barrel-outline"
+      },
+      "wasserinhalt_gesamt": {
+        "default": "mdi:barrel"
+      },
+      "kapazitaet_gesamt": {
+        "default": "mdi:barrel-outline"
+      },
+      "status_umpumpen": {
+        "default": "mdi:water-sync",
+        "state": {
+          "stoerung": "mdi:alert",
+          "abgebrochen": "mdi:close-circle-outline",
+          "abgeschlossen": "mdi:check-circle-outline"
+        }
+      }
+    },
+    "switch": {
+      "freigabe": {
+        "default": "mdi:water-off",
+        "state": {
+          "on": "mdi:water-check"
+        }
+      },
+      "temperatur_pruefen": {
+        "default": "mdi:thermometer"
+      },
+      "regen_heute_pruefen": {
+        "default": "mdi:weather-rainy"
+      },
+      "regen_morgen_pruefen": {
+        "default": "mdi:weather-rainy"
+      },
+      "regen_24h_pruefen": {
+        "default": "mdi:weather-rainy"
+      },
+      "wochentag_mo": {
+        "default": "mdi:calendar"
+      },
+      "wochentag_di": {
+        "default": "mdi:calendar"
+      },
+      "wochentag_mi": {
+        "default": "mdi:calendar"
+      },
+      "wochentag_do": {
+        "default": "mdi:calendar"
+      },
+      "wochentag_fr": {
+        "default": "mdi:calendar"
+      },
+      "wochentag_sa": {
+        "default": "mdi:calendar"
+      },
+      "wochentag_so": {
+        "default": "mdi:calendar"
+      },
+      "aktiv": {
+        "default": "mdi:water-sync"
+      },
+      "autostart": {
+        "default": "mdi:autorenew"
+      }
+    }
+  }
+}
