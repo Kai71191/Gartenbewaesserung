@@ -36,6 +36,7 @@ from .pictures import (
     preview,
 )
 from .switching import SWITCH_DOMAINS, VALVE_DOMAINS
+from .values import hours_unit_valid
 
 VALUE_DOMAINS = ["sensor", "input_number", "number"]
 
@@ -165,6 +166,21 @@ def weather_schema() -> vol.Schema:
     )
 
 
+def adjust_schema() -> vol.Schema:
+    """Wasserautomatik: Dauer nach Temperatur und Sonnenstunden."""
+    return vol.Schema(
+        {
+            vol.Required(c.CONF_TEMP_ADJUST, default=False): BOOLEAN,
+            vol.Required(c.CONF_TEMP_NORMAL, default=20): _number(0, 45, 0.5, "°C"),
+            vol.Required(c.CONF_TEMP_STEP, default=5): _number(0, 50, 0.5, "%"),
+            vol.Required(c.CONF_SUN_ADJUST, default=False): BOOLEAN,
+            vol.Optional(c.CONF_SUN_ENTITY): _entity(VALUE_DOMAINS),
+            vol.Required(c.CONF_SUN_NORMAL, default=8): _number(0, 24, 0.5, "h"),
+            vol.Required(c.CONF_SUN_STEP, default=5): _number(0, 50, 0.5, "%"),
+        }
+    )
+
+
 def _metering_fields(settle: int = 3) -> dict[Any, Any]:
     """Felder der Verbrauchsmessung."""
     return {
@@ -282,6 +298,13 @@ def circuit_schema(
                     {
                         vol.Required(c.CONF_DURATION, default=minutes): _number(
                             1, 480, 0.5, "min"
+                        ),
+                        vol.Required(c.CONF_MIN_DURATION, default=3): _number(
+                            0.5, 480, 0.5, "min"
+                        ),
+                        vol.Required(c.CONF_SOAK, default=False): BOOLEAN,
+                        vol.Required(c.CONF_SOAK_PAUSE, default=30): _number(
+                            5, 600, 1, "s"
                         ),
                         vol.Optional(
                             c.CONF_START_TIMES, default=[{"zeit": start}]
@@ -445,6 +468,22 @@ def validate_weather(data: Mapping[str, Any]) -> dict[str, str]:
         for check, entity in pairs
         if data.get(check) and not data.get(entity)
     }
+
+
+def validate_adjust(
+    hass: HomeAssistant, data: Mapping[str, Any], temperature: str | None
+) -> dict[str, str]:
+    """Jede eingeschaltete Anpassung braucht ihren Messwert."""
+    errors: dict[str, str] = {}
+    if data[c.CONF_TEMP_ADJUST] and not temperature:
+        errors[c.CONF_TEMP_ADJUST] = "temperature_missing"
+    entity_id = data.get(c.CONF_SUN_ENTITY)
+    if data[c.CONF_SUN_ADJUST] and not entity_id:
+        errors[c.CONF_SUN_ENTITY] = "entity_required"
+    state = hass.states.get(entity_id) if entity_id else None
+    if state and not hours_unit_valid(state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)):
+        errors[c.CONF_SUN_ENTITY] = "sun_unit"
+    return errors
 
 
 def validate_tank(tank_id: str, data: Mapping[str, Any]) -> dict[str, str]:
@@ -639,6 +678,19 @@ class _StepsMixin:
             weather_schema(),
             user_input,
             validate_weather,
+        )
+
+    async def async_step_wasserautomatik(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Dauer nach Temperatur und Sonnenstunden."""
+        temperature = self._options[c.SECTION_WEATHER].get(c.CONF_TEMP_ENTITY)
+        return await self._async_form(
+            "wasserautomatik",
+            (c.SECTION_ADJUST,),
+            adjust_schema(),
+            user_input,
+            lambda data: validate_adjust(self.hass, data, temperature),
         )
 
     async def _async_tank(
@@ -846,7 +898,11 @@ class GartenbewaesserungOptions(_StepsMixin, OptionsFlow):
         self._options = deepcopy(dict(self.config_entry.options))
         self._pictures = {}
         options = self._options
-        menu = {"allgemein": "Allgemeine Einstellungen", "wetter": "Wetter"}
+        menu = {
+            "allgemein": "Allgemeine Einstellungen",
+            "wetter": "Wetter",
+            "wasserautomatik": "Wasserautomatik",
+        }
         for tank_id, tank in options[c.SECTION_TANKS].items():
             menu[tank_id] = f"Wasserbehälter: {tank[c.CONF_NAME]}"
         for circuit_id in used_circuits(options):

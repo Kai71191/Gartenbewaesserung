@@ -39,6 +39,7 @@ Die Einrichtung führt durch elf Seiten. Später erreichst du jede Seite einzeln
 |:--|:--|
 | Allgemein | Verwendete Kreise, Wochentage, Warteschlange, Schaltverzögerungen. Die übrigen Vorgaben passen meistens. |
 | Wetter | Entitäten für Höchsttemperatur, Regen heute, Regen morgen und optional Regen der letzten 24 Stunden. Sensoren und Zahlen-Helfer (`input_number`) funktionieren. |
+| Wasserautomatik | Nur im Zahnrad-Menü, zuerst ausgeschaltet. Dauer nach Temperatur und Sonnenstunden. |
 | Wasserbehälter 1 und 2 | Kapazität, aktueller Inhalt, Warnschwelle, Füllstandssensoren mit Schaltpunkt in Litern und Geräte, die bei vollem Fass ausgehen. Optional ein echter Füllstandsmesser (l, m³ oder %). |
 | Kreis 1 bis 3 | Pumpe, bis zu drei Ventile, Fass, aus dem das Wasser stammt, Zeitplan, Verbrauchssensor, Sicherheitsgrenzen, eigene Wettergrenzwerte. |
 | Umpumpen 1 und 2 | Richtung, Pumpe, bis zu drei Ventile, längste Dauer, Verbrauchssensor, automatischer Start. Ohne Pumpe bleibt die Funktion ungenutzt. |
@@ -47,7 +48,7 @@ Die Einrichtung führt durch elf Seiten. Später erreichst du jede Seite einzeln
 
 Nach der Einrichtung stehen alle Kreise auf **Manuell**. Teste zuerst Start und Stopp von Hand und stelle danach auf **Automatik** um.
 
-Diese Werte lassen sich auch direkt über Entitäten ändern, ohne einen laufenden Vorgang zu beenden: Freigabe, Betriebsart, Bewässerungsdauer, Wochentage, Wetterprüfungen und ihre Grenzwerte, Füllstandswarnung, längste Dauer und automatischer Start des Umpumpens. Eine neue Dauer gilt ab dem nächsten Start.
+Diese Werte lassen sich auch direkt über Entitäten ändern, ohne einen laufenden Vorgang zu beenden: Freigabe, Betriebsart, Bewässerungsdauer, Mindestzeit, Etappen und ihre Pause, Wasserautomatik, Wochentage, Wetterprüfungen und ihre Grenzwerte, Füllstandswarnung, längste Dauer und automatischer Start des Umpumpens. Eine neue Dauer gilt ab dem nächsten Start.
 
 ### Verbrauchssensor
 
@@ -154,6 +155,42 @@ Ein automatischer Start braucht alle aktivierten Kriterien. Sie werden zum gepla
 
 **Nach einem Neustart** prüft die Integration zuerst alle Pumpen, dann alle Ventile und schaltet ab, was noch läuft. Auf Geräte, die später laden, wartet sie nach dem Start bis zu zwei Minuten. Danach entsteht eine Störung. Bis zum Ende der Prüfung startet nichts. Unterbrochene Vorgänge gelten als abgebrochen und werden nicht fortgesetzt.
 
+## In Etappen gießen
+
+Mit **In Etappen gießen** steht die Pumpe nach jeder Minute, damit das Wasser einsickert. Voreingestellt sind 30 Sekunden Pause, möglich sind 5 Sekunden bis 10 Minuten. Der Schalter gilt je Kreis und ab dem nächsten Start.
+
+- Nur die Pumpe schaltet. Die Ventile bleiben während der Pausen offen.
+- Die Pausen kommen zur Dauer dazu: 15 Minuten mit 30 Sekunden Pause dauern insgesamt 22 Minuten. Restzeit und Ende rechnen sie mit ein.
+- Nach der letzten Etappe folgt keine Pause.
+- Sicherheitslaufzeit, „Dauer letzter Vorgang“ und die Wartezeit bei fehlendem Durchfluss zählen nur die Zeit, in der die Pumpe laufen soll.
+- Geht die Pumpe zur Pause nicht aus oder schließt ein Ventil, endet der Vorgang mit einer Störung.
+- Mit Leitungswasser läuft es ohne Pausen, weil dafür die Ventile schließen müssten.
+
+## Wasserautomatik
+
+Verlängert oder verkürzt die eingestellte Dauer nach Temperatur und Sonnenstunden. Beides hat einen eigenen Schalter und ist zuerst aus. Die Einstellungen gelten für alle Kreise und stehen im Dashboard unter „Einstellungen“ und im Zahnrad-Menü.
+
+| Einfluss | Normale Dauer bei | Änderung |
+|:--|:--|:--|
+| Temperatur | 20 °C | 5 % je Grad |
+| Sonnenstunden | 8 Stunden | 5 % je Stunde |
+
+Beispiel mit 10 Minuten eingestellter Dauer:
+
+| Tag | Rechnung | Dauer |
+|:--|:--|:--|
+| 30 °C, 12 h Sonne | +50 % und +20 % | 17 Minuten |
+| 20 °C, 8 h Sonne | unverändert | 10 Minuten |
+| 16 °C, 4 h Sonne | −20 % und −20 % | 6 Minuten |
+
+- **Mindestzeit:** Je Kreis einstellbar, voreingestellt 3 Minuten. Kürzer wird es nie, außer die eingestellte Dauer ist selbst kürzer.
+- **Obergrenze** ist die maximale Sicherheitslaufzeit des Kreises. Ist eine maximale Wassermenge eingestellt, muss sie auch für die längste Dauer reichen, sonst entsteht eine Störung.
+- **Nur geplante Starts** werden angepasst. Von Hand läuft es so lange wie eingestellt.
+- **Fehlt ein Messwert,** ändert er nichts.
+- Die Mindesttemperatur der Wetterfreigabe gilt weiter: Liegt sie bei 20 °C, startet an kühleren Tagen nichts automatisch, auch nicht verkürzt.
+
+Die Temperatur kommt aus dem Bereich „Wetter“. Für die Sonnenstunden eignet sich die Vorhersage für heute in h, min oder s. Ein Sensor, der die Stunden des Tages erst mitzählt, steht morgens bei null und würde die Dauer verkürzen.
+
 ## Warteschlange
 
 Standardmäßig läuft immer nur ein Kreis. Überschneiden sich Termine, warten die anderen: höhere Priorität zuerst, sonst in der Reihenfolge der Anforderung. Nach der maximalen Wartezeit verfällt eine Anforderung.
@@ -228,10 +265,13 @@ Muster: `sensor.gartenbewaesserung_<name>`, bei Kreisen `sensor.gartenbewaesseru
 |:--|:--|
 | `select…_betriebsart` | Aus, Automatik, Manuell |
 | `number…_dauer` | Bewässerungsdauer in Minuten, in Schritten von 30 Sekunden, begrenzt durch die Sicherheitslaufzeit |
+| `number…_mindestdauer` | Mindestzeit für die Wasserautomatik in Minuten |
+| `switch…_etappen`, `number…_etappen_pause` | In Etappen gießen, Pause in Sekunden |
+| `sensor…_naechste_dauer` | Dauer der nächsten Bewässerung nach den aktuellen Wetterwerten, Text im Attribut `anzeige` |
 | `button…_starten`, `_stoppen`, `_verlaengern`, `_quittieren` | Bedienung |
 | `sensor…_status` | Zustand der Ablaufsteuerung |
 | `sensor…_sperrgrund` | Alle Sperrgründe, Einzelheiten in den Attributen |
-| `sensor…_restzeit`, `_fortschritt`, `_ende` | Laufender Vorgang, alle 5 Sekunden aktualisiert |
+| `sensor…_restzeit`, `_fortschritt`, `_ende` | Laufender Vorgang, Restzeit und Ende mit Pausen, alle 5 Sekunden aktualisiert |
 | `sensor…_naechster_start` | Nächster geplanter Termin |
 | `sensor…_verbrauch_aktuell`, `_verbrauch_letzter` | Aktueller und letzter Vorgang |
 | `sensor…_verbrauch_heute`, `_verbrauch_monat`, `_verbrauch_jahr`, `_verbrauch_gesamt` | Summen, geeignet für das Energie-Dashboard |
@@ -248,6 +288,8 @@ Muster: `sensor.gartenbewaesserung_<name>`, bei Kreisen `sensor.gartenbewaesseru
 | `switch…_wochentag_mo` bis `_so` | Globale Wochentage |
 | `switch…_temperatur_pruefen`, `_regen_heute_pruefen`, `_regen_morgen_pruefen`, `_regen_24h_pruefen` | Wetterprüfungen |
 | `number…_temperatur_min`, `_regen_heute_max`, `_regen_morgen_max`, `_regen_24h_max` | Grenzwerte |
+| `switch…_temperatur_anpassen`, `_sonne_anpassen` | Wasserautomatik ein- und ausschalten |
+| `number…_temperatur_normal`, `_temperatur_schritt`, `_sonne_normal`, `_sonne_schritt` | Normalwert und Änderung in Prozent |
 | `binary_sensor…_temperatur_erfuellt`, `_niederschlag_heute_erfuellt`, `_niederschlag_morgen_erfuellt`, `_niederschlag_24h_erfuellt` | Einzelne Kriterien, Bewertung im Attribut |
 | `binary_sensor…_wochentag_freigegeben` | Wochentag global freigegeben |
 | `binary_sensor…_wetterfreigabe`, `_gesamtfreigabe` | Zusammenfassungen |
@@ -295,6 +337,8 @@ Die Entitäten erscheinen, sobald eine Pumpe eingerichtet ist.
 | Automatik | Startzeit auf in 2 Minuten, Betriebsart Automatik | Start zur eingestellten Zeit |
 | Wetter | „Sim Regen morgen“ auf 12 mm | Kein Start, Sperrgrund sichtbar |
 | Manuell trotz Regen | Bei 12 mm „Starten“ antippen | Bewässerung läuft |
+| Etappen | Dauer 2 Minuten, „In Etappen gießen“ einschalten, starten | Nach einer Minute steht nur die Pumpe, nach 30 Sekunden läuft sie weiter |
+| Wasserautomatik | Beide Anpassungen einschalten, „Sim Höchsttemperatur“ und „Sim Sonnenstunden“ ändern | „Nächste Dauer“ ändert sich |
 | Leeres Fass | Während der Bewässerung „Inhalt richtigstellen“ auf 0 l | Warnung am Fass, Bewässerung läuft weiter |
 | Umpumpen | Schalter IBC nach Fass einschalten, nach einer Minute aus | Menge erscheint, ein Fass sinkt, das andere steigt |
 | Fass voll | Beim Umpumpen „Sim Fass voll“ einschalten | Umpumpen endet, Fass steht auf seiner Kapazität |
@@ -326,6 +370,7 @@ Weitere Kreise oder Fässer brauchen Einträge in `CIRCUIT_IDS` beziehungsweise 
 | `refresh.py` | Nächtliches Auffrischen der Tageszähler |
 | `manager.py` | Zeitplan, Warteschlange, volles Fass, Aktualisierung der Entitäten |
 | `release.py` | Freigabekriterien und Sperrgründe |
+| `adjustment.py` | Laufzeit nach Wetter, Etappen und Pausen |
 | `metering.py` | Verbrauch und Durchfluss |
 | `tanks.py` | Füllstandsrechnung, Plausibilität |
 | `waterway.py` | Anzeige des Wasserwegs |

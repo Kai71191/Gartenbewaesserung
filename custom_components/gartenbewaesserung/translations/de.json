@@ -59,6 +59,26 @@
           "regen_24h_entitaet": "Sensor oder Zahlen-Helfer mit dem Wert als Zustand."
         }
       },
+      "wasserautomatik": {
+        "title": "Wasserautomatik",
+        "description": "Verlängert oder verkürzt die eingestellte Dauer bei geplanten Starts. Beide Änderungen werden zusammengezählt. Kürzer als die Mindestzeit und länger als die Sicherheitslaufzeit des Kreises wird es nie. Fehlt ein Messwert, ändert er nichts.",
+        "data": {
+          "temperatur_anpassen": "An die Temperatur anpassen",
+          "temperatur_normal": "Temperatur für die normale Dauer",
+          "temperatur_schritt": "Änderung je Grad",
+          "sonne_anpassen": "An die Sonnenstunden anpassen",
+          "sonne_entitaet": "Sonnenstunden",
+          "sonne_normal": "Sonnenstunden für die normale Dauer",
+          "sonne_schritt": "Änderung je Sonnenstunde"
+        },
+        "data_description": {
+          "temperatur_anpassen": "Nutzt die Höchsttemperatur aus dem Bereich „Wetter“.",
+          "temperatur_normal": "Darüber gibt es mehr Wasser, darunter weniger.",
+          "temperatur_schritt": "Bei 20 °C und 5 % läuft es an einem Tag mit 30 °C um 50 % länger.",
+          "sonne_entitaet": "Am besten die Vorhersage für heute. Ein Sensor, der die Stunden des Tages erst mitzählt, steht morgens noch bei null.",
+          "sonne_normal": "Bei mehr Sonne gibt es mehr Wasser, bei weniger Sonne weniger."
+        }
+      },
       "fass_1": {
         "title": "Wasserbehälter 1",
         "description": "Die Fässer dienen nur der Anzeige. Sie sperren und stoppen keine Bewässerung.",
@@ -200,11 +220,16 @@
             "name": "Zeitplan",
             "data": {
               "dauer": "Bewässerungsdauer",
+              "mindestdauer": "Mindestzeit",
+              "etappen": "In Etappen gießen",
+              "etappen_pause": "Pause zwischen den Etappen",
               "startzeiten": "Startzeiten",
               "wochentage": "Wochentage dieses Kreises",
               "prioritaet": "Priorität"
             },
             "data_description": {
+              "mindestdauer": "Kürzer wird die Wasserautomatik nie. Ist die Bewässerungsdauer selbst kürzer, gilt sie.",
+              "etappen": "Nach jeder Minute steht die Pumpe, damit das Wasser einsickert. Die Ventile bleiben offen, die Pausen kommen zur Dauer dazu. Mit Leitungswasser läuft es ohne Pausen.",
               "wochentage": "Zusätzlich muss der Tag global freigegeben sein.",
               "prioritaet": "Höhere Werte kommen in der Warteschlange zuerst dran."
             }
@@ -283,11 +308,16 @@
             "name": "Zeitplan",
             "data": {
               "dauer": "Bewässerungsdauer",
+              "mindestdauer": "Mindestzeit",
+              "etappen": "In Etappen gießen",
+              "etappen_pause": "Pause zwischen den Etappen",
               "startzeiten": "Startzeiten",
               "wochentage": "Wochentage dieses Kreises",
               "prioritaet": "Priorität"
             },
             "data_description": {
+              "mindestdauer": "Kürzer wird die Wasserautomatik nie. Ist die Bewässerungsdauer selbst kürzer, gilt sie.",
+              "etappen": "Nach jeder Minute steht die Pumpe, damit das Wasser einsickert. Die Ventile bleiben offen, die Pausen kommen zur Dauer dazu. Mit Leitungswasser läuft es ohne Pausen.",
               "wochentage": "Zusätzlich muss der Tag global freigegeben sein.",
               "prioritaet": "Höhere Werte kommen in der Warteschlange zuerst dran."
             }
@@ -366,11 +396,16 @@
             "name": "Zeitplan",
             "data": {
               "dauer": "Bewässerungsdauer",
+              "mindestdauer": "Mindestzeit",
+              "etappen": "In Etappen gießen",
+              "etappen_pause": "Pause zwischen den Etappen",
               "startzeiten": "Startzeiten",
               "wochentage": "Wochentage dieses Kreises",
               "prioritaet": "Priorität"
             },
             "data_description": {
+              "mindestdauer": "Kürzer wird die Wasserautomatik nie. Ist die Bewässerungsdauer selbst kürzer, gilt sie.",
+              "etappen": "Nach jeder Minute steht die Pumpe, damit das Wasser einsickert. Die Ventile bleiben offen, die Pausen kommen zur Dauer dazu. Mit Leitungswasser läuft es ohne Pausen.",
               "wochentage": "Zusätzlich muss der Tag global freigegeben sein.",
               "prioritaet": "Höhere Werte kommen in der Warteschlange zuerst dran."
             }
@@ -576,7 +611,9 @@
     "error": {
       "invalid_picture": "Diese Datei ließ sich nicht als Bild lesen. Nimm JPG oder PNG.",
       "no_circuit": "Wähle mindestens einen Kreis aus.",
-      "entity_required": "Für eine aktivierte Prüfung wird eine Entität benötigt.",
+      "entity_required": "Für diese Einstellung wird eine Entität benötigt.",
+      "temperature_missing": "Wähle zuerst im Bereich „Wetter“ die Höchsttemperatur aus.",
+      "sun_unit": "Dieser Sensor misst keine Zeitdauer. Gebraucht werden Sonnenstunden, zum Beispiel in h, min oder s.",
       "warn_too_high": "Die Füllstandswarnung liegt über der Kapazität des Fasses.",
       "point_too_high": "Ein Schaltpunkt liegt über der Kapazität des Fasses.",
       "point_order": "Die Schaltpunkte passen nicht zur Reihenfolge der Sensoren: oben muss größer als Mitte, Mitte größer als unten sein.",
@@ -660,6 +697,26 @@
           "regen_24h_entitaet": "Sensor oder Zahlen-Helfer mit dem Wert als Zustand."
         }
       },
+      "wasserautomatik": {
+        "title": "Wasserautomatik",
+        "description": "Verlängert oder verkürzt die eingestellte Dauer bei geplanten Starts. Beide Änderungen werden zusammengezählt. Kürzer als die Mindestzeit und länger als die Sicherheitslaufzeit des Kreises wird es nie. Fehlt ein Messwert, ändert er nichts.",
+        "data": {
+          "temperatur_anpassen": "An die Temperatur anpassen",
+          "temperatur_normal": "Temperatur für die normale Dauer",
+          "temperatur_schritt": "Änderung je Grad",
+          "sonne_anpassen": "An die Sonnenstunden anpassen",
+          "sonne_entitaet": "Sonnenstunden",
+          "sonne_normal": "Sonnenstunden für die normale Dauer",
+          "sonne_schritt": "Änderung je Sonnenstunde"
+        },
+        "data_description": {
+          "temperatur_anpassen": "Nutzt die Höchsttemperatur aus dem Bereich „Wetter“.",
+          "temperatur_normal": "Darüber gibt es mehr Wasser, darunter weniger.",
+          "temperatur_schritt": "Bei 20 °C und 5 % läuft es an einem Tag mit 30 °C um 50 % länger.",
+          "sonne_entitaet": "Am besten die Vorhersage für heute. Ein Sensor, der die Stunden des Tages erst mitzählt, steht morgens noch bei null.",
+          "sonne_normal": "Bei mehr Sonne gibt es mehr Wasser, bei weniger Sonne weniger."
+        }
+      },
       "fass_1": {
         "title": "Wasserbehälter 1",
         "description": "Die Fässer dienen nur der Anzeige. Sie sperren und stoppen keine Bewässerung.",
@@ -801,11 +858,16 @@
             "name": "Zeitplan",
             "data": {
               "dauer": "Bewässerungsdauer",
+              "mindestdauer": "Mindestzeit",
+              "etappen": "In Etappen gießen",
+              "etappen_pause": "Pause zwischen den Etappen",
               "startzeiten": "Startzeiten",
               "wochentage": "Wochentage dieses Kreises",
               "prioritaet": "Priorität"
             },
             "data_description": {
+              "mindestdauer": "Kürzer wird die Wasserautomatik nie. Ist die Bewässerungsdauer selbst kürzer, gilt sie.",
+              "etappen": "Nach jeder Minute steht die Pumpe, damit das Wasser einsickert. Die Ventile bleiben offen, die Pausen kommen zur Dauer dazu. Mit Leitungswasser läuft es ohne Pausen.",
               "wochentage": "Zusätzlich muss der Tag global freigegeben sein.",
               "prioritaet": "Höhere Werte kommen in der Warteschlange zuerst dran."
             }
@@ -884,11 +946,16 @@
             "name": "Zeitplan",
             "data": {
               "dauer": "Bewässerungsdauer",
+              "mindestdauer": "Mindestzeit",
+              "etappen": "In Etappen gießen",
+              "etappen_pause": "Pause zwischen den Etappen",
               "startzeiten": "Startzeiten",
               "wochentage": "Wochentage dieses Kreises",
               "prioritaet": "Priorität"
             },
             "data_description": {
+              "mindestdauer": "Kürzer wird die Wasserautomatik nie. Ist die Bewässerungsdauer selbst kürzer, gilt sie.",
+              "etappen": "Nach jeder Minute steht die Pumpe, damit das Wasser einsickert. Die Ventile bleiben offen, die Pausen kommen zur Dauer dazu. Mit Leitungswasser läuft es ohne Pausen.",
               "wochentage": "Zusätzlich muss der Tag global freigegeben sein.",
               "prioritaet": "Höhere Werte kommen in der Warteschlange zuerst dran."
             }
@@ -967,11 +1034,16 @@
             "name": "Zeitplan",
             "data": {
               "dauer": "Bewässerungsdauer",
+              "mindestdauer": "Mindestzeit",
+              "etappen": "In Etappen gießen",
+              "etappen_pause": "Pause zwischen den Etappen",
               "startzeiten": "Startzeiten",
               "wochentage": "Wochentage dieses Kreises",
               "prioritaet": "Priorität"
             },
             "data_description": {
+              "mindestdauer": "Kürzer wird die Wasserautomatik nie. Ist die Bewässerungsdauer selbst kürzer, gilt sie.",
+              "etappen": "Nach jeder Minute steht die Pumpe, damit das Wasser einsickert. Die Ventile bleiben offen, die Pausen kommen zur Dauer dazu. Mit Leitungswasser läuft es ohne Pausen.",
               "wochentage": "Zusätzlich muss der Tag global freigegeben sein.",
               "prioritaet": "Höhere Werte kommen in der Warteschlange zuerst dran."
             }
@@ -1177,7 +1249,9 @@
     "error": {
       "invalid_picture": "Diese Datei ließ sich nicht als Bild lesen. Nimm JPG oder PNG.",
       "no_circuit": "Wähle mindestens einen Kreis aus.",
-      "entity_required": "Für eine aktivierte Prüfung wird eine Entität benötigt.",
+      "entity_required": "Für diese Einstellung wird eine Entität benötigt.",
+      "temperature_missing": "Wähle zuerst im Bereich „Wetter“ die Höchsttemperatur aus.",
+      "sun_unit": "Dieser Sensor misst keine Zeitdauer. Gebraucht werden Sonnenstunden, zum Beispiel in h, min oder s.",
       "warn_too_high": "Die Füllstandswarnung liegt über der Kapazität des Fasses.",
       "point_too_high": "Ein Schaltpunkt liegt über der Kapazität des Fasses.",
       "point_order": "Die Schaltpunkte passen nicht zur Reihenfolge der Sensoren: oben muss größer als Mitte, Mitte größer als unten sein.",
@@ -1408,6 +1482,24 @@
       "dauer_umpumpen": {
         "name": "Längste Dauer"
       },
+      "mindestdauer": {
+        "name": "Mindestzeit"
+      },
+      "etappen_pause": {
+        "name": "Pause zwischen den Etappen"
+      },
+      "temperatur_normal": {
+        "name": "Normale Dauer bei Temperatur"
+      },
+      "temperatur_schritt": {
+        "name": "Änderung je Grad"
+      },
+      "sonne_normal": {
+        "name": "Normale Dauer bei Sonnenstunden"
+      },
+      "sonne_schritt": {
+        "name": "Änderung je Sonnenstunde"
+      },
       "inhalt": {
         "name": "Inhalt setzen"
       },
@@ -1436,6 +1528,7 @@
           "ventile_oeffnen": "Ventile öffnen",
           "pumpe_starten": "Pumpe starten",
           "bewaesserung_laeuft": "Bewässerung läuft",
+          "sickerpause": "Pause, Wasser sickert ein",
           "pumpe_stoppen": "Pumpe stoppen",
           "ventile_schliessen": "Ventile schließen",
           "zaehlerstand_abwarten": "Aus, wartet auf Zählerstand",
@@ -1454,6 +1547,7 @@
           "ventile_oeffnen": "Ventile öffnen",
           "pumpe_starten": "Pumpe starten",
           "bewaesserung_laeuft": "Pumpt",
+          "sickerpause": "Pause",
           "pumpe_stoppen": "Pumpe stoppen",
           "ventile_schliessen": "Ventile schließen",
           "zaehlerstand_abwarten": "Aus, wartet auf Zählerstand",
@@ -1499,6 +1593,9 @@
       },
       "naechster_start": {
         "name": "Nächster Start"
+      },
+      "naechste_dauer": {
+        "name": "Dauer nächste Bewässerung"
       },
       "verbrauch_aktuell": {
         "name": "Verbrauch aktueller Vorgang"
@@ -1594,6 +1691,15 @@
       },
       "autostart": {
         "name": "Automatisch starten"
+      },
+      "etappen": {
+        "name": "In Etappen gießen"
+      },
+      "temperatur_anpassen": {
+        "name": "An Temperatur anpassen"
+      },
+      "sonne_anpassen": {
+        "name": "An Sonnenstunden anpassen"
       },
       "temperatur_pruefen": {
         "name": "Temperatur prüfen"

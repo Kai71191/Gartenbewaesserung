@@ -126,6 +126,43 @@ WEATHER = {
     ),
 }
 
+ADJUST = {
+    "title": "Wasserautomatik",
+    "description": (
+        "Verlängert oder verkürzt die eingestellte Dauer bei geplanten Starts. Beide "
+        "Änderungen werden zusammengezählt. Kürzer als die Mindestzeit und länger als "
+        "die Sicherheitslaufzeit des Kreises wird es nie. Fehlt ein Messwert, ändert er "
+        "nichts."
+    ),
+    **fields(
+        {
+            "temperatur_anpassen": (
+                "An die Temperatur anpassen",
+                "Nutzt die Höchsttemperatur aus dem Bereich „Wetter“.",
+            ),
+            "temperatur_normal": (
+                "Temperatur für die normale Dauer",
+                "Darüber gibt es mehr Wasser, darunter weniger.",
+            ),
+            "temperatur_schritt": (
+                "Änderung je Grad",
+                "Bei 20 °C und 5 % läuft es an einem Tag mit 30 °C um 50 % länger.",
+            ),
+            "sonne_anpassen": "An die Sonnenstunden anpassen",
+            "sonne_entitaet": (
+                "Sonnenstunden",
+                "Am besten die Vorhersage für heute. Ein Sensor, der die Stunden des "
+                "Tages erst mitzählt, steht morgens noch bei null.",
+            ),
+            "sonne_normal": (
+                "Sonnenstunden für die normale Dauer",
+                "Bei mehr Sonne gibt es mehr Wasser, bei weniger Sonne weniger.",
+            ),
+            "sonne_schritt": "Änderung je Sonnenstunde",
+        }
+    ),
+}
+
 LEVELS = {
     "oben": "Oberer Sensor",
     "mitte": "Mittlerer Sensor",
@@ -305,6 +342,18 @@ def circuit(number: int) -> dict:
                 **fields(
                     {
                         "dauer": "Bewässerungsdauer",
+                        "mindestdauer": (
+                            "Mindestzeit",
+                            "Kürzer wird die Wasserautomatik nie. Ist die "
+                            "Bewässerungsdauer selbst kürzer, gilt sie.",
+                        ),
+                        "etappen": (
+                            "In Etappen gießen",
+                            "Nach jeder Minute steht die Pumpe, damit das Wasser "
+                            "einsickert. Die Ventile bleiben offen, die Pausen kommen "
+                            "zur Dauer dazu. Mit Leitungswasser läuft es ohne Pausen.",
+                        ),
+                        "etappen_pause": "Pause zwischen den Etappen",
                         "startzeiten": "Startzeiten",
                         "wochentage": (
                             "Wochentage dieses Kreises",
@@ -449,6 +498,7 @@ NOTIFICATIONS = {
 STEPS = {
     "allgemein": GENERAL,
     "wetter": WEATHER,
+    "wasserautomatik": ADJUST,
     "fass_1": tank("Wasserbehälter 1", ("oben", "mitte", "unten")),
     "fass_2": tank("Wasserbehälter 2", ("voll",)),
     "kreis_1": circuit(1),
@@ -463,7 +513,12 @@ STEPS = {
 ERRORS = {
     "invalid_picture": "Diese Datei ließ sich nicht als Bild lesen. Nimm JPG oder PNG.",
     "no_circuit": "Wähle mindestens einen Kreis aus.",
-    "entity_required": "Für eine aktivierte Prüfung wird eine Entität benötigt.",
+    "entity_required": "Für diese Einstellung wird eine Entität benötigt.",
+    "temperature_missing": ("Wähle zuerst im Bereich „Wetter“ die Höchsttemperatur aus."),
+    "sun_unit": (
+        "Dieser Sensor misst keine Zeitdauer. Gebraucht werden Sonnenstunden, zum "
+        "Beispiel in h, min oder s."
+    ),
     "warn_too_high": "Die Füllstandswarnung liegt über der Kapazität des Fasses.",
     "point_too_high": "Ein Schaltpunkt liegt über der Kapazität des Fasses.",
     "point_order": (
@@ -626,6 +681,12 @@ ENTITIES = {
             "regen_24h_max": "Niederschlagsgrenze letzte 24 h",
             "dauer": "Bewässerungsdauer",
             "dauer_umpumpen": "Längste Dauer",
+            "mindestdauer": "Mindestzeit",
+            "etappen_pause": "Pause zwischen den Etappen",
+            "temperatur_normal": "Normale Dauer bei Temperatur",
+            "temperatur_schritt": "Änderung je Grad",
+            "sonne_normal": "Normale Dauer bei Sonnenstunden",
+            "sonne_schritt": "Änderung je Sonnenstunde",
             "inhalt": "Inhalt setzen",
             "warnschwelle": "Füllstandswarnung",
         }
@@ -647,6 +708,7 @@ ENTITIES = {
                 "ventile_oeffnen": "Ventile öffnen",
                 "pumpe_starten": "Pumpe starten",
                 "bewaesserung_laeuft": "Bewässerung läuft",
+                "sickerpause": "Pause, Wasser sickert ein",
                 "pumpe_stoppen": "Pumpe stoppen",
                 "ventile_schliessen": "Ventile schließen",
                 "zaehlerstand_abwarten": "Aus, wartet auf Zählerstand",
@@ -663,6 +725,7 @@ ENTITIES = {
                 "ventile_oeffnen": "Ventile öffnen",
                 "pumpe_starten": "Pumpe starten",
                 "bewaesserung_laeuft": "Pumpt",
+                "sickerpause": "Pause",
                 "pumpe_stoppen": "Pumpe stoppen",
                 "ventile_schliessen": "Ventile schließen",
                 "zaehlerstand_abwarten": "Aus, wartet auf Zählerstand",
@@ -682,6 +745,7 @@ ENTITIES = {
                 "niederschlag_morgen": "Niederschlag morgen",
                 "niederschlag_24h": "Niederschlag letzte 24 h",
                 "naechster_start": "Nächster Start",
+                "naechste_dauer": "Dauer nächste Bewässerung",
                 "verbrauch_aktuell": "Verbrauch aktueller Vorgang",
                 "verbrauch_letzter": "Verbrauch letzter Vorgang",
                 "verbrauch_heute": "Verbrauch heute",
@@ -718,6 +782,9 @@ ENTITIES = {
             "leitungswasser": "Leitungswasser",
             "aktiv": "Umpumpen",
             "autostart": "Automatisch starten",
+            "etappen": "In Etappen gießen",
+            "temperatur_anpassen": "An Temperatur anpassen",
+            "sonne_anpassen": "An Sonnenstunden anpassen",
             "temperatur_pruefen": "Temperatur prüfen",
             "regen_heute_pruefen": "Niederschlag heute prüfen",
             "regen_morgen_pruefen": "Niederschlag morgen prüfen",

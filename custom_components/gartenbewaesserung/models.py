@@ -135,6 +135,56 @@ class WeatherConfig:
 
 
 @dataclass(frozen=True, slots=True)
+class FactorConfig:
+    """Eine Einflussgröße der Wasserautomatik.
+
+    Beim Normalwert gilt die eingestellte Dauer, je Einheit darüber oder darunter
+    ändert sie sich um „step“ Prozent.
+    """
+
+    enabled: bool
+    entity: str | None
+    normal: float
+    step: float
+
+
+@dataclass(frozen=True, slots=True)
+class AdjustConfig:
+    """Wasserautomatik: Dauer nach Temperatur und Sonnenstunden."""
+
+    temperature: FactorConfig
+    sun: FactorConfig
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any], temperature: str | None) -> Self:
+        """Aus den Optionen erzeugen. Die Temperatur kommt aus dem Bereich Wetter."""
+        return cls(
+            temperature=FactorConfig(
+                bool(data.get(c.CONF_TEMP_ADJUST, False)),
+                temperature,
+                _float(data, c.CONF_TEMP_NORMAL, 20),
+                _float(data, c.CONF_TEMP_STEP, 5),
+            ),
+            sun=FactorConfig(
+                bool(data.get(c.CONF_SUN_ADJUST, False)),
+                data.get(c.CONF_SUN_ENTITY) or None,
+                _float(data, c.CONF_SUN_NORMAL, 8),
+                _float(data, c.CONF_SUN_STEP, 5),
+            ),
+        )
+
+    @property
+    def active(self) -> bool:
+        """Ob mindestens eine Anpassung eingeschaltet ist."""
+        return self.temperature.enabled or self.sun.enabled
+
+    @property
+    def entities(self) -> set[str]:
+        """Zusätzlich beobachtete Entitäten."""
+        return {self.sun.entity} if self.sun.entity else set()
+
+
+@dataclass(frozen=True, slots=True)
 class LevelSensorConfig:
     """Ein diskreter Füllstandssensor."""
 
@@ -300,6 +350,11 @@ class CircuitConfig(RunConfig):
     rain_tomorrow_max: float | None
     rain_past_max: float | None
     tomorrow_mode: c.TomorrowMode
+    # Kürzer wird die Wasserautomatik nie.
+    min_duration: float
+    # In Etappen gießen, dazwischen steht die Pumpe so viele Sekunden.
+    soak: bool
+    soak_pause: float
 
     @classmethod
     def from_dict(cls, circuit_id: str, data: Mapping[str, Any], used: bool) -> Self:
@@ -323,6 +378,9 @@ class CircuitConfig(RunConfig):
             tomorrow_mode=c.TomorrowMode(
                 data.get(c.CONF_TOMORROW_MODE, c.TomorrowMode.GLOBAL)
             ),
+            min_duration=_float(data, c.CONF_MIN_DURATION, 3),
+            soak=bool(data.get(c.CONF_SOAK, False)),
+            soak_pause=_float(data, c.CONF_SOAK_PAUSE, 30),
         )
 
 
@@ -419,6 +477,7 @@ class IrrigationConfig:
 
     general: GeneralConfig
     weather: WeatherConfig
+    adjust: AdjustConfig
     tanks: dict[str, TankConfig]
     circuits: dict[str, CircuitConfig]
     transfers: dict[str, TransferConfig]
@@ -434,9 +493,13 @@ class IrrigationConfig:
         circuits = options.get(c.SECTION_CIRCUITS, {})
         transfers = options.get(c.SECTION_TRANSFERS, {})
         used = used_circuits(options)
+        weather = WeatherConfig.from_dict(options.get(c.SECTION_WEATHER, {}))
         return cls(
             general=GeneralConfig.from_dict(options.get(c.SECTION_GENERAL, {})),
-            weather=WeatherConfig.from_dict(options.get(c.SECTION_WEATHER, {})),
+            weather=weather,
+            adjust=AdjustConfig.from_dict(
+                options.get(c.SECTION_ADJUST, {}), weather.temperature.entity
+            ),
             tanks={
                 tank_id: TankConfig.from_dict(tank_id, tanks[tank_id])
                 for tank_id in c.TANK_IDS

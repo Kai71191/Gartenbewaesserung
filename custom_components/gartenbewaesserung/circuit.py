@@ -7,6 +7,7 @@ from datetime import datetime
 from homeassistant.core import callback
 from homeassistant.exceptions import ServiceValidationError
 
+from .adjustment import Plan, plan_run
 from .const import (
     WEATHER_CHECKS,
     CheckKey,
@@ -18,7 +19,7 @@ from .const import (
 from .models import CircuitConfig
 from .release import Check
 from .runner import PumpController, Run
-from .texts import duration, moment, number
+from .texts import moment, number
 
 
 class CircuitController(PumpController):
@@ -51,6 +52,26 @@ class CircuitController(PumpController):
 
     def _book(self, liters: float) -> None:
         self._manager.tanks.book(self.config.tank, -liters)
+
+    def _plan(self, trigger: Trigger) -> Plan:
+        """Dauer nach Wetter, aber nur bei geplanten Starts.
+
+        Von Hand gilt die eingestellte Dauer. Pausen gibt es nur mit Pumpe, denn mit
+        Leitungswasser müssten dafür die Ventile schließen.
+        """
+        config = self._manager.config
+        return plan_run(
+            self._hass,
+            self.config,
+            config.adjust if trigger is Trigger.AUTO else None,
+            self.config.soak and not config.tap_water,
+        )
+
+    @property
+    def next_plan(self) -> Plan:
+        """Laufzeit, die ein Start jetzt hätte."""
+        automatic = self.config.mode is Mode.AUTO
+        return self._plan(Trigger.AUTO if automatic else Trigger.MANUAL)
 
     @callback
     def async_extend(self, minutes: float) -> None:
@@ -90,9 +111,11 @@ class CircuitController(PumpController):
 
     def _notify_started(self, run: Run) -> None:
         lines = [
-            f"Geplante Laufzeit: {duration(run.duration)}",
+            f"Geplante Laufzeit: {Plan(run.duration, run.soak).text}",
             f"Auslöser: {'Zeitplan' if run.trigger is Trigger.AUTO else 'manuell'}",
         ]
+        if run.notes:
+            lines.append(f"Angepasst: {', '.join(run.notes)}")
         if self.uses_tap_water:
             lines.append("Mit Leitungswasser, ohne Pumpe")
         self._manager.notifier.send(

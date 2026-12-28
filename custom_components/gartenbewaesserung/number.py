@@ -9,6 +9,7 @@ from homeassistant.components.number import (
     NumberMode,
 )
 from homeassistant.const import (
+    PERCENTAGE,
     EntityCategory,
     UnitOfPrecipitationDepth,
     UnitOfTemperature,
@@ -18,14 +19,22 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .circuit import CircuitController
 from .const import (
     CONF_DURATION,
+    CONF_MIN_DURATION,
     CONF_RAIN_PAST_MAX,
     CONF_RAIN_TODAY_MAX,
     CONF_RAIN_TOMORROW_MAX,
+    CONF_SOAK_PAUSE,
+    CONF_SUN_NORMAL,
+    CONF_SUN_STEP,
     CONF_TEMP_MIN,
+    CONF_TEMP_NORMAL,
+    CONF_TEMP_STEP,
     CONF_WARN_LEVEL,
     MAX_TRANSFER_MINUTES,
+    SECTION_ADJUST,
     SECTION_CIRCUITS,
     SECTION_TANKS,
     SECTION_TRANSFERS,
@@ -72,6 +81,31 @@ LIMITS: dict[str, tuple[NumberEntityDescription, str]] = {
 }
 
 
+def _factor(key: str, unit: str, maximum: float) -> NumberEntityDescription:
+    return NumberEntityDescription(
+        key=key,
+        native_unit_of_measurement=unit,
+        native_min_value=0,
+        native_max_value=maximum,
+        native_step=0.5,
+        mode=NumberMode.BOX,
+        entity_category=EntityCategory.CONFIG,
+    )
+
+
+# Einflussgröße und Feld in der Konfiguration der Wasserautomatik.
+FACTORS: tuple[tuple[NumberEntityDescription, str, str], ...] = (
+    (
+        _factor(CONF_TEMP_NORMAL, UnitOfTemperature.CELSIUS, 45),
+        "temperature",
+        "normal",
+    ),
+    (_factor(CONF_TEMP_STEP, PERCENTAGE, 50), "temperature", "step"),
+    (_factor(CONF_SUN_NORMAL, UnitOfTime.HOURS, 24), "sun", "normal"),
+    (_factor(CONF_SUN_STEP, PERCENTAGE, 50), "sun", "step"),
+)
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: GartenbewaesserungConfigEntry,
@@ -82,9 +116,15 @@ async def async_setup_entry(
     async_add_entities(
         [
             *(LimitNumber(manager, *item) for item in LIMITS.values()),
+            *(FactorNumber(manager, *item) for item in FACTORS),
             *(
                 DurationNumber(manager, item, SECTION_CIRCUITS)
                 for item in manager.used_circuits
+            ),
+            *(
+                kind(manager, item)
+                for item in manager.used_circuits
+                for kind in (MinDurationNumber, SoakPauseNumber)
             ),
             *(
                 DurationNumber(manager, item, SECTION_TRANSFERS)
@@ -128,6 +168,33 @@ class LimitNumber(CentralEntity, NumberEntity):
         )
 
 
+class FactorNumber(CentralEntity, NumberEntity):
+    """Normalwert oder Änderung je Einheit in der Wasserautomatik."""
+
+    def __init__(
+        self,
+        manager: IrrigationManager,
+        description: NumberEntityDescription,
+        factor: str,
+        field: str,
+    ) -> None:
+        """Zahlenwert anlegen."""
+        super().__init__(manager, "number", description)
+        self._factor = factor
+        self._field = field
+
+    @property
+    def native_value(self) -> float:
+        """Eingestellter Wert."""
+        return getattr(getattr(self.manager.config.adjust, self._factor), self._field)
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Wert ändern."""
+        self.manager.async_set_option(
+            (SECTION_ADJUST, self.entity_description.key), value
+        )
+
+
 class DurationNumber(RunEntity[PumpController], NumberEntity):
     """Dauer. Gilt ab dem nächsten Start."""
 
@@ -165,6 +232,65 @@ class DurationNumber(RunEntity[PumpController], NumberEntity):
         """Dauer ändern."""
         self.manager.async_set_option(
             (self._section, self.controller.key, CONF_DURATION), value
+        )
+
+
+class MinDurationNumber(RunEntity[CircuitController], NumberEntity):
+    """Kürzeste Dauer, auf die die Wasserautomatik verkürzt."""
+
+    _attr_native_unit_of_measurement = UnitOfTime.MINUTES
+    _attr_native_min_value = 0.5
+    _attr_native_step = 0.5
+    _attr_mode = NumberMode.BOX
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, manager: IrrigationManager, circuit: CircuitController) -> None:
+        """Zahlenwert anlegen."""
+        super().__init__(
+            manager, "number", circuit, NumberEntityDescription(key=CONF_MIN_DURATION)
+        )
+
+    @property
+    def native_max_value(self) -> float:
+        """Nie länger als die maximale Sicherheitslaufzeit."""
+        return self.controller.config.max_runtime
+
+    @property
+    def native_value(self) -> float:
+        """Mindestzeit in Minuten."""
+        return self.controller.config.min_duration
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Mindestzeit ändern."""
+        self.manager.async_set_option(
+            (SECTION_CIRCUITS, self.controller.key, CONF_MIN_DURATION), value
+        )
+
+
+class SoakPauseNumber(RunEntity[CircuitController], NumberEntity):
+    """Pause zwischen zwei Etappen. Gilt ab dem nächsten Start."""
+
+    _attr_native_unit_of_measurement = UnitOfTime.SECONDS
+    _attr_native_min_value = 5
+    _attr_native_max_value = 600
+    _attr_native_step = 5
+    _attr_mode = NumberMode.BOX
+
+    def __init__(self, manager: IrrigationManager, circuit: CircuitController) -> None:
+        """Zahlenwert anlegen."""
+        super().__init__(
+            manager, "number", circuit, NumberEntityDescription(key=CONF_SOAK_PAUSE)
+        )
+
+    @property
+    def native_value(self) -> float:
+        """Pause in Sekunden."""
+        return self.controller.config.soak_pause
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Pause ändern."""
+        self.manager.async_set_option(
+            (SECTION_CIRCUITS, self.controller.key, CONF_SOAK_PAUSE), value
         )
 
 

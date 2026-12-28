@@ -9,14 +9,20 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .circuit import CircuitController
 from .const import (
     CONF_AUTO_START,
     CONF_RAIN_PAST_CHECK,
     CONF_RAIN_TODAY_CHECK,
     CONF_RAIN_TOMORROW_CHECK,
+    CONF_SOAK,
+    CONF_SUN_ADJUST,
     CONF_TAP_WATER,
+    CONF_TEMP_ADJUST,
     CONF_TEMP_CHECK,
     CONF_WEEKDAYS,
+    SECTION_ADJUST,
+    SECTION_CIRCUITS,
     SECTION_GENERAL,
     SECTION_TRANSFERS,
     SECTION_WEATHER,
@@ -35,6 +41,7 @@ CHECK_SWITCHES = {
     CONF_RAIN_TOMORROW_CHECK: "rain_tomorrow",
     CONF_RAIN_PAST_CHECK: "rain_past",
 }
+ADJUST_SWITCHES = {CONF_TEMP_ADJUST: "temperature", CONF_SUN_ADJUST: "sun"}
 
 
 async def async_setup_entry(
@@ -50,6 +57,8 @@ async def async_setup_entry(
             TapWaterSwitch(manager),
             *(CheckSwitch(manager, key) for key in CHECK_SWITCHES),
             *(WeekdaySwitch(manager, day) for day in WEEKDAYS),
+            *(AdjustSwitch(manager, key) for key in ADJUST_SWITCHES),
+            *(SoakSwitch(manager, circuit) for circuit in manager.used_circuits),
             *(
                 kind(manager, transfer)
                 for transfer in manager.usable_transfers
@@ -127,6 +136,63 @@ class CheckSwitch(CentralEntity, SwitchEntity):
     def _set(self, value: bool) -> None:
         self.manager.async_set_option(
             (SECTION_WEATHER, self.entity_description.key), value
+        )
+
+
+class AdjustSwitch(CentralEntity, SwitchEntity):
+    """Schaltet eine Einflussgröße der Wasserautomatik."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, manager: IrrigationManager, key: str) -> None:
+        """Schalter anlegen."""
+        super().__init__(manager, "switch", SwitchEntityDescription(key=key))
+
+    @property
+    def is_on(self) -> bool:
+        """Ob die Dauer angepasst wird."""
+        name = ADJUST_SWITCHES[self.entity_description.key]
+        return getattr(self.manager.config.adjust, name).enabled
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Dauer anpassen."""
+        self._set(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Eingestellte Dauer verwenden."""
+        self._set(False)
+
+    def _set(self, value: bool) -> None:
+        self.manager.async_set_option(
+            (SECTION_ADJUST, self.entity_description.key), value
+        )
+
+
+class SoakSwitch(RunEntity[CircuitController], SwitchEntity):
+    """In Etappen gießen. Gilt ab dem nächsten Start."""
+
+    def __init__(self, manager: IrrigationManager, circuit: CircuitController) -> None:
+        """Schalter anlegen."""
+        super().__init__(
+            manager, "switch", circuit, SwitchEntityDescription(key=CONF_SOAK)
+        )
+
+    @property
+    def is_on(self) -> bool:
+        """Ob nach jeder Minute eine Pause folgt."""
+        return self.controller.config.soak
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """In Etappen gießen."""
+        self._set(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Durchgehend gießen."""
+        self._set(False)
+
+    def _set(self, value: bool) -> None:
+        self.manager.async_set_option(
+            (SECTION_CIRCUITS, self.controller.key, CONF_SOAK), value
         )
 
 

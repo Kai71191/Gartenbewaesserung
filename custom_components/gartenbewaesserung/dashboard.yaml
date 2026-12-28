@@ -319,6 +319,42 @@ views:
             grid_options:
               columns: full
           - type: tile
+            entity: switch.gartenbewaesserung_kreis_1_etappen
+            name: In Etappen gießen
+            color: blue
+            features:
+              - type: toggle
+            features_position: inline
+            grid_options:
+              columns: full
+          - type: tile
+            entity: number.gartenbewaesserung_kreis_1_etappen_pause
+            name: Pause nach jeder Minute
+            features:
+              - type: numeric-input
+                style: buttons
+            grid_options:
+              columns: full
+            visibility:
+              - condition: state
+                entity: switch.gartenbewaesserung_kreis_1_etappen
+                state: 'on'
+          - type: markdown
+            content: '{{ state_attr(''sensor.gartenbewaesserung_kreis_1_naechste_dauer'', ''anzeige'')
+              }}'
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: switch.gartenbewaesserung_kreis_1_etappen
+                    state: 'on'
+                  - condition: state
+                    entity: switch.gartenbewaesserung_temperatur_anpassen
+                    state: 'on'
+                  - condition: state
+                    entity: switch.gartenbewaesserung_sonne_anpassen
+                    state: 'on'
+          - type: tile
             entity: sensor.gartenbewaesserung_kreis_1_naechster_start
             name: Nächster Start
           - type: tile
@@ -474,6 +510,42 @@ views:
                 style: buttons
             grid_options:
               columns: full
+          - type: tile
+            entity: switch.gartenbewaesserung_kreis_2_etappen
+            name: In Etappen gießen
+            color: blue
+            features:
+              - type: toggle
+            features_position: inline
+            grid_options:
+              columns: full
+          - type: tile
+            entity: number.gartenbewaesserung_kreis_2_etappen_pause
+            name: Pause nach jeder Minute
+            features:
+              - type: numeric-input
+                style: buttons
+            grid_options:
+              columns: full
+            visibility:
+              - condition: state
+                entity: switch.gartenbewaesserung_kreis_2_etappen
+                state: 'on'
+          - type: markdown
+            content: '{{ state_attr(''sensor.gartenbewaesserung_kreis_2_naechste_dauer'', ''anzeige'')
+              }}'
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: switch.gartenbewaesserung_kreis_2_etappen
+                    state: 'on'
+                  - condition: state
+                    entity: switch.gartenbewaesserung_temperatur_anpassen
+                    state: 'on'
+                  - condition: state
+                    entity: switch.gartenbewaesserung_sonne_anpassen
+                    state: 'on'
           - type: tile
             entity: sensor.gartenbewaesserung_kreis_2_naechster_start
             name: Nächster Start
@@ -631,6 +703,42 @@ views:
             grid_options:
               columns: full
           - type: tile
+            entity: switch.gartenbewaesserung_kreis_3_etappen
+            name: In Etappen gießen
+            color: blue
+            features:
+              - type: toggle
+            features_position: inline
+            grid_options:
+              columns: full
+          - type: tile
+            entity: number.gartenbewaesserung_kreis_3_etappen_pause
+            name: Pause nach jeder Minute
+            features:
+              - type: numeric-input
+                style: buttons
+            grid_options:
+              columns: full
+            visibility:
+              - condition: state
+                entity: switch.gartenbewaesserung_kreis_3_etappen
+                state: 'on'
+          - type: markdown
+            content: '{{ state_attr(''sensor.gartenbewaesserung_kreis_3_naechste_dauer'', ''anzeige'')
+              }}'
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: switch.gartenbewaesserung_kreis_3_etappen
+                    state: 'on'
+                  - condition: state
+                    entity: switch.gartenbewaesserung_temperatur_anpassen
+                    state: 'on'
+                  - condition: state
+                    entity: switch.gartenbewaesserung_sonne_anpassen
+                    state: 'on'
+          - type: tile
             entity: sensor.gartenbewaesserung_kreis_3_naechster_start
             name: Nächster Start
           - type: tile
@@ -707,6 +815,54 @@ views:
                 name: Niederschlag letzte 24 h prüfen
               - entity: number.gartenbewaesserung_regen_24h_max
                 name: Grenzwert
+      - type: grid
+        cards:
+          - type: heading
+            heading: Wasserautomatik
+            icon: mdi:water-percent
+          - type: entities
+            entities:
+              - entity: switch.gartenbewaesserung_temperatur_anpassen
+                name: Dauer an Temperatur anpassen
+              - entity: number.gartenbewaesserung_temperatur_normal
+                name: Normale Dauer bei
+              - entity: number.gartenbewaesserung_temperatur_schritt
+                name: Änderung je Grad
+          - type: entities
+            entities:
+              - entity: switch.gartenbewaesserung_sonne_anpassen
+                name: Dauer an Sonnenstunden anpassen
+              - entity: number.gartenbewaesserung_sonne_normal
+                name: Normale Dauer bei
+              - entity: number.gartenbewaesserung_sonne_schritt
+                name: Änderung je Sonnenstunde
+          - type: entities
+            title: Nie kürzer als
+            entities:
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_kreis_1_etappen
+                    state:
+                      - 'on'
+                      - 'off'
+                row:
+                  entity: number.gartenbewaesserung_kreis_1_mindestdauer
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_kreis_2_etappen
+                    state:
+                      - 'on'
+                      - 'off'
+                row:
+                  entity: number.gartenbewaesserung_kreis_2_mindestdauer
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_kreis_3_etappen
+                    state:
+                      - 'on'
+                      - 'off'
+                row:
+                  entity: number.gartenbewaesserung_kreis_3_mindestdauer
       - type: grid
         cards:
           - type: heading

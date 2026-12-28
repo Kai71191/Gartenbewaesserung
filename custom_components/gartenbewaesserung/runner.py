@@ -20,6 +20,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
+from .adjustment import Plan, pauses_after
 from .const import (
     CHECKPOINT_INTERVAL,
     ENTITY_UPDATE_INTERVAL,
@@ -30,6 +31,8 @@ from .const import (
     OFF_RETRY_INTERVAL,
     RELOAD_GRACE,
     RESULT_DISPLAY_TIME,
+    STAGE_MIN_REST,
+    STAGE_SECONDS,
     STARTUP_GRACE,
     STOP_REASON_TEXTS,
     TICK_INTERVAL,
@@ -57,7 +60,7 @@ from .texts import date_time, duration, liters, number
 if TYPE_CHECKING:
     from .manager import IrrigationManager
 
-type Persists = Callable[[str, bool, float], bool]
+type Persists = Callable[..., bool]
 
 FAULT_EVENTS = {
     FaultCode.NO_FLOW: NotifyEvent.NO_FLOW,
@@ -90,29 +93,99 @@ class Run:
     # Ohne Pumpe läuft der Vorgang mit Leitungsdruck nur über die Ventile.
     pump: str | None
     touched: bool = False
+    # Pause zwischen den Etappen in Sekunden, 0 heißt durchgehend.
+    soak: float = 0.0
+    notes: tuple[str, ...] = ()
+    # Erster Start der Pumpe.
     started: float | None = None
     started_at: datetime | None = None
-    ended: float | None = None
-    ended_at: datetime | None = None
+    # Laufende Etappe, dazu die Laufzeit aller Etappen davor.
+    on_since: float | None = None
+    on_since_at: datetime | None = None
+    pumped: float = 0.0
+    stage_begin: float = 0.0
+    # Laufende Pause, dazu die Dauer aller Pausen davor.
+    pause_since: float | None = None
+    paused: float = 0.0
     since: dict[str, float] = field(default_factory=dict)
+
+    def pump_on(self) -> None:
+        """Die Pumpe läuft ab jetzt."""
+        now = time.monotonic()
+        if self.pause_since is not None:
+            self.paused += now - self.pause_since
+            self.pause_since = None
+        self.on_since = now
+        self.on_since_at = dt_util.utcnow()
+        self.stage_begin = self.pumped
+        if self.started is None:
+            self.started, self.started_at = self.on_since, self.on_since_at
+
+    def pump_off(self) -> None:
+        """Die Pumpe steht ab jetzt, für eine Pause oder am Ende."""
+        if self.on_since is None:
+            return
+        self.pumped = self.elapsed
+        self.stage_begin = self.pumped
+        self.on_since = self.on_since_at = None
+        self.pause_since = time.monotonic()
 
     @property
     def elapsed(self) -> float:
-        """Laufzeit der Pumpe in Sekunden.
+        """Laufzeit der Pumpe in Sekunden, ohne Pausen.
 
         Die Systemzeit zählt mit, weil die monotone Uhr stehen bleibt, solange die
         virtuelle Maschine angehalten ist, die Pumpe aber weiterläuft.
         """
-        if self.started is None or self.started_at is None:
+        if self.on_since is None or self.on_since_at is None:
+            return self.pumped
+        wall = (dt_util.utcnow() - self.on_since_at).total_seconds()
+        return self.pumped + max(time.monotonic() - self.on_since, wall)
+
+    @property
+    def water_left(self) -> float:
+        """Verbleibende Laufzeit der Pumpe in Sekunden."""
+        return max(0.0, self.duration - self.elapsed)
+
+    @property
+    def stage_left(self) -> float:
+        """Rest der laufenden Etappe. In einer Pause zählt schon die nächste."""
+        return max(0.0, STAGE_SECONDS - (self.elapsed - self.stage_begin))
+
+    @property
+    def soak_due(self) -> bool:
+        """Ob jetzt eine Pause folgt."""
+        return bool(
+            self.soak and self.stage_left <= 0 and self.water_left > STAGE_MIN_REST
+        )
+
+    @property
+    def pause_left(self) -> float:
+        """Rest der laufenden Pause."""
+        if self.pause_since is None:
             return 0.0
-        end = time.monotonic() if self.ended is None else self.ended
-        end_at = self.ended_at or dt_util.utcnow()
-        return max(end - self.started, (end_at - self.started_at).total_seconds())
+        return max(0.0, self.soak - (time.monotonic() - self.pause_since))
+
+    @property
+    def pauses_ahead(self) -> float:
+        """Dauer aller Pausen, die noch nicht begonnen haben."""
+        if not self.soak:
+            return 0.0
+        return pauses_after(self.water_left, self.stage_left) * self.soak
 
     @property
     def remaining(self) -> float:
-        """Restzeit in Sekunden."""
-        return max(0.0, self.duration - self.elapsed)
+        """Restzeit in Sekunden, einschließlich der Pausen."""
+        return self.water_left + self.pause_left + self.pauses_ahead
+
+    @property
+    def expected_end(self) -> datetime | None:
+        """Voraussichtliches Ende, einschließlich der Pausen."""
+        if self.started_at is None:
+            return None
+        current = 0.0 if self.pause_since is None else self.soak
+        seconds = self.duration + self.paused + current + self.pauses_ahead
+        return self.started_at + timedelta(seconds=seconds)
 
 
 class PumpController:
@@ -174,6 +247,10 @@ class PumpController:
         """Zustand, solange nichts läuft und keine Störung besteht."""
         raise NotImplementedError
 
+    def _plan(self, trigger: Trigger) -> Plan:
+        """Laufzeit des nächsten Vorgangs."""
+        return Plan(min(self.config.duration, self.config.max_runtime) * 60)
+
     def _book(self, liters: float) -> None:
         """Gepumpte Menge auf die Fässer buchen."""
         raise NotImplementedError
@@ -220,8 +297,16 @@ class PumpController:
 
     @property
     def is_running(self) -> bool:
-        """Ob die Pumpe planmäßig läuft."""
-        return self._run is not None and self._phase is CircuitState.RUNNING
+        """Ob der Vorgang planmäßig läuft, auch in einer Pause zwischen Etappen."""
+        return self._run is not None and self._phase in (
+            CircuitState.RUNNING,
+            CircuitState.SOAKING,
+        )
+
+    @property
+    def is_soaking(self) -> bool:
+        """Ob die Pumpe zwischen zwei Etappen steht."""
+        return self._run is not None and self._phase is CircuitState.SOAKING
 
     @property
     def state(self) -> CircuitState:
@@ -249,9 +334,7 @@ class PumpController:
     @property
     def expected_end(self) -> datetime | None:
         """Voraussichtliches Ende."""
-        if not self.is_running or self._run is None or self._run.started_at is None:
-            return None
-        return self._run.started_at + timedelta(seconds=self._run.duration)
+        return self._run.expected_end if self._run and self.is_running else None
 
     @property
     def current_liters(self) -> float | None:
@@ -265,7 +348,7 @@ class PumpController:
         """Aktueller Durchfluss in l/min."""
         if not self.has_meter:
             return None
-        if self._run is None or not self.is_running:
+        if self._run is None or not self.is_running or self.is_soaking:
             return 0.0
         return self._run.meter.flow(time.monotonic())
 
@@ -315,13 +398,16 @@ class PumpController:
         self._clear_result()
         self._stop = self._hass.loop.create_future()
         self._inflight = None
+        plan = self._plan(trigger)
         self._run = Run(
             trigger=trigger,
             planned=planned,
-            duration=min(config.duration, config.max_runtime) * 60,
+            duration=plan.water,
             meter=ConsumptionMeter(self._hass, config),
             begun_at=dt_util.utcnow(),
             pump=None if self._manager.config.tap_water else config.pump,
+            soak=plan.soak,
+            notes=plan.notes,
         )
         self._phase = CircuitState.CHECKING
         self._task = self._hass.async_create_background_task(
@@ -448,24 +534,58 @@ class PumpController:
         if run.pump is not None and not await self._async_start_pump(run, run.pump):
             return
 
-        run.started = time.monotonic()
-        run.started_at = dt_util.utcnow()
+        run.pump_on()
+        assert run.started is not None
         run.meter.mark_running(run.started)
         self._last_checkpoint = run.started
-        self._unsub_max_runtime = async_call_later(
-            self._hass,
-            config.max_runtime * 60 + MAX_RUNTIME_GRACE,
-            self._async_max_runtime_reached,
-        )
+        self._arm_max_runtime(run)
         self._set_phase(CircuitState.RUNNING)
         self._notify_started(run)
 
         while not self._stop.done():
-            remaining = run.remaining
-            if remaining <= 0:
+            if run.water_left <= 0:
                 return
-            await self._async_pause(min(TICK_INTERVAL, remaining))
+            if run.pump is not None and run.soak_due:
+                await self._async_soak(run, run.pump)
+                continue
+            waits = [TICK_INTERVAL, run.water_left]
+            if run.soak and run.stage_left > 0:
+                waits.append(run.stage_left)
+            await self._async_pause(min(waits))
             self._async_tick(run)
+
+    async def _async_soak(self, run: Run, pump: str) -> None:
+        """Zwischen zwei Etappen nur die Pumpe anhalten, die Ventile bleiben offen."""
+        self._account(run)
+        self._cancel_max_runtime()
+        run.pump_off()
+        self._set_phase(CircuitState.SOAKING)
+        result = await self._async_switch_off(pump, quick=False)
+        self._account(run)
+        run.meter.pause(time.monotonic())
+        if not result.ok:
+            self.async_request_stop(
+                StopReason.FAULT, self._switch_fault([result], turn_on=False)
+            )
+            return
+        while run.pause_left > 0:
+            if not await self._async_pause(min(TICK_INTERVAL, run.pause_left)):
+                return
+            self._async_tick(run)
+        if not self._valves_open() or not await self._async_switch_on((pump,)):
+            return
+        run.pump_on()
+        run.meter.resume(time.monotonic())
+        self._arm_max_runtime(run)
+        self._set_phase(CircuitState.RUNNING)
+
+    def _arm_max_runtime(self, run: Run) -> None:
+        """Unabhängige Zeitgrenze, solange die Pumpe läuft."""
+        self._unsub_max_runtime = async_call_later(
+            self._hass,
+            max(0.0, self.config.max_runtime * 60 - run.elapsed) + MAX_RUNTIME_GRACE,
+            self._async_max_runtime_reached,
+        )
 
     def _start_meter(self, run: Run) -> None:
         run.meter.start(
@@ -476,17 +596,20 @@ class PumpController:
         """Pumpe nach der Verzögerung einschalten, wenn die Ventile noch offen sind."""
         if not await self._async_pause(self._manager.config.general.on_delay):
             return False
-        # Zwischen Ventil und Pumpe kann sich noch etwas geändert haben.
+        if not self._valves_open():
+            return False
+        self._set_phase(CircuitState.STARTING_PUMP)
+        self._start_meter(run)
+        return await self._async_switch_on((pump,))
+
+    def _valves_open(self) -> bool:
+        """Unmittelbar vor der Pumpe: Inzwischen kann ein Ventil geschlossen haben."""
         for valve in self.config.valves:
             if switch_state(self._hass.states.get(valve)) is False:
                 self.async_request_stop(
                     StopReason.FAULT, self._fault(FaultCode.VALVE_CLOSED, valve)
                 )
-        if self._stop.done():
-            return False
-        self._set_phase(CircuitState.STARTING_PUMP)
-        self._start_meter(run)
-        return await self._async_switch_on((pump,))
+        return not self._stop.done()
 
     async def _async_switch_off_sequence(
         self, run: Run, info: StopInfo
@@ -500,8 +623,7 @@ class PumpController:
 
         self._cancel_max_runtime()
         self._account(run)
-        run.ended = time.monotonic()
-        run.ended_at = dt_util.utcnow()
+        run.pump_off()
         result: SwitchResult | None = None
         if pump is not None:
             self._set_phase(CircuitState.STOPPING_PUMP)
@@ -542,7 +664,9 @@ class PumpController:
         faults = [info.fault] if info.fault else []
         if failed:
             self.pending_off.update(result.entity_id for result in failed)
-            faults.append(self._switch_fault(failed, turn_on=False))
+            fault = self._switch_fault(failed, turn_on=False)
+            if all(fault.text != known.text for known in faults):
+                faults.append(fault)
             self._schedule_retry()
         for fault in faults:
             LOGGER.error("%s: %s", self.config.name, fault.text)
@@ -703,16 +827,20 @@ class PumpController:
         now = time.monotonic()
         states = self._hass.states
 
-        def persists(key: str, condition: bool, seconds: float) -> bool:
+        def persists(
+            key: str, condition: bool, seconds: float, clock: float | None = None
+        ) -> bool:
             if not condition:
                 run.since.pop(key, None)
                 return False
-            return now - run.since.setdefault(key, now) >= seconds
+            at = now if clock is None else clock
+            return at - run.since.setdefault(key, at) >= seconds
 
         def fault(code: FaultCode, detail: str = "") -> None:
             self.async_request_stop(StopReason.FAULT, self._fault(code, detail))
 
-        if run.pump and switch_state(states.get(run.pump)) is False:
+        off = run.pump and switch_state(states.get(run.pump)) is False
+        if off and not self.is_soaking:
             self.async_request_stop(StopReason.PUMP_EXTERNAL_OFF)
         for valve in config.valves:
             if switch_state(states.get(valve)) is False:
@@ -744,7 +872,7 @@ class PumpController:
             )
         if persists("meter", not meter.available, config.sensor_timeout):
             fault(FaultCode.METER_UNAVAILABLE, config.meter_entity or "")
-        if not meter.available:
+        if not meter.available or self.is_soaking:
             return
         if (
             config.no_flow_timeout is not None
@@ -752,23 +880,18 @@ class PumpController:
         ):
             fault(FaultCode.NO_FLOW, "")
         flow = meter.supervised_flow(now, run.started)
-        high = flow is not None and config.flow_max is not None and flow > config.flow_max
-        if persists("high", high, config.flow_tolerance):
-            fault(FaultCode.FLOW_HIGH, f"{number(flow or 0)} l/min")
+        if flow is None:
+            return
+        # Pausen zwischen Etappen zählen nicht zur Toleranzzeit.
+        clock = run.elapsed
+        high = config.flow_max is not None and flow > config.flow_max
+        if persists("high", high, config.flow_tolerance, clock):
+            fault(FaultCode.FLOW_HIGH, f"{number(flow)} l/min")
         # Ganz ohne Durchfluss entscheidet die eigene Prüfung mit ihrer Wartezeit.
-        stalled = (
-            flow is not None
-            and flow <= NO_FLOW_THRESHOLD
-            and config.no_flow_timeout is not None
-        )
-        low = (
-            flow is not None
-            and config.flow_min is not None
-            and flow < config.flow_min
-            and not stalled
-        )
-        if persists("low", low, config.flow_tolerance):
-            fault(FaultCode.FLOW_LOW, f"{number(flow or 0)} l/min")
+        stalled = flow <= NO_FLOW_THRESHOLD and config.no_flow_timeout is not None
+        low = config.flow_min is not None and flow < config.flow_min and not stalled
+        if persists("low", low, config.flow_tolerance, clock):
+            fault(FaultCode.FLOW_LOW, f"{number(flow)} l/min")
 
     def _cancel_max_runtime(self) -> None:
         if self._unsub_max_runtime is not None:

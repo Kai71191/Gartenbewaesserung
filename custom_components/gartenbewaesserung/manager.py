@@ -132,6 +132,7 @@ class IrrigationManager:
             controller.data.totals.roll(today)
 
         self._watched = self.config.weather.entities.union(
+            self.config.adjust.entities,
             *(tank.entities for tank in self.config.tanks.values()),
             self.waterway.devices,
         )

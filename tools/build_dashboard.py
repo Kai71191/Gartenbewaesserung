@@ -56,6 +56,19 @@ def visible_if_exists(entity: str) -> list[dict]:
     ]
 
 
+def visible_if_any_on(*entities: str) -> list[dict]:
+    """Zeigen, sobald einer der Schalter an ist."""
+    return [
+        {
+            "condition": "or",
+            "conditions": [
+                {"condition": "state", "entity": entity, "state": "on"}
+                for entity in entities
+            ],
+        }
+    ]
+
+
 def tile(entity: str, name: str | dict | None = None, **extra) -> dict:
     """Kachel."""
     card: dict = {"type": "tile", "entity": entity}
@@ -253,6 +266,32 @@ def circuit_section(number: int) -> dict:
                 features=[{"type": "numeric-input", "style": "buttons"}],
                 grid_options={"columns": "full"},
             ),
+            tile(
+                f"switch.{e}_etappen",
+                "In Etappen gießen",
+                color="blue",
+                features=[{"type": "toggle"}],
+                features_position="inline",
+                grid_options={"columns": "full"},
+            ),
+            tile(
+                f"number.{e}_etappen_pause",
+                "Pause nach jeder Minute",
+                features=[{"type": "numeric-input", "style": "buttons"}],
+                grid_options={"columns": "full"},
+                visibility=visible_state(f"switch.{e}_etappen", "on"),
+            ),
+            {
+                "type": "markdown",
+                "content": (
+                    f"{{{{ state_attr('sensor.{e}_naechste_dauer', 'anzeige') }}}}"
+                ),
+                "visibility": visible_if_any_on(
+                    f"switch.{e}_etappen",
+                    central("switch", "temperatur_anpassen"),
+                    central("switch", "sonne_anpassen"),
+                ),
+            },
             tile(f"sensor.{e}_naechster_start", "Nächster Start"),
             tile(f"binary_sensor.{e}_freigabe", "Automatik", color="green"),
             tile(f"sensor.{e}_verbrauch_aktuell", "Verbrauch jetzt"),
@@ -423,6 +462,50 @@ def history_graphs() -> list[dict]:
     return cards
 
 
+def adjust_cards() -> list[dict]:
+    """Wasserautomatik mit Mindestzeit je Kreis."""
+    factors = (
+        ("temperatur", "Temperatur", "Änderung je Grad"),
+        ("sonne", "Sonnenstunden", "Änderung je Sonnenstunde"),
+    )
+    cards: list[dict] = [
+        {
+            "type": "heading",
+            "heading": "Wasserautomatik",
+            "icon": "mdi:water-percent",
+        }
+    ]
+    for key, name, step in factors:
+        cards.append(
+            {
+                "type": "entities",
+                "entities": [
+                    {
+                        "entity": central("switch", f"{key}_anpassen"),
+                        "name": f"Dauer an {name} anpassen",
+                    },
+                    {
+                        "entity": central("number", f"{key}_normal"),
+                        "name": "Normale Dauer bei",
+                    },
+                    {"entity": central("number", f"{key}_schritt"), "name": step},
+                ],
+            }
+        )
+    rows = []
+    for number in (1, 2, 3):
+        e = f"{P}_kreis_{number}"
+        rows.append(
+            {
+                "type": "conditional",
+                "conditions": [{"entity": f"switch.{e}_etappen", "state": ["on", "off"]}],
+                "row": {"entity": f"number.{e}_mindestdauer"},
+            }
+        )
+    cards.append({"type": "entities", "title": "Nie kürzer als", "entities": rows})
+    return cards
+
+
 def settings_view() -> dict:
     """Einstellungen und Verbrauch."""
     days = ("mo", "di", "mi", "do", "fr", "sa", "so")
@@ -473,6 +556,7 @@ def settings_view() -> dict:
         "max_columns": 3,
         "sections": [
             {"type": "grid", "cards": weather},
+            {"type": "grid", "cards": adjust_cards()},
             {
                 "type": "grid",
                 "cards": [

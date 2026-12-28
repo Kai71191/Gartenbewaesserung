@@ -19,6 +19,7 @@ from .const import (
     COUNTER_FLOW_MIN_SPAN,
     COUNTER_FLOW_WINDOW,
     NO_FLOW_THRESHOLD,
+    STAGE_SECONDS,
     MeterType,
 )
 from .models import RunConfig
@@ -63,6 +64,11 @@ class ConsumptionMeter:
         self._frozen = False
         self._last_flow = 0.0
         self._window: deque[tuple[float, float]] = deque()
+        # Pausen zwischen Etappen: Für die Überwachung des Durchflusses steht die Zeit
+        # dann still, sonst sähe jede Pause wie fehlendes Wasser aus.
+        self._idle = 0.0
+        self._paused_at: float | None = None
+        self._resumed: float | None = None
 
     @property
     def active(self) -> bool:
@@ -89,6 +95,33 @@ class ConsumptionMeter:
         """Beginn der Durchflussüberwachung nach der Anlaufzeit festlegen."""
         self._last_flow = now + self._config.startup_time
 
+    def pause(self, now: float) -> None:
+        """Die Pumpe steht zwischen zwei Etappen."""
+        self.update(now)
+        self._paused_at = now
+
+    def resume(self, now: float) -> None:
+        """Die Pumpe läuft wieder.
+
+        Der Sensor meldet den Durchfluss verzögert. Dafür gibt es je Etappe höchstens
+        eine halbe Etappe Nachsicht, damit fehlendes Wasser trotzdem auffällt.
+        """
+        if self._paused_at is None:
+            return
+        self._idle += now - self._paused_at
+        self._paused_at = None
+        self._rate_time = now
+        self._resumed = self._clock(now)
+        self._last_flow += self._resume_grace
+
+    @property
+    def _resume_grace(self) -> float:
+        return min(self._config.startup_time, STAGE_SECONDS / 2)
+
+    def _clock(self, now: float) -> float:
+        """Zeit ohne die Pausen."""
+        return (now if self._paused_at is None else self._paused_at) - self._idle
+
     def freeze_flow(self, now: float) -> None:
         """Integration beenden, sobald die Pumpe aus ist.
 
@@ -103,15 +136,16 @@ class ConsumptionMeter:
         if not self.active or self._frozen:
             return 0.0
         before = self.liters
+        clock = self._clock(now)
         if self._config.meter_type is MeterType.FLOW:
             self._integrate(now)
         self._read(now)
         delta = self.liters - before
         if self._config.meter_type is not MeterType.FLOW:
             if delta > 0:
-                self._last_flow = max(self._last_flow, now)
-            self._window.append((now, self.liters))
-            while self._window and now - self._window[0][0] > COUNTER_FLOW_WINDOW:
+                self._last_flow = max(self._last_flow, clock)
+            self._window.append((clock, self.liters))
+            while clock - self._window[0][0] > COUNTER_FLOW_WINDOW:
                 self._window.popleft()
         return delta
 
@@ -119,20 +153,24 @@ class ConsumptionMeter:
         """Aktueller Durchfluss in l/min."""
         if self._config.meter_type is MeterType.FLOW:
             return None if self._frozen else self._rate
-        return self._window_flow(now, 0.0)
+        return self._window_flow(self._clock(now), 0.0)
 
     def supervised_flow(self, now: float, started: float) -> float | None:
         """Durchfluss für die Grenzwertprüfung, ohne die Anlaufzeit."""
+        clock = self._clock(now)
         earliest = started + self._config.startup_time
-        if now < earliest:
+        if clock < earliest:
             return None
         if self._config.meter_type is MeterType.FLOW:
+            resumed = self._resumed
+            if resumed is not None and clock < resumed + self._resume_grace:
+                return None
             return self._rate
-        return self._window_flow(now, earliest)
+        return self._window_flow(clock, earliest)
 
     def seconds_without_flow(self, now: float) -> float:
         """Sekunden seit dem letzten erkannten Durchfluss nach der Anlaufzeit."""
-        return max(0.0, now - self._last_flow)
+        return max(0.0, self._clock(now) - self._last_flow)
 
     def _window_flow(self, now: float, earliest: float) -> float | None:
         points = [point for point in self._window if point[0] >= earliest]
@@ -144,7 +182,7 @@ class ConsumptionMeter:
         """Letzten Durchfluss bis jetzt aufsummieren."""
         elapsed = now - self._rate_time
         self._rate_time = now
-        if elapsed <= 0:
+        if elapsed <= 0 or self._paused_at is not None:
             return
         if self._rate is None:
             # Lücken nicht schätzen, sondern als unvollständig kennzeichnen.
@@ -152,7 +190,7 @@ class ConsumptionMeter:
             return
         self.liters += self._rate * elapsed / 60
         if self._rate > NO_FLOW_THRESHOLD:
-            self._last_flow = max(self._last_flow, now)
+            self._last_flow = max(self._last_flow, self._clock(now))
 
     def _read(self, now: float) -> None:
         state = self._hass.states.get(self._config.meter_entity or "")

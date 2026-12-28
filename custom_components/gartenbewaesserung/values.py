@@ -10,11 +10,13 @@ from homeassistant.const import (
     UnitOfLength,
     UnitOfPrecipitationDepth,
     UnitOfTemperature,
+    UnitOfTime,
     UnitOfVolume,
 )
 from homeassistant.core import HomeAssistant, State
 from homeassistant.util.unit_conversion import (
     DistanceConverter,
+    DurationConverter,
     TemperatureConverter,
     VolumeConverter,
 )
@@ -53,6 +55,25 @@ def read_precipitation(hass: HomeAssistant, entity_id: str | None) -> float | No
     if unit in (UnitOfPrecipitationDepth.INCHES, UnitOfPrecipitationDepth.CENTIMETERS):
         return DistanceConverter.convert(value, unit, UnitOfLength.MILLIMETERS)
     return value
+
+
+def hours_unit_valid(unit: str | None) -> bool:
+    """Ob die Maßeinheit eine Zeitdauer ist. Ohne Einheit gelten Stunden."""
+    return unit is None or unit in DurationConverter.VALID_UNITS
+
+
+def read_sun_hours(hass: HomeAssistant, entity_id: str | None) -> float | None:
+    """Sonnenstunden eines Tages. Unmögliche Werte gelten als fehlend."""
+    state = hass.states.get(entity_id) if entity_id else None
+    value = state_number(state)
+    if value is None or state is None:
+        return None
+    unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
+    if not hours_unit_valid(unit):
+        return None
+    if unit is not None:
+        value = DurationConverter.convert(value, unit, UnitOfTime.HOURS)
+    return value if 0 <= value <= 24 else None
 
 
 def read_content(

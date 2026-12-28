@@ -302,6 +302,7 @@ async def async_setup_entry(
             StateSensor(manager, circuit),
             CircuitReasonSensor(manager, circuit),
             NextStartSensor(manager, circuit),
+            NextDurationSensor(manager, circuit),
             RemainingSensor(manager, circuit),
             ResultSensor(manager, circuit),
         ]
@@ -614,6 +615,40 @@ class NextStartSensor(RunEntity[CircuitController], SensorEntity):
             "startzeiten": [
                 f"{start:%H:%M}" for start in self.controller.config.start_times
             ],
+        }
+
+
+class NextDurationSensor(RunEntity[CircuitController], SensorEntity):
+    """Laufzeit der nächsten Bewässerung nach den heutigen Wetterwerten."""
+
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_native_unit_of_measurement = UnitOfTime.SECONDS
+    _attr_suggested_unit_of_measurement = UnitOfTime.MINUTES
+    _attr_suggested_display_precision = 1
+    _unrecorded_attributes = frozenset({"anzeige"})
+
+    def __init__(self, manager: IrrigationManager, circuit: CircuitController) -> None:
+        """Sensor anlegen."""
+        super().__init__(
+            manager, "sensor", circuit, SensorEntityDescription(key="naechste_dauer")
+        )
+
+    @property
+    def native_value(self) -> float:
+        """Reine Gießzeit in Sekunden, ohne Pausen."""
+        return round(self.controller.next_plan.water)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Zusammensetzung der Laufzeit, dazu der fertige Text für die Karte."""
+        plan = self.controller.next_plan
+        text = f"**Nächste Dauer:** {plan.text}"
+        if plan.notes:
+            text += f"<br>{', '.join(plan.notes)}"
+        return {
+            "mit_pausen": round(plan.total),
+            "anpassung": round(plan.percent, 1),
+            "anzeige": text,
         }
 
 

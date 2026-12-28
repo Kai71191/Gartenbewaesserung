@@ -30,6 +30,7 @@ async def async_get_config_entry_diagnostics(
             circuit_id: {
                 "verwendet": circuit.config.used,
                 "status": circuit.state,
+                "naechste_laufzeit": circuit.next_plan,
                 "kriterien": [check.as_dict() for check in circuit.checks.values()],
                 "stoerungen": [fault.text for fault in circuit.data.faults],
                 "ausschalten_offen": sorted(circuit.pending_off),

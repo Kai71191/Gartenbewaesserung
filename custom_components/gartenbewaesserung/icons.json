@@ -123,6 +123,24 @@
       },
       "dauer_umpumpen": {
         "default": "mdi:timer-outline"
+      },
+      "mindestdauer": {
+        "default": "mdi:timer-minus-outline"
+      },
+      "etappen_pause": {
+        "default": "mdi:timer-pause-outline"
+      },
+      "temperatur_normal": {
+        "default": "mdi:thermometer"
+      },
+      "temperatur_schritt": {
+        "default": "mdi:thermometer-plus"
+      },
+      "sonne_normal": {
+        "default": "mdi:weather-sunny"
+      },
+      "sonne_schritt": {
+        "default": "mdi:sun-clock-outline"
       }
     },
     "select": {
@@ -145,7 +163,8 @@
           "bewaesserung_laeuft": "mdi:sprinkler-variant",
           "abgeschlossen": "mdi:check-circle-outline",
           "abgebrochen": "mdi:close-circle-outline",
-          "stoerung": "mdi:alert"
+          "stoerung": "mdi:alert",
+          "sickerpause": "mdi:timer-pause-outline"
         }
       },
       "sperrgrund": {
@@ -215,6 +234,9 @@
           "abgebrochen": "mdi:close-circle-outline",
           "abgeschlossen": "mdi:check-circle-outline"
         }
+      },
+      "naechste_dauer": {
+        "default": "mdi:timer-outline"
       }
     },
     "switch": {
@@ -268,6 +290,15 @@
       },
       "autostart": {
         "default": "mdi:autorenew"
+      },
+      "etappen": {
+        "default": "mdi:timer-pause-outline"
+      },
+      "temperatur_anpassen": {
+        "default": "mdi:thermometer-auto"
+      },
+      "sonne_anpassen": {
+        "default": "mdi:sun-thermometer-outline"
       }
     }
   }

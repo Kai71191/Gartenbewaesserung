@@ -67,6 +67,7 @@ SECTION_TANKS: Final = "faesser"
 SECTION_CIRCUITS: Final = "kreise"
 SECTION_TRANSFERS: Final = "umpumpen"
 SECTION_REFRESH: Final = "zaehler"
+SECTION_ADJUST: Final = "wasserautomatik"
 SECTION_NOTIFICATIONS: Final = "benachrichtigungen"
 
 # --- Allgemein ---
@@ -107,6 +108,15 @@ CONF_RAIN_TOMORROW_MAX: Final = "regen_morgen_max"
 CONF_RAIN_PAST_CHECK: Final = "regen_24h_pruefen"
 CONF_RAIN_PAST_ENTITY: Final = "regen_24h_entitaet"
 CONF_RAIN_PAST_MAX: Final = "regen_24h_max"
+
+# --- Wasserautomatik ---
+CONF_TEMP_ADJUST: Final = "temperatur_anpassen"
+CONF_TEMP_NORMAL: Final = "temperatur_normal"
+CONF_TEMP_STEP: Final = "temperatur_schritt"
+CONF_SUN_ADJUST: Final = "sonne_anpassen"
+CONF_SUN_ENTITY: Final = "sonne_entitaet"
+CONF_SUN_NORMAL: Final = "sonne_normal"
+CONF_SUN_STEP: Final = "sonne_schritt"
 
 # --- Fässer ---
 CONF_CAPACITY: Final = "kapazitaet"
@@ -157,6 +167,9 @@ CONF_TANK: Final = "entnahme"
 TANK_NONE: Final = "keins"
 CONF_START_TIMES: Final = "startzeiten"
 CONF_DURATION: Final = "dauer"
+CONF_MIN_DURATION: Final = "mindestdauer"
+CONF_SOAK: Final = "etappen"
+CONF_SOAK_PAUSE: Final = "etappen_pause"
 CONF_METER_TYPE: Final = "messverfahren"
 CONF_METER_ENTITY: Final = "verbrauchssensor"
 CONF_LITERS_PER_PULSE: Final = "liter_pro_impuls"
@@ -235,6 +248,7 @@ class CircuitState(StrEnum):
     OPENING_VALVES = "ventile_oeffnen"
     STARTING_PUMP = "pumpe_starten"
     RUNNING = "bewaesserung_laeuft"
+    SOAKING = "sickerpause"
     STOPPING_PUMP = "pumpe_stoppen"
     CLOSING_VALVES = "ventile_schliessen"
     READING_METER = "zaehlerstand_abwarten"
@@ -402,6 +416,10 @@ RESULT_DISPLAY_TIME: Final = 60
 MAX_RUNTIME_GRACE: Final = 5.0
 OFF_ATTEMPTS: Final = 2
 OFF_RETRY_INTERVAL: Final = 30
+# In Etappen gießen: Länge einer Etappe und kürzester Rest, für den sich noch eine
+# eigene Etappe lohnt. Ein kürzerer Rest hängt an der letzten.
+STAGE_SECONDS: Final = 60.0
+STAGE_MIN_REST: Final = 10.0
 # Wartezeit auf Geräte, die nach einem Neustart erst später verfügbar werden.
 STARTUP_GRACE: Final = 120.0
 RELOAD_GRACE: Final = 15.0
