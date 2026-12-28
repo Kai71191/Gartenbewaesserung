@@ -277,8 +277,9 @@ pytest
 
 ## Neue Version veröffentlichen
 
-1. `version` in `manifest.json` erhöhen.
-2. Auf GitHub ein Release mit demselben Namen anlegen, zum Beispiel `v1.4.1`. Ein Tag allein genügt nicht.
+Der Marketplace bietet jeden neuen Commit auf `main` als Update an und zeigt statt einer Versionsnummer dessen Kennung. Deshalb nur fertige und getestete Stände auf `main` hochladen und vorher `version` in `manifest.json` erhöhen.
+
+Sobald es ein Release gibt, zählen nur noch Releases. Dann braucht jede weitere Version ebenfalls eines.
 
 ## Erweitern
 
