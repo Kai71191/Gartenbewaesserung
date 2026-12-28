@@ -214,6 +214,11 @@ class PumpController:
         return self._run is not None and self._stop.done()
 
     @property
+    def is_settling(self) -> bool:
+        """Ob alles aus ist und nur noch der letzte Zählerstand fehlt."""
+        return self._run is not None and self._phase is CircuitState.READING_METER
+
+    @property
     def is_running(self) -> bool:
         """Ob die Pumpe planmäßig läuft."""
         return self._run is not None and self._phase is CircuitState.RUNNING
@@ -523,6 +528,8 @@ class PumpController:
         leaving = info.reason in (StopReason.SHUTDOWN, StopReason.UNLOAD)
         if self.has_meter and run.started is not None and not leaving:
             # Zähler melden den letzten Stand oft mit Verzögerung.
+            if not failed and config.meter_settle:
+                self._set_phase(CircuitState.READING_METER)
             await asyncio.sleep(config.meter_settle)
             self._account(run)
         return failed

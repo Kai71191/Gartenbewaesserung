@@ -280,10 +280,9 @@ def circuit(number: int) -> dict:
                 "name": "Name",
                 "bild_hochladen": (
                     "Bild für das Dashboard",
-                    "Erscheint als schmaler Banner über dem Kreis, am besten im "
-                    "Querformat. Leer lassen, um das bisherige Bild zu behalten.",
+                    "Erscheint als schmaler Banner über dem Kreis. Nach der Auswahl "
+                    "legst du Ausschnitt und Zoom fest. Geht mit JPG, PNG und GIF.",
                 ),
-                "bild_entfernen": "Bisheriges Bild entfernen",
                 "betriebsart": (
                     "Betriebsart",
                     "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von "
@@ -650,6 +649,7 @@ ENTITIES = {
                 "bewaesserung_laeuft": "Bewässerung läuft",
                 "pumpe_stoppen": "Pumpe stoppen",
                 "ventile_schliessen": "Ventile schließen",
+                "zaehlerstand_abwarten": "Aus, wartet auf Zählerstand",
                 **RESULTS,
             },
         },
@@ -665,6 +665,7 @@ ENTITIES = {
                 "bewaesserung_laeuft": "Pumpt",
                 "pumpe_stoppen": "Pumpe stoppen",
                 "ventile_schliessen": "Ventile schließen",
+                "zaehlerstand_abwarten": "Aus, wartet auf Zählerstand",
                 **RESULTS,
             },
         },

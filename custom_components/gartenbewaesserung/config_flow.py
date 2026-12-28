@@ -29,7 +29,12 @@ from .models import (
     used_circuits,
 )
 from .notifications import available_targets
-from .pictures import InvalidPictureError, save_upload
+from .pictures import (
+    InvalidPictureError,
+    PictureSelector,
+    async_take_upload,
+    preview,
+)
 from .switching import SWITCH_DOMAINS, VALVE_DOMAINS
 
 VALUE_DOMAINS = ["sensor", "input_number", "number"]
@@ -93,10 +98,6 @@ def _weekdays() -> sel.SelectSelector:
 
 BOOLEAN = sel.BooleanSelector()
 TEXT = sel.TextSelector()
-# Genaue Typen statt image/*: Damit wandelt das iPhone seine HEIC-Fotos selbst um.
-PICTURE = sel.FileSelector(
-    sel.FileSelectorConfig(accept="image/jpeg,image/png,image/webp")
-)
 
 
 # --- Formulare ---
@@ -255,14 +256,17 @@ def tank_schema(tank_id: str, initial: bool = False) -> vol.Schema:
     )
 
 
-def circuit_schema(circuit_id: str, options: Mapping[str, Any]) -> vol.Schema:
+def circuit_schema(
+    circuit_id: str, options: Mapping[str, Any], initial: bool = False
+) -> vol.Schema:
     """Schritt 4: Ein Bewässerungskreis."""
     name, minutes, start = CIRCUIT_DEFAULTS[circuit_id]
     rain = _number(0.1, 200, 0.1, "mm")
     flow = _number(0.1, 1000, 0.1, "l/min")
-    picture: dict[vol.Marker, Any] = {vol.Optional(c.CONF_PICTURE_UPLOAD): PICTURE}
-    if options.get(c.SECTION_CIRCUITS, {}).get(circuit_id, {}).get(c.CONF_PICTURE):
-        picture[vol.Optional(c.CONF_PICTURE_REMOVE, default=False)] = BOOLEAN
+    picture: dict[vol.Marker, Any] = {}
+    if not initial:
+        # Bei der Ersteinrichtung ist das Bildfeld im Browser noch nicht geladen.
+        picture[vol.Optional(c.CONF_PICTURE_UPLOAD)] = PictureSelector()
     return vol.Schema(
         {
             vol.Required(c.CONF_NAME, default=name): TEXT,
@@ -568,8 +572,8 @@ class _StepsMixin:
     hass: HomeAssistant
     _options: dict[str, Any]
     _initial = False
-    # In diesem Durchgang hochgeladene Bilder.
-    _pictures: dict[str, str]
+    # In diesem Durchgang hochgeladene oder entfernte Bilder.
+    _pictures: dict[str, str | None]
 
     async def _async_done(self, step_id: str) -> ConfigFlowResult:
         """Nach einem gültigen Schritt."""
@@ -586,6 +590,7 @@ class _StepsMixin:
         schema: vol.Schema,
         user_input: dict[str, Any] | None,
         validate: Any = None,
+        extra: Mapping[str, Any] | None = None,
     ) -> ConfigFlowResult:
         """Formular anzeigen, prüfen und den Abschnitt übernehmen."""
         errors: dict[str, str] = {}
@@ -606,7 +611,7 @@ class _StepsMixin:
         return self.async_show_form(  # type: ignore[attr-defined]
             step_id=step_id,
             data_schema=self.add_suggested_values_to_schema(  # type: ignore[attr-defined]
-                schema, nest(schema, current)
+                schema, nest(schema, {**current, **(extra or {})})
             ),
             errors=errors,
             last_step=self._last_step(step_id),
@@ -663,40 +668,48 @@ class _StepsMixin:
         self, circuit_id: str, user_input: dict[str, Any] | None
     ) -> ConfigFlowResult:
         errors: dict[str, str] = {}
-        if user_input is not None:
+        if user_input is not None and not self._initial:
             user_input, errors = await self._async_picture(circuit_id, user_input)
+        shown = {}
+        if name := self._picture_name(circuit_id):
+            shown[c.CONF_PICTURE_UPLOAD] = await self.hass.async_add_executor_job(
+                preview, self.hass, name
+            )
         return await self._async_form(
             circuit_id,
             (c.SECTION_CIRCUITS, circuit_id),
-            circuit_schema(circuit_id, self._options),
+            circuit_schema(circuit_id, self._options, self._initial),
             user_input,
             lambda data: errors | validate_circuit(self.hass, circuit_id, data),
+            shown,
         )
+
+    def _picture_name(self, circuit_id: str) -> str | None:
+        """Bild aus diesem Durchgang, sonst das gespeicherte."""
+        if circuit_id in self._pictures:
+            return self._pictures[circuit_id]
+        saved = self._options.get(c.SECTION_CIRCUITS, {}).get(circuit_id, {})
+        return saved.get(c.CONF_PICTURE)
 
     async def _async_picture(
         self, circuit_id: str, user_input: dict[str, Any]
     ) -> tuple[dict[str, Any], dict[str, str]]:
-        """Hochgeladenes Bild übernehmen, sonst das bisherige behalten."""
+        """Neues Bild übernehmen, das angezeigte behalten oder ein geleertes entfernen."""
         data = dict(user_input)
-        upload = data.pop(c.CONF_PICTURE_UPLOAD, None)
-        remove = data.pop(c.CONF_PICTURE_REMOVE, False)
-        saved = self._options.get(c.SECTION_CIRCUITS, {}).get(circuit_id, {})
-        # Scheitert die Prüfung eines anderen Feldes, ist der Upload schon verbraucht.
-        name = self._pictures.get(circuit_id) or saved.get(c.CONF_PICTURE)
+        address = data.pop(c.CONF_PICTURE_UPLOAD, None)
         errors: dict[str, str] = {}
-        if upload:
+        if not address:
+            self._pictures[circuit_id] = None
+        elif not address.startswith("data:"):
+            # Scheitert die Prüfung eines anderen Feldes, ist der Upload schon verbraucht.
             try:
-                name = await self.hass.async_add_executor_job(
-                    save_upload, self.hass, circuit_id, upload
+                self._pictures[circuit_id] = await async_take_upload(
+                    self.hass, circuit_id, address
                 )
-                self._pictures[circuit_id] = name
             except InvalidPictureError as err:
                 c.LOGGER.warning("Bild nicht übernommen: %s", err)
                 errors[c.CONF_PICTURE_UPLOAD] = "invalid_picture"
-        elif remove:
-            self._pictures.pop(circuit_id, None)
-            name = None
-        if name:
+        if name := self._picture_name(circuit_id):
             data[c.CONF_PICTURE] = name
         return data, errors
 

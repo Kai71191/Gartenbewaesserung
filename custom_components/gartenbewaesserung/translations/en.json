@@ -183,7 +183,6 @@
         "data": {
           "name": "Name",
           "bild_hochladen": "Bild für das Dashboard",
-          "bild_entfernen": "Bisheriges Bild entfernen",
           "betriebsart": "Betriebsart",
           "pumpe": "Pumpe",
           "ventil_1": "Ventil 1",
@@ -192,7 +191,7 @@
           "entnahme": "Wasser stammt aus"
         },
         "data_description": {
-          "bild_hochladen": "Erscheint als schmaler Banner über dem Kreis, am besten im Querformat. Leer lassen, um das bisherige Bild zu behalten.",
+          "bild_hochladen": "Erscheint als schmaler Banner über dem Kreis. Nach der Auswahl legst du Ausschnitt und Zoom fest. Geht mit JPG, PNG und GIF.",
           "betriebsart": "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von Hand. Aus: kein Start.",
           "entnahme": "Nur für die Füllstandsanzeige: Der Verbrauch wird von diesem Fass abgezogen. Die Bewässerung hängt nicht davon ab."
         },
@@ -267,7 +266,6 @@
         "data": {
           "name": "Name",
           "bild_hochladen": "Bild für das Dashboard",
-          "bild_entfernen": "Bisheriges Bild entfernen",
           "betriebsart": "Betriebsart",
           "pumpe": "Pumpe",
           "ventil_1": "Ventil 1",
@@ -276,7 +274,7 @@
           "entnahme": "Wasser stammt aus"
         },
         "data_description": {
-          "bild_hochladen": "Erscheint als schmaler Banner über dem Kreis, am besten im Querformat. Leer lassen, um das bisherige Bild zu behalten.",
+          "bild_hochladen": "Erscheint als schmaler Banner über dem Kreis. Nach der Auswahl legst du Ausschnitt und Zoom fest. Geht mit JPG, PNG und GIF.",
           "betriebsart": "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von Hand. Aus: kein Start.",
           "entnahme": "Nur für die Füllstandsanzeige: Der Verbrauch wird von diesem Fass abgezogen. Die Bewässerung hängt nicht davon ab."
         },
@@ -351,7 +349,6 @@
         "data": {
           "name": "Name",
           "bild_hochladen": "Bild für das Dashboard",
-          "bild_entfernen": "Bisheriges Bild entfernen",
           "betriebsart": "Betriebsart",
           "pumpe": "Pumpe",
           "ventil_1": "Ventil 1",
@@ -360,7 +357,7 @@
           "entnahme": "Wasser stammt aus"
         },
         "data_description": {
-          "bild_hochladen": "Erscheint als schmaler Banner über dem Kreis, am besten im Querformat. Leer lassen, um das bisherige Bild zu behalten.",
+          "bild_hochladen": "Erscheint als schmaler Banner über dem Kreis. Nach der Auswahl legst du Ausschnitt und Zoom fest. Geht mit JPG, PNG und GIF.",
           "betriebsart": "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von Hand. Aus: kein Start.",
           "entnahme": "Nur für die Füllstandsanzeige: Der Verbrauch wird von diesem Fass abgezogen. Die Bewässerung hängt nicht davon ab."
         },
@@ -787,7 +784,6 @@
         "data": {
           "name": "Name",
           "bild_hochladen": "Bild für das Dashboard",
-          "bild_entfernen": "Bisheriges Bild entfernen",
           "betriebsart": "Betriebsart",
           "pumpe": "Pumpe",
           "ventil_1": "Ventil 1",
@@ -796,7 +792,7 @@
           "entnahme": "Wasser stammt aus"
         },
         "data_description": {
-          "bild_hochladen": "Erscheint als schmaler Banner über dem Kreis, am besten im Querformat. Leer lassen, um das bisherige Bild zu behalten.",
+          "bild_hochladen": "Erscheint als schmaler Banner über dem Kreis. Nach der Auswahl legst du Ausschnitt und Zoom fest. Geht mit JPG, PNG und GIF.",
           "betriebsart": "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von Hand. Aus: kein Start.",
           "entnahme": "Nur für die Füllstandsanzeige: Der Verbrauch wird von diesem Fass abgezogen. Die Bewässerung hängt nicht davon ab."
         },
@@ -871,7 +867,6 @@
         "data": {
           "name": "Name",
           "bild_hochladen": "Bild für das Dashboard",
-          "bild_entfernen": "Bisheriges Bild entfernen",
           "betriebsart": "Betriebsart",
           "pumpe": "Pumpe",
           "ventil_1": "Ventil 1",
@@ -880,7 +875,7 @@
           "entnahme": "Wasser stammt aus"
         },
         "data_description": {
-          "bild_hochladen": "Erscheint als schmaler Banner über dem Kreis, am besten im Querformat. Leer lassen, um das bisherige Bild zu behalten.",
+          "bild_hochladen": "Erscheint als schmaler Banner über dem Kreis. Nach der Auswahl legst du Ausschnitt und Zoom fest. Geht mit JPG, PNG und GIF.",
           "betriebsart": "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von Hand. Aus: kein Start.",
           "entnahme": "Nur für die Füllstandsanzeige: Der Verbrauch wird von diesem Fass abgezogen. Die Bewässerung hängt nicht davon ab."
         },
@@ -955,7 +950,6 @@
         "data": {
           "name": "Name",
           "bild_hochladen": "Bild für das Dashboard",
-          "bild_entfernen": "Bisheriges Bild entfernen",
           "betriebsart": "Betriebsart",
           "pumpe": "Pumpe",
           "ventil_1": "Ventil 1",
@@ -964,7 +958,7 @@
           "entnahme": "Wasser stammt aus"
         },
         "data_description": {
-          "bild_hochladen": "Erscheint als schmaler Banner über dem Kreis, am besten im Querformat. Leer lassen, um das bisherige Bild zu behalten.",
+          "bild_hochladen": "Erscheint als schmaler Banner über dem Kreis. Nach der Auswahl legst du Ausschnitt und Zoom fest. Geht mit JPG, PNG und GIF.",
           "betriebsart": "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von Hand. Aus: kein Start.",
           "entnahme": "Nur für die Füllstandsanzeige: Der Verbrauch wird von diesem Fass abgezogen. Die Bewässerung hängt nicht davon ab."
         },
@@ -1444,6 +1438,7 @@
           "bewaesserung_laeuft": "Bewässerung läuft",
           "pumpe_stoppen": "Pumpe stoppen",
           "ventile_schliessen": "Ventile schließen",
+          "zaehlerstand_abwarten": "Aus, wartet auf Zählerstand",
           "abgeschlossen": "Abgeschlossen",
           "abgebrochen": "Abgebrochen",
           "stoerung": "Störung"
@@ -1461,6 +1456,7 @@
           "bewaesserung_laeuft": "Pumpt",
           "pumpe_stoppen": "Pumpe stoppen",
           "ventile_schliessen": "Ventile schließen",
+          "zaehlerstand_abwarten": "Aus, wartet auf Zählerstand",
           "abgeschlossen": "Abgeschlossen",
           "abgebrochen": "Abgebrochen",
           "stoerung": "Störung"

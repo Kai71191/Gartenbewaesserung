@@ -84,9 +84,11 @@ Beim Update von einer Version vor 1.5 sind alle Kreise ausgewählt, bei denen ei
 
 ### Bild je Kreis
 
-Auf der Seite eines Kreises lädst du unter **Bild für das Dashboard** ein JPG, PNG oder WebP hoch. Es erscheint als schmaler Banner über dem Kreis. Gezeigt wird die Mitte im Format 4:1, am besten passt also ein breites Bild.
+Auf der Seite eines Kreises wählst du unter **Bild für das Dashboard** ein JPG, PNG oder GIF aus. Danach öffnet sich derselbe Dialog wie beim Bild einer Person: Rahmen verschieben und an den Ecken größer oder kleiner ziehen, mit dem Mausrad oder zwei Fingern zoomen, dann zuschneiden. Der Rahmen hat das Format des Banners, du siehst also genau, was im Dashboard erscheint.
 
-Die Integration speichert eine verkleinerte Kopie im Ordner `gartenbewaesserung_bilder` der Konfiguration. Ersetzte Bilder löscht sie. Mit **Bisheriges Bild entfernen** verschwindet der Banner wieder.
+Bleibt das Feld nach der Installation oder einem Update leer, lade die Seite oder App einmal neu.
+
+Die Integration speichert eine verkleinerte Kopie im Ordner `gartenbewaesserung_bilder` der Konfiguration. Ersetzte Bilder löscht sie.
 
 ## Dashboard
 
@@ -198,7 +200,7 @@ Es gilt dieselbe Reihenfolge wie bei der Bewässerung: Ventile vor Pumpe, beim B
 
 Nicht möglich ist ein Start, wenn das Zielfass voll ist, sein Vollsensor keinen Wert liefert, das andere Umpumpen läuft oder eine Störung gespeichert ist. Hat das Zielfass keinen Vollsensor, begrenzt nur die längste Dauer die Menge. Wetter, Wochentage und die globale Freigabe spielen keine Rolle.
 
-Nach dem Ausschalten wartet die Integration noch auf den letzten Zählerstand, voreingestellt 30 Sekunden. So lange steht „Wird beendet“ im Dashboard, Pumpe und Ventile sind dann schon aus.
+Nach dem Ausschalten wartet die Integration noch auf den letzten Zählerstand, voreingestellt 30 Sekunden. So lange steht „Aus, wartet auf Zählerstand“ im Dashboard. Kürzer stellst du das unter „Nachlauf der Messung“ ein.
 
 ## Leitungswasser
 
@@ -328,6 +330,7 @@ Weitere Kreise oder Fässer brauchen Einträge in `CIRCUIT_IDS` beziehungsweise 
 | `tanks.py` | Füllstandsrechnung, Plausibilität |
 | `waterway.py` | Anzeige des Wasserwegs |
 | `pictures.py`, `image.py` | Bannerbilder der Kreise |
+| `resources.py`, `frontend/bildfeld.js` | Bildfeld mit Zuschneiden im Formular eines Kreises |
 | `switching.py` | Schalten mit Rückmeldung |
 | `storage.py` | Gespeicherte Betriebsdaten |
 | `config_flow.py` | Einrichtung und Optionen |

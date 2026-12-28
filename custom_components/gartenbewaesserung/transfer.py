@@ -42,6 +42,8 @@ class TransferController(PumpController):
     @property
     def summary(self) -> str:
         """Kurzer Stand für die Kachel im Dashboard."""
+        if self.is_settling:
+            return "Aus, wartet auf Zählerstand"
         if self.is_stopping:
             return "Wird beendet"
         if self.is_running:

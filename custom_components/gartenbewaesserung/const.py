@@ -87,10 +87,9 @@ CONF_USED_CIRCUITS: Final = "verwendete_kreise"
 SECTION_OPERATION: Final = "betrieb"
 CONF_TAP_WATER: Final = "leitungswasser"
 
-# Gespeichert wird nur der Dateiname, die anderen beiden gibt es nur im Formular.
+# Gespeichert wird nur der Dateiname, das andere Feld gibt es nur im Formular.
 CONF_PICTURE: Final = "bild"
 CONF_PICTURE_UPLOAD: Final = "bild_hochladen"
-CONF_PICTURE_REMOVE: Final = "bild_entfernen"
 
 # Adresse des eigenen Dashboards. Home Assistant verlangt einen Bindestrich.
 DASHBOARD_URL: Final = "garten-bewaesserung"
@@ -238,6 +237,7 @@ class CircuitState(StrEnum):
     RUNNING = "bewaesserung_laeuft"
     STOPPING_PUMP = "pumpe_stoppen"
     CLOSING_VALVES = "ventile_schliessen"
+    READING_METER = "zaehlerstand_abwarten"
     COMPLETED = "abgeschlossen"
     ABORTED = "abgebrochen"
     FAULT = "stoerung"

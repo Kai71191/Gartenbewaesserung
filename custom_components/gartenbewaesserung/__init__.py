@@ -5,8 +5,10 @@ from __future__ import annotations
 from copy import deepcopy
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.typing import ConfigType
 
 from .const import (
     CONF_CONTENT_ENTITY,
@@ -27,7 +29,16 @@ from .dashboard import async_update_dashboard
 from .manager import GartenbewaesserungConfigEntry, IrrigationManager
 from .models import IrrigationConfig
 from .pictures import remove_unused
+from .resources import async_register_field
 from .storage import IrrigationStore
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Bildfeld für die Einstellungen der Kreise bereitstellen."""
+    await async_register_field(hass)
+    return True
 
 
 async def async_setup_entry(

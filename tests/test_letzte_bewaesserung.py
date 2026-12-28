@@ -24,3 +24,17 @@ async def test_letzte_bewaesserung(plant):
     await plant.press("kreis_1_starten")
     await plant.advance(150)
     assert _text(plant) == "Di 16.06.2026, 20:00 Uhr · 2 Minuten"
+
+
+async def test_status_waehrend_der_zaehler_nachlaeuft(plant):
+    """Ist alles aus, steht im Status, worauf noch gewartet wird."""
+    plant.options["kreise"]["kreis_1"]["zaehler_nachlauf"] = 30
+    await plant.setup()
+    await plant.press("kreis_1_starten")
+    await plant.advance(5)
+    await plant.press("kreis_1_stoppen")
+    await plant.advance(5)
+    assert not plant.is_on("input_boolean.pumpe_1")
+    assert plant.value("sensor.kreis_1_status") == "zaehlerstand_abwarten"
+    await plant.advance(30)
+    assert plant.value("sensor.kreis_1_status") == "abgebrochen"
