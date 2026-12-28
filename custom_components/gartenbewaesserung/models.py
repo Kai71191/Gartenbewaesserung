@@ -288,6 +288,7 @@ class CircuitConfig(RunConfig):
 
     # Nicht verwendete Kreise behalten ihre Angaben, haben aber keine Entitäten.
     used: bool
+    picture: str | None
     mode: c.Mode
     tank: str | None
     priority: int
@@ -308,6 +309,7 @@ class CircuitConfig(RunConfig):
             **cls.common(circuit_id, data, 15),
             max_runtime=_float(data, c.CONF_MAX_RUNTIME, 60),
             used=used,
+            picture=data.get(c.CONF_PICTURE) or None,
             mode=c.Mode(data.get(c.CONF_MODE, c.Mode.OFF)),
             tank=tank if tank in c.TANK_IDS else None,
             priority=int(_float(data, c.CONF_PRIORITY, 0)),

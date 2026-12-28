@@ -218,6 +218,22 @@ views:
           - type: markdown
             text_only: true
             content: '## {{ device_name(''sensor.gartenbewaesserung_kreis_1_status'') or ''Kreis 1'' }}'
+          - type: picture-entity
+            entity: image.gartenbewaesserung_kreis_1_bild
+            show_name: false
+            show_state: false
+            aspect_ratio: '4:1'
+            fit_mode: cover
+            tap_action:
+              action: none
+            grid_options:
+              columns: full
+            visibility:
+              - condition: state
+                entity: image.gartenbewaesserung_kreis_1_bild
+                state_not:
+                  - unavailable
+                  - unknown
           - type: tile
             entity: sensor.gartenbewaesserung_kreis_1_status
             name: Status
@@ -315,6 +331,12 @@ views:
           - type: tile
             entity: sensor.gartenbewaesserung_kreis_1_verbrauch_letzter
             name: Zuletzt
+          - type: tile
+            entity: sensor.gartenbewaesserung_kreis_1_letzter_start
+            name: Letzte Bewässerung
+            state_content: anzeige
+            grid_options:
+              columns: full
           - type: markdown
             content: |-
               {% set g = state_attr('sensor.gartenbewaesserung_kreis_1_sperrgrund', 'sperrgruende') or [] %}
@@ -352,6 +374,22 @@ views:
           - type: markdown
             text_only: true
             content: '## {{ device_name(''sensor.gartenbewaesserung_kreis_2_status'') or ''Kreis 2'' }}'
+          - type: picture-entity
+            entity: image.gartenbewaesserung_kreis_2_bild
+            show_name: false
+            show_state: false
+            aspect_ratio: '4:1'
+            fit_mode: cover
+            tap_action:
+              action: none
+            grid_options:
+              columns: full
+            visibility:
+              - condition: state
+                entity: image.gartenbewaesserung_kreis_2_bild
+                state_not:
+                  - unavailable
+                  - unknown
           - type: tile
             entity: sensor.gartenbewaesserung_kreis_2_status
             name: Status
@@ -449,6 +487,12 @@ views:
           - type: tile
             entity: sensor.gartenbewaesserung_kreis_2_verbrauch_letzter
             name: Zuletzt
+          - type: tile
+            entity: sensor.gartenbewaesserung_kreis_2_letzter_start
+            name: Letzte Bewässerung
+            state_content: anzeige
+            grid_options:
+              columns: full
           - type: markdown
             content: |-
               {% set g = state_attr('sensor.gartenbewaesserung_kreis_2_sperrgrund', 'sperrgruende') or [] %}
@@ -486,6 +530,22 @@ views:
           - type: markdown
             text_only: true
             content: '## {{ device_name(''sensor.gartenbewaesserung_kreis_3_status'') or ''Kreis 3'' }}'
+          - type: picture-entity
+            entity: image.gartenbewaesserung_kreis_3_bild
+            show_name: false
+            show_state: false
+            aspect_ratio: '4:1'
+            fit_mode: cover
+            tap_action:
+              action: none
+            grid_options:
+              columns: full
+            visibility:
+              - condition: state
+                entity: image.gartenbewaesserung_kreis_3_bild
+                state_not:
+                  - unavailable
+                  - unknown
           - type: tile
             entity: sensor.gartenbewaesserung_kreis_3_status
             name: Status
@@ -583,6 +643,12 @@ views:
           - type: tile
             entity: sensor.gartenbewaesserung_kreis_3_verbrauch_letzter
             name: Zuletzt
+          - type: tile
+            entity: sensor.gartenbewaesserung_kreis_3_letzter_start
+            name: Letzte Bewässerung
+            state_content: anzeige
+            grid_options:
+              columns: full
           - type: markdown
             content: |-
               {% set g = state_attr('sensor.gartenbewaesserung_kreis_3_sperrgrund', 'sperrgruende') or [] %}

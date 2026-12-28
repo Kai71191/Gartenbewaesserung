@@ -29,6 +29,7 @@ from .models import (
     used_circuits,
 )
 from .notifications import available_targets
+from .pictures import InvalidPictureError, save_upload
 from .switching import SWITCH_DOMAINS, VALVE_DOMAINS
 
 VALUE_DOMAINS = ["sensor", "input_number", "number"]
@@ -92,6 +93,10 @@ def _weekdays() -> sel.SelectSelector:
 
 BOOLEAN = sel.BooleanSelector()
 TEXT = sel.TextSelector()
+# Genaue Typen statt image/*: Damit wandelt das iPhone seine HEIC-Fotos selbst um.
+PICTURE = sel.FileSelector(
+    sel.FileSelectorConfig(accept="image/jpeg,image/png,image/webp")
+)
 
 
 # --- Formulare ---
@@ -255,9 +260,13 @@ def circuit_schema(circuit_id: str, options: Mapping[str, Any]) -> vol.Schema:
     name, minutes, start = CIRCUIT_DEFAULTS[circuit_id]
     rain = _number(0.1, 200, 0.1, "mm")
     flow = _number(0.1, 1000, 0.1, "l/min")
+    picture: dict[vol.Marker, Any] = {vol.Optional(c.CONF_PICTURE_UPLOAD): PICTURE}
+    if options.get(c.SECTION_CIRCUITS, {}).get(circuit_id, {}).get(c.CONF_PICTURE):
+        picture[vol.Optional(c.CONF_PICTURE_REMOVE, default=False)] = BOOLEAN
     return vol.Schema(
         {
             vol.Required(c.CONF_NAME, default=name): TEXT,
+            **picture,
             vol.Required(c.CONF_MODE, default=c.Mode.MANUAL.value): _choice(
                 [mode.value for mode in c.Mode], "betriebsart"
             ),
@@ -559,6 +568,8 @@ class _StepsMixin:
     hass: HomeAssistant
     _options: dict[str, Any]
     _initial = False
+    # In diesem Durchgang hochgeladene Bilder.
+    _pictures: dict[str, str]
 
     async def _async_done(self, step_id: str) -> ConfigFlowResult:
         """Nach einem gültigen Schritt."""
@@ -651,13 +662,43 @@ class _StepsMixin:
     async def _async_circuit(
         self, circuit_id: str, user_input: dict[str, Any] | None
     ) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            user_input, errors = await self._async_picture(circuit_id, user_input)
         return await self._async_form(
             circuit_id,
             (c.SECTION_CIRCUITS, circuit_id),
             circuit_schema(circuit_id, self._options),
             user_input,
-            lambda data: validate_circuit(self.hass, circuit_id, data),
+            lambda data: errors | validate_circuit(self.hass, circuit_id, data),
         )
+
+    async def _async_picture(
+        self, circuit_id: str, user_input: dict[str, Any]
+    ) -> tuple[dict[str, Any], dict[str, str]]:
+        """Hochgeladenes Bild übernehmen, sonst das bisherige behalten."""
+        data = dict(user_input)
+        upload = data.pop(c.CONF_PICTURE_UPLOAD, None)
+        remove = data.pop(c.CONF_PICTURE_REMOVE, False)
+        saved = self._options.get(c.SECTION_CIRCUITS, {}).get(circuit_id, {})
+        # Scheitert die Prüfung eines anderen Feldes, ist der Upload schon verbraucht.
+        name = self._pictures.get(circuit_id) or saved.get(c.CONF_PICTURE)
+        errors: dict[str, str] = {}
+        if upload:
+            try:
+                name = await self.hass.async_add_executor_job(
+                    save_upload, self.hass, circuit_id, upload
+                )
+                self._pictures[circuit_id] = name
+            except InvalidPictureError as err:
+                c.LOGGER.warning("Bild nicht übernommen: %s", err)
+                errors[c.CONF_PICTURE_UPLOAD] = "invalid_picture"
+        elif remove:
+            self._pictures.pop(circuit_id, None)
+            name = None
+        if name:
+            data[c.CONF_PICTURE] = name
+        return data, errors
 
     async def async_step_kreis_1(
         self, user_input: dict[str, Any] | None = None
@@ -753,6 +794,7 @@ class GartenbewaesserungConfigFlow(_StepsMixin, ConfigFlow, domain=c.DOMAIN):
     def __init__(self) -> None:
         """Leere Optionen anlegen."""
         self._options = _default_options()
+        self._pictures = {}
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -789,6 +831,7 @@ class GartenbewaesserungOptions(_StepsMixin, OptionsFlow):
     ) -> ConfigFlowResult:
         """Auswahl des Bereichs."""
         self._options = deepcopy(dict(self.config_entry.options))
+        self._pictures = {}
         options = self._options
         menu = {"allgemein": "Allgemeine Einstellungen", "wetter": "Wetter"}
         for tank_id, tank in options[c.SECTION_TANKS].items():

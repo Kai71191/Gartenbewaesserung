@@ -1,6 +1,7 @@
 {
   "domain": "gartenbewaesserung",
   "name": "Gartenbewässerung",
+  "dependencies": ["file_upload"],
   "after_dependencies": ["frontend", "lovelace"],
   "codeowners": ["@Kai71191"],
   "config_flow": true,
@@ -11,5 +12,5 @@
   "issue_tracker": "https://github.com/Kai71191/Gartenbewaesserung/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "1.6.0"
+  "version": "1.7.0"
 }

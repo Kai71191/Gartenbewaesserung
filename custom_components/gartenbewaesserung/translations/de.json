@@ -182,6 +182,8 @@
         "description": "Nicht benötigte Ventile bleiben leer. Wird der Kreis nicht gebraucht, Betriebsart „Aus“ wählen.",
         "data": {
           "name": "Name",
+          "bild_hochladen": "Bild für das Dashboard",
+          "bild_entfernen": "Bisheriges Bild entfernen",
           "betriebsart": "Betriebsart",
           "pumpe": "Pumpe",
           "ventil_1": "Ventil 1",
@@ -190,6 +192,7 @@
           "entnahme": "Wasser stammt aus"
         },
         "data_description": {
+          "bild_hochladen": "Erscheint als schmaler Banner über dem Kreis, am besten im Querformat. Leer lassen, um das bisherige Bild zu behalten.",
           "betriebsart": "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von Hand. Aus: kein Start.",
           "entnahme": "Nur für die Füllstandsanzeige: Der Verbrauch wird von diesem Fass abgezogen. Die Bewässerung hängt nicht davon ab."
         },
@@ -263,6 +266,8 @@
         "description": "Nicht benötigte Ventile bleiben leer. Wird der Kreis nicht gebraucht, Betriebsart „Aus“ wählen.",
         "data": {
           "name": "Name",
+          "bild_hochladen": "Bild für das Dashboard",
+          "bild_entfernen": "Bisheriges Bild entfernen",
           "betriebsart": "Betriebsart",
           "pumpe": "Pumpe",
           "ventil_1": "Ventil 1",
@@ -271,6 +276,7 @@
           "entnahme": "Wasser stammt aus"
         },
         "data_description": {
+          "bild_hochladen": "Erscheint als schmaler Banner über dem Kreis, am besten im Querformat. Leer lassen, um das bisherige Bild zu behalten.",
           "betriebsart": "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von Hand. Aus: kein Start.",
           "entnahme": "Nur für die Füllstandsanzeige: Der Verbrauch wird von diesem Fass abgezogen. Die Bewässerung hängt nicht davon ab."
         },
@@ -344,6 +350,8 @@
         "description": "Nicht benötigte Ventile bleiben leer. Wird der Kreis nicht gebraucht, Betriebsart „Aus“ wählen.",
         "data": {
           "name": "Name",
+          "bild_hochladen": "Bild für das Dashboard",
+          "bild_entfernen": "Bisheriges Bild entfernen",
           "betriebsart": "Betriebsart",
           "pumpe": "Pumpe",
           "ventil_1": "Ventil 1",
@@ -352,6 +360,7 @@
           "entnahme": "Wasser stammt aus"
         },
         "data_description": {
+          "bild_hochladen": "Erscheint als schmaler Banner über dem Kreis, am besten im Querformat. Leer lassen, um das bisherige Bild zu behalten.",
           "betriebsart": "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von Hand. Aus: kein Start.",
           "entnahme": "Nur für die Füllstandsanzeige: Der Verbrauch wird von diesem Fass abgezogen. Die Bewässerung hängt nicht davon ab."
         },
@@ -568,6 +577,7 @@
       }
     },
     "error": {
+      "invalid_picture": "Diese Datei ließ sich nicht als Bild lesen. Nimm JPG oder PNG.",
       "no_circuit": "Wähle mindestens einen Kreis aus.",
       "entity_required": "Für eine aktivierte Prüfung wird eine Entität benötigt.",
       "warn_too_high": "Die Füllstandswarnung liegt über der Kapazität des Fasses.",
@@ -776,6 +786,8 @@
         "description": "Nicht benötigte Ventile bleiben leer. Wird der Kreis nicht gebraucht, Betriebsart „Aus“ wählen.",
         "data": {
           "name": "Name",
+          "bild_hochladen": "Bild für das Dashboard",
+          "bild_entfernen": "Bisheriges Bild entfernen",
           "betriebsart": "Betriebsart",
           "pumpe": "Pumpe",
           "ventil_1": "Ventil 1",
@@ -784,6 +796,7 @@
           "entnahme": "Wasser stammt aus"
         },
         "data_description": {
+          "bild_hochladen": "Erscheint als schmaler Banner über dem Kreis, am besten im Querformat. Leer lassen, um das bisherige Bild zu behalten.",
           "betriebsart": "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von Hand. Aus: kein Start.",
           "entnahme": "Nur für die Füllstandsanzeige: Der Verbrauch wird von diesem Fass abgezogen. Die Bewässerung hängt nicht davon ab."
         },
@@ -857,6 +870,8 @@
         "description": "Nicht benötigte Ventile bleiben leer. Wird der Kreis nicht gebraucht, Betriebsart „Aus“ wählen.",
         "data": {
           "name": "Name",
+          "bild_hochladen": "Bild für das Dashboard",
+          "bild_entfernen": "Bisheriges Bild entfernen",
           "betriebsart": "Betriebsart",
           "pumpe": "Pumpe",
           "ventil_1": "Ventil 1",
@@ -865,6 +880,7 @@
           "entnahme": "Wasser stammt aus"
         },
         "data_description": {
+          "bild_hochladen": "Erscheint als schmaler Banner über dem Kreis, am besten im Querformat. Leer lassen, um das bisherige Bild zu behalten.",
           "betriebsart": "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von Hand. Aus: kein Start.",
           "entnahme": "Nur für die Füllstandsanzeige: Der Verbrauch wird von diesem Fass abgezogen. Die Bewässerung hängt nicht davon ab."
         },
@@ -938,6 +954,8 @@
         "description": "Nicht benötigte Ventile bleiben leer. Wird der Kreis nicht gebraucht, Betriebsart „Aus“ wählen.",
         "data": {
           "name": "Name",
+          "bild_hochladen": "Bild für das Dashboard",
+          "bild_entfernen": "Bisheriges Bild entfernen",
           "betriebsart": "Betriebsart",
           "pumpe": "Pumpe",
           "ventil_1": "Ventil 1",
@@ -946,6 +964,7 @@
           "entnahme": "Wasser stammt aus"
         },
         "data_description": {
+          "bild_hochladen": "Erscheint als schmaler Banner über dem Kreis, am besten im Querformat. Leer lassen, um das bisherige Bild zu behalten.",
           "betriebsart": "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von Hand. Aus: kein Start.",
           "entnahme": "Nur für die Füllstandsanzeige: Der Verbrauch wird von diesem Fass abgezogen. Die Bewässerung hängt nicht davon ab."
         },
@@ -1162,6 +1181,7 @@
       }
     },
     "error": {
+      "invalid_picture": "Diese Datei ließ sich nicht als Bild lesen. Nimm JPG oder PNG.",
       "no_circuit": "Wähle mindestens einen Kreis aus.",
       "entity_required": "Für eine aktivierte Prüfung wird eine Entität benötigt.",
       "warn_too_high": "Die Füllstandswarnung liegt über der Kapazität des Fasses.",
@@ -1348,6 +1368,11 @@
       },
       "unplausibel": {
         "name": "Plausibilitätsstörung"
+      }
+    },
+    "image": {
+      "bild": {
+        "name": "Bild"
       }
     },
     "button": {

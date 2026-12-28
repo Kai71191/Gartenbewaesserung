@@ -82,6 +82,12 @@ Schaltest du einen Kreis zum ersten Mal zu, richte danach im Zahnrad-Menü seine
 
 Beim Update von einer Version vor 1.5 sind alle Kreise ausgewählt, bei denen eine Pumpe eingetragen ist.
 
+### Bild je Kreis
+
+Auf der Seite eines Kreises lädst du unter **Bild für das Dashboard** ein JPG, PNG oder WebP hoch. Es erscheint als schmaler Banner über dem Kreis. Gezeigt wird die Mitte im Format 4:1, am besten passt also ein breites Bild.
+
+Die Integration speichert eine verkleinerte Kopie im Ordner `gartenbewaesserung_bilder` der Konfiguration. Ersetzte Bilder löscht sie. Mit **Bisheriges Bild entfernen** verschwindet der Banner wieder.
+
 ## Dashboard
 
 Die Integration legt ihr Dashboard selbst an. Nach der Einrichtung steht es in der Seitenleiste, unter dem Namen aus den allgemeinen Einstellungen, und wird bei Updates mit erneuert. Es nutzt nur native Karten.
@@ -228,7 +234,7 @@ Muster: `sensor.gartenbewaesserung_<name>`, bei Kreisen `sensor.gartenbewaesseru
 | `sensor…_verbrauch_aktuell`, `_verbrauch_letzter` | Aktueller und letzter Vorgang |
 | `sensor…_verbrauch_heute`, `_verbrauch_monat`, `_verbrauch_jahr`, `_verbrauch_gesamt` | Summen, geeignet für das Energie-Dashboard |
 | `sensor…_durchfluss`, `_durchfluss_mittel` | Aktuell und Durchschnitt in l/min |
-| `sensor…_letzter_start`, `_letzter_abschluss`, `_letzte_dauer`, `_letztes_ergebnis` | Letzter Vorgang mit Grund |
+| `sensor…_letzter_start`, `_letzter_abschluss`, `_letzte_dauer`, `_letztes_ergebnis` | Letzter Vorgang mit Grund, Datum und Uhrzeit als Text im Attribut `anzeige` |
 | `binary_sensor…_laeuft`, `_freigabe`, `_stoerung` | Läuft, Automatik freigegeben, Störung |
 
 ### Zentral
@@ -274,7 +280,7 @@ Die Entitäten erscheinen, sobald eine Pumpe eingerichtet ist.
 | `sensor…_status`, `_restzeit`, `_ende` | Laufender Vorgang |
 | `sensor…_menge_aktuell`, `_menge_letzter` | Liter des laufenden und des letzten Vorgangs |
 | `sensor…_menge_heute`, `_menge_monat`, `_menge_jahr`, `_menge_gesamt` | Summen |
-| `sensor…_letzter_start`, `_letzte_dauer`, `_letztes_ergebnis` | Letzter Vorgang mit Grund |
+| `sensor…_letzter_start`, `_letzte_dauer`, `_letztes_ergebnis` | Letzter Vorgang mit Grund, Datum und Uhrzeit als Text im Attribut `anzeige` |
 | `binary_sensor…_stoerung`, `button…_quittieren` | Störung und Quittierung |
 
 ## Testen ohne Wasser
@@ -321,6 +327,7 @@ Weitere Kreise oder Fässer brauchen Einträge in `CIRCUIT_IDS` beziehungsweise 
 | `metering.py` | Verbrauch und Durchfluss |
 | `tanks.py` | Füllstandsrechnung, Plausibilität |
 | `waterway.py` | Anzeige des Wasserwegs |
+| `pictures.py`, `image.py` | Bannerbilder der Kreise |
 | `switching.py` | Schalten mit Rückmeldung |
 | `storage.py` | Gespeicherte Betriebsdaten |
 | `config_flow.py` | Einrichtung und Optionen |

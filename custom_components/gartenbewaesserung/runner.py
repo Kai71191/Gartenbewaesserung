@@ -52,7 +52,7 @@ from .switching import (
     is_reachable,
     switch_state,
 )
-from .texts import duration, liters, number
+from .texts import date_time, duration, liters, number
 
 if TYPE_CHECKING:
     from .manager import IrrigationManager
@@ -278,6 +278,21 @@ class PumpController:
         if self._run is not None and self._run.started_at is not None:
             return self._run.started_at
         return self.data.last_run.start if self.data.last_run else None
+
+    @property
+    def last_start_text(self) -> str:
+        """Letzter Start wie „So 27.12.2026, 05:15 Uhr · 6 Minuten“."""
+        start = self.last_start
+        if start is None:
+            return "Noch keine"
+        if self._run is not None and self._run.started_at is not None:
+            return f"{date_time(start)} · läuft"
+        run = self.data.last_run
+        assert run is not None
+        parts = [date_time(start), duration(run.runtime)]
+        if run.result is not RunResult.COMPLETED:
+            parts.append("Störung" if run.result is RunResult.FAULT else "abgebrochen")
+        return " · ".join(parts)
 
     @property
     def has_meter(self) -> bool:

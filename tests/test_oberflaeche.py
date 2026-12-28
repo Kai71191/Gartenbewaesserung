@@ -391,6 +391,8 @@ async def test_dashboard_verweist_nur_auf_vorhandene_entitaeten(plant):
 
     found = set(re.findall(r"\b[a-z_]+\.gartenbewaesserung_\w+", text))
     missing = {entity for entity in found if plant.hass.states.get(entity) is None}
+    # Bilder gibt es erst nach dem Hochladen, ihre Karten sind bis dahin ausgeblendet.
+    missing = {entity for entity in missing if not entity.startswith("image.")}
     assert found and not missing
 
 

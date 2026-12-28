@@ -194,6 +194,24 @@ def circuit_section(number: int) -> dict:
                     f"## {{{{ device_name('sensor.{e}_status') or 'Kreis {number}' }}}}"
                 ),
             },
+            {
+                # Ohne hochgeladenes Bild gibt es die Entität nicht.
+                "type": "picture-entity",
+                "entity": f"image.{e}_bild",
+                "show_name": False,
+                "show_state": False,
+                "aspect_ratio": "4:1",
+                "fit_mode": "cover",
+                "tap_action": {"action": "none"},
+                "grid_options": {"columns": "full"},
+                "visibility": [
+                    {
+                        "condition": "state",
+                        "entity": f"image.{e}_bild",
+                        "state_not": ["unavailable", "unknown"],
+                    }
+                ],
+            },
             tile(
                 f"sensor.{e}_status",
                 "Status",
@@ -239,6 +257,12 @@ def circuit_section(number: int) -> dict:
             tile(f"binary_sensor.{e}_freigabe", "Automatik", color="green"),
             tile(f"sensor.{e}_verbrauch_aktuell", "Verbrauch jetzt"),
             tile(f"sensor.{e}_verbrauch_letzter", "Zuletzt"),
+            tile(
+                f"sensor.{e}_letzter_start",
+                "Letzte Bewässerung",
+                state_content="anzeige",
+                grid_options={"columns": "full"},
+            ),
             {
                 "type": "markdown",
                 "content": (

@@ -86,6 +86,11 @@
         }
       }
     },
+    "image": {
+      "bild": {
+        "default": "mdi:image"
+      }
+    },
     "button": {
       "starten": {
         "default": "mdi:play"

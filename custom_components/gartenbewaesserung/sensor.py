@@ -305,14 +305,14 @@ async def async_setup_entry(
             RemainingSensor(manager, circuit),
             ResultSensor(manager, circuit),
         ]
-        entities += [RunSensor(manager, circuit, item) for item in CIRCUIT_SENSORS]
+        entities += [_run_sensor(manager, circuit, item) for item in CIRCUIT_SENSORS]
     for transfer in manager.usable_transfers:
         entities += [
             StateSensor(manager, transfer, "status_umpumpen"),
             RemainingSensor(manager, transfer),
             ResultSensor(manager, transfer),
         ]
-        entities += [RunSensor(manager, transfer, item) for item in TRANSFER_SENSORS]
+        entities += [_run_sensor(manager, transfer, item) for item in TRANSFER_SENSORS]
     for tank_id, tank in manager.tanks.tanks.items():
         entities += [
             ContentSensor(manager, tank_id, tank),
@@ -382,6 +382,29 @@ class RunSensor(RunEntity[PumpController], SensorEntity):
     def native_value(self) -> Value:
         """Aktueller Wert."""
         return _rounded(self.entity_description.value(self.controller))
+
+
+class LastStartSensor(RunSensor):
+    """Letzter Start, dazu ein fertiger Text mit Datum für die Karte.
+
+    Die Oberfläche zeigt Zeitpunkte sonst nur als „vor 2 Stunden“.
+    """
+
+    _unrecorded_attributes = frozenset({"anzeige"})
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Datum, Uhrzeit und Laufzeit."""
+        return {"anzeige": self.controller.last_start_text}
+
+
+def _run_sensor(
+    manager: IrrigationManager,
+    controller: PumpController,
+    description: RunSensorDescription,
+) -> RunSensor:
+    kind = LastStartSensor if description is LAST_START else RunSensor
+    return kind(manager, controller, description)
 
 
 class TankSensor(TankEntity, SensorEntity):

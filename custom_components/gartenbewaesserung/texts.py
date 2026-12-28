@@ -43,6 +43,12 @@ def clock(seconds: float) -> str:
     return f"{minutes:02d}:{secs:02d}"
 
 
+def date_time(value: datetime) -> str:
+    """Zeitpunkt mit Datum, zum Beispiel „So 27.12.2026, 05:15 Uhr“."""
+    local = dt_util.as_local(value)
+    return f"{WEEKDAY_NAMES[local.weekday()][:2]} {local:%d.%m.%Y, %H:%M} Uhr"
+
+
 def moment(value: datetime | None) -> str:
     """Zeitpunkt als „Mittwoch, 06:00 Uhr“, ab einer Woche mit Datum."""
     if value is None:

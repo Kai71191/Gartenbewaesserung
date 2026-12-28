@@ -278,6 +278,12 @@ def circuit(number: int) -> dict:
         **fields(
             {
                 "name": "Name",
+                "bild_hochladen": (
+                    "Bild für das Dashboard",
+                    "Erscheint als schmaler Banner über dem Kreis, am besten im "
+                    "Querformat. Leer lassen, um das bisherige Bild zu behalten.",
+                ),
+                "bild_entfernen": "Bisheriges Bild entfernen",
                 "betriebsart": (
                     "Betriebsart",
                     "Automatik: Zeitplan und Start von Hand. Manuell: nur Start von "
@@ -456,6 +462,7 @@ STEPS = {
 }
 
 ERRORS = {
+    "invalid_picture": "Diese Datei ließ sich nicht als Bild lesen. Nimm JPG oder PNG.",
     "no_circuit": "Wähle mindestens einen Kreis aus.",
     "entity_required": "Für eine aktivierte Prüfung wird eine Entität benötigt.",
     "warn_too_high": "Die Füllstandswarnung liegt über der Kapazität des Fasses.",
@@ -601,6 +608,7 @@ ENTITIES = {
             }
         ),
     },
+    "image": names({"bild": "Bild"}),
     "button": names(
         {
             "starten": "Bewässerung starten",

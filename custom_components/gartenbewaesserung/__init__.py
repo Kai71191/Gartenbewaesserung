@@ -26,6 +26,7 @@ from .const import (
 from .dashboard import async_update_dashboard
 from .manager import GartenbewaesserungConfigEntry, IrrigationManager
 from .models import IrrigationConfig
+from .pictures import remove_unused
 from .storage import IrrigationStore
 
 
@@ -45,6 +46,8 @@ async def async_setup_entry(
         entry_type=dr.DeviceEntryType.SERVICE,
     )
     manager.device_id = device.id
+    pictures = [item.picture for item in manager.config.circuits.values()]
+    await hass.async_add_executor_job(remove_unused, hass, filter(None, pictures))
     await manager.async_setup()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     # Abgewählte Füllstandssensoren und Entitäten früherer Versionen entfernen.
@@ -112,6 +115,7 @@ async def async_remove_entry(
 ) -> None:
     """Dashboard und gespeicherte Betriebsdaten löschen."""
     async_update_dashboard(hass, None)
+    await hass.async_add_executor_job(remove_unused, hass, ())
     await IrrigationStore(hass, entry.entry_id).async_remove()
 
 

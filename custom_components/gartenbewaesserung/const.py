@@ -17,6 +17,7 @@ MANUFACTURER: Final = "Gartenbewässerung"
 PLATFORMS: Final = [
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
+    Platform.IMAGE,
     Platform.NUMBER,
     Platform.SELECT,
     Platform.SENSOR,
@@ -85,6 +86,11 @@ CONF_USED_CIRCUITS: Final = "verwendete_kreise"
 # Betriebszustände, die nur über Entitäten geschaltet werden, nicht im Formular.
 SECTION_OPERATION: Final = "betrieb"
 CONF_TAP_WATER: Final = "leitungswasser"
+
+# Gespeichert wird nur der Dateiname, die anderen beiden gibt es nur im Formular.
+CONF_PICTURE: Final = "bild"
+CONF_PICTURE_UPLOAD: Final = "bild_hochladen"
+CONF_PICTURE_REMOVE: Final = "bild_entfernen"
 
 # Adresse des eigenen Dashboards. Home Assistant verlangt einen Bindestrich.
 DASHBOARD_URL: Final = "garten-bewaesserung"
