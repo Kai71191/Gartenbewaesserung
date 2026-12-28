@@ -56,6 +56,7 @@ from .release import Check, ReleaseEvaluator
 from .runner import PumpController
 from .schedule import next_start
 from .storage import IrrigationStore, MeterReading
+from .sun import SunHours
 from .switching import async_switch, switch_state
 from .tanks import Tank, TankGroup
 from .texts import liters
@@ -95,6 +96,7 @@ class IrrigationManager:
         self.circuits: dict[str, CircuitController] = {}
         self.transfers: dict[str, TransferController] = {}
         self.refresh = MeterRefresh(hass, self)
+        self.sun = SunHours(hass, self)
         self.central_checks: dict[CheckKey, Check] = {}
         self._queue: list[StartRequest] = []
         self._listeners: dict[str, list[Callable[[], None]]] = {}
@@ -154,6 +156,13 @@ class IrrigationManager:
         self._unsubs += [
             async_track_time_change(
                 self.hass, self._async_midnight, hour=0, minute=0, second=0
+            ),
+            async_track_time_change(
+                self.hass,
+                self._async_sun_time,
+                hour=self.config.adjust.sun_time.hour,
+                minute=self.config.adjust.sun_time.minute,
+                second=0,
             ),
             async_track_time_interval(
                 self.hass, self._async_housekeeping, HOUSEKEEPING_INTERVAL
@@ -246,6 +255,8 @@ class IrrigationManager:
             circuit.checks = self.release.circuit(circuit)
             trigger = Trigger.AUTO if circuit.config.mode is Mode.AUTO else Trigger.MANUAL
             circuit.locked = bool(self.release.blockers(circuit, trigger))
+        # Auch bei ausgeschalteter Wasserautomatik, damit der Wert später bereitsteht.
+        self.sun.hours()
         self._check_full()
         self._lock_pumps()
         self._send_tank_alerts()
@@ -711,6 +722,11 @@ class IrrigationManager:
         for controller in self.controllers:
             controller.data.totals.roll(dt_util.now().date())
         self.store.async_schedule_save()
+        self.async_refresh()
+
+    @callback
+    def _async_sun_time(self, _now: datetime) -> None:
+        """Sonnenstunden für den Rest des Tages festhalten."""
         self.async_refresh()
 
     @callback

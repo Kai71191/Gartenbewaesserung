@@ -9,8 +9,9 @@ from homeassistant.core import HomeAssistant
 
 from .const import STAGE_MIN_REST, STAGE_SECONDS
 from .models import AdjustConfig, CircuitConfig, FactorConfig
+from .sun import SunHours
 from .texts import duration, number
-from .values import read_sun_hours, read_temperature
+from .values import read_temperature
 
 # Angepasste Laufzeiten auf volle zehn Sekunden runden.
 ROUND_TO = 10
@@ -46,7 +47,11 @@ def pauses_after(left: float, stage_left: float) -> int:
 
 
 def plan_run(
-    hass: HomeAssistant, config: CircuitConfig, adjust: AdjustConfig | None, soak: bool
+    hass: HomeAssistant,
+    config: CircuitConfig,
+    adjust: AdjustConfig | None,
+    sun: SunHours,
+    soak: bool,
 ) -> Plan:
     """Laufzeit bestimmen. Ohne „adjust“ gilt die eingestellte Dauer."""
     base = config.duration * 60
@@ -54,16 +59,17 @@ def plan_run(
     water, percent = base, 0.0
     notes: list[str] = []
     if adjust is not None and adjust.active:
+        at = f" ({adjust.sun_time:%H:%M} Uhr)" if sun.fixed else ""
+        temperature = read_temperature(hass, adjust.temperature.entity)
         sources = (
-            (adjust.temperature, read_temperature, "Temperatur", "{} °C"),
-            (adjust.sun, read_sun_hours, "Sonnenstunden", "{} h Sonne"),
+            (adjust.temperature, temperature, "Temperatur", "{} °C"),
+            (adjust.sun, sun.hours(), f"Sonnenstunden{at}", f"{{}} h Sonne{at}"),
         )
-        for factor, read, name, label in sources:
+        for factor, value, name, label in sources:
             if not factor.enabled:
                 continue
-            value = read(hass, factor.entity)
             if value is None:
-                notes.append(f"{name} fehlt, nicht angepasst")
+                notes.append(f"{name}: kein Wert, nicht angepasst")
                 continue
             change = _change(factor, value)
             percent += change

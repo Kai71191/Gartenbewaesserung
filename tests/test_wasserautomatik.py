@@ -127,6 +127,65 @@ async def test_werte_ueber_entitaeten(auto):
     assert _minutes(auto) == 10
 
 
+async def test_wert_von_sieben_uhr_gilt_den_ganzen_tag(auto):
+    """Sinkende Werte ändern nach 7 Uhr nichts mehr, auch nicht nach einem Neuladen."""
+    await auto.setup()
+    auto.set(SUN, 10)
+    await auto.settle()
+    assert _minutes(auto) == pytest.approx(16)
+    auto.freezer.move_to("2026-06-15 06:59:58+02:00")
+    await auto.advance(4)
+    auto.set(SUN, 1)
+    await auto.settle()
+    assert _minutes(auto) == pytest.approx(16)
+    assert "10 h Sonne (07:00 Uhr): +10 %" in auto.attr(
+        "sensor.kreis_1_naechste_dauer", "anzeige"
+    )
+    auto.freezer.move_to("2026-06-15 20:00:00+02:00")
+    assert await auto.hass.config_entries.async_reload(auto.entry.entry_id)
+    await auto.advance(3)
+    assert _minutes(auto) == pytest.approx(16)
+    # Am nächsten Tag zählt bis 7 Uhr wieder der aktuelle Wert.
+    auto.freezer.move_to("2026-06-15 23:59:58+02:00")
+    await auto.advance(4)
+    auto.set(SUN, 12)
+    await auto.settle()
+    assert _minutes(auto) == pytest.approx(17)
+
+
+async def test_start_genau_um_sieben(auto):
+    """Fallen Uhrzeit und Startzeit zusammen, passt der Wert trotzdem."""
+    auto.options["kreise"]["kreis_1"]["startzeiten"] = [{"zeit": "07:00:00"}]
+    await auto.setup()
+    auto.freezer.move_to("2026-06-15 06:59:58+02:00")
+    await auto.advance(6)
+    assert "17 Minuten" in auto.messages[-1]["message"]
+    assert "12 h Sonne (07:00 Uhr)" in auto.messages[-1]["message"]
+
+
+async def test_sensor_fehlt_um_sieben(auto):
+    """Ein kurz verspäteter Wert zählt, ein Wert vom Nachmittag nicht."""
+    auto.set(SUN, "unavailable")
+    auto.options["wasserautomatik"]["sonne_uhrzeit"] = "08:30:00"
+    await auto.setup()
+    auto.freezer.move_to("2026-06-15 09:00:00+02:00")
+    auto.set(SUN, 11)
+    await auto.settle()
+    auto.set(SUN, 3)
+    await auto.settle()
+    assert _minutes(auto) == pytest.approx(16.5)
+    auto.set(SUN, "unavailable")
+    auto.freezer.move_to("2026-06-16 08:29:58+02:00")
+    await auto.advance(4)
+    auto.freezer.move_to("2026-06-16 15:00:00+02:00")
+    auto.set(SUN, 2)
+    await auto.settle()
+    assert _minutes(auto) == pytest.approx(15)
+    assert "Sonnenstunden (08:30 Uhr): kein Wert" in auto.attr(
+        "sensor.kreis_1_naechste_dauer", "anzeige"
+    )
+
+
 async def _open(plant):
     """Seite „Wasserautomatik“ öffnen."""
     options = plant.hass.config_entries.options

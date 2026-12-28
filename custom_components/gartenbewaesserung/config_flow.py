@@ -175,6 +175,7 @@ def adjust_schema() -> vol.Schema:
             vol.Required(c.CONF_TEMP_STEP, default=5): _number(0, 50, 0.5, "%"),
             vol.Required(c.CONF_SUN_ADJUST, default=False): BOOLEAN,
             vol.Optional(c.CONF_SUN_ENTITY): _entity(VALUE_DOMAINS),
+            vol.Required(c.CONF_SUN_TIME, default="07:00:00"): sel.TimeSelector(),
             vol.Required(c.CONF_SUN_NORMAL, default=8): _number(0, 24, 0.5, "h"),
             vol.Required(c.CONF_SUN_STEP, default=5): _number(0, 50, 0.5, "%"),
         }

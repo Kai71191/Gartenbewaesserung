@@ -154,6 +154,8 @@ class AdjustConfig:
 
     temperature: FactorConfig
     sun: FactorConfig
+    # Der Wert von dieser Uhrzeit gilt für den Rest des Tages.
+    sun_time: time
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any], temperature: str | None) -> Self:
@@ -171,6 +173,7 @@ class AdjustConfig:
                 _float(data, c.CONF_SUN_NORMAL, 8),
                 _float(data, c.CONF_SUN_STEP, 5),
             ),
+            sun_time=time.fromisoformat(data.get(c.CONF_SUN_TIME) or "07:00:00"),
         )
 
     @property

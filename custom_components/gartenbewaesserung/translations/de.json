@@ -68,6 +68,7 @@
           "temperatur_schritt": "Änderung je Grad",
           "sonne_anpassen": "An die Sonnenstunden anpassen",
           "sonne_entitaet": "Sonnenstunden",
+          "sonne_uhrzeit": "Wert festhalten um",
           "sonne_normal": "Sonnenstunden für die normale Dauer",
           "sonne_schritt": "Änderung je Sonnenstunde"
         },
@@ -75,7 +76,8 @@
           "temperatur_anpassen": "Nutzt die Höchsttemperatur aus dem Bereich „Wetter“.",
           "temperatur_normal": "Darüber gibt es mehr Wasser, darunter weniger.",
           "temperatur_schritt": "Bei 20 °C und 5 % läuft es an einem Tag mit 30 °C um 50 % länger.",
-          "sonne_entitaet": "Am besten die Vorhersage für heute. Ein Sensor, der die Stunden des Tages erst mitzählt, steht morgens noch bei null.",
+          "sonne_entitaet": "Vorhersage für heute. Der Wert darf im Laufe des Tages sinken.",
+          "sonne_uhrzeit": "Was der Sensor dann zeigt, gilt bis Mitternacht. Bei einem Start davor zählt der aktuelle Wert.",
           "sonne_normal": "Bei mehr Sonne gibt es mehr Wasser, bei weniger Sonne weniger."
         }
       },
@@ -706,6 +708,7 @@
           "temperatur_schritt": "Änderung je Grad",
           "sonne_anpassen": "An die Sonnenstunden anpassen",
           "sonne_entitaet": "Sonnenstunden",
+          "sonne_uhrzeit": "Wert festhalten um",
           "sonne_normal": "Sonnenstunden für die normale Dauer",
           "sonne_schritt": "Änderung je Sonnenstunde"
         },
@@ -713,7 +716,8 @@
           "temperatur_anpassen": "Nutzt die Höchsttemperatur aus dem Bereich „Wetter“.",
           "temperatur_normal": "Darüber gibt es mehr Wasser, darunter weniger.",
           "temperatur_schritt": "Bei 20 °C und 5 % läuft es an einem Tag mit 30 °C um 50 % länger.",
-          "sonne_entitaet": "Am besten die Vorhersage für heute. Ein Sensor, der die Stunden des Tages erst mitzählt, steht morgens noch bei null.",
+          "sonne_entitaet": "Vorhersage für heute. Der Wert darf im Laufe des Tages sinken.",
+          "sonne_uhrzeit": "Was der Sensor dann zeigt, gilt bis Mitternacht. Bei einem Start davor zählt der aktuelle Wert.",
           "sonne_normal": "Bei mehr Sonne gibt es mehr Wasser, bei weniger Sonne weniger."
         }
       },

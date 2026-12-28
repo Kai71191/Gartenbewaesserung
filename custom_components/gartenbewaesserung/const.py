@@ -115,6 +115,7 @@ CONF_TEMP_NORMAL: Final = "temperatur_normal"
 CONF_TEMP_STEP: Final = "temperatur_schritt"
 CONF_SUN_ADJUST: Final = "sonne_anpassen"
 CONF_SUN_ENTITY: Final = "sonne_entitaet"
+CONF_SUN_TIME: Final = "sonne_uhrzeit"
 CONF_SUN_NORMAL: Final = "sonne_normal"
 CONF_SUN_STEP: Final = "sonne_schritt"
 
@@ -425,6 +426,8 @@ STARTUP_GRACE: Final = 120.0
 RELOAD_GRACE: Final = 15.0
 # Startet der Termin später als dieses Fenster, gilt er als ausgefallen.
 MISSED_START_GRACE: Final = 120.0
+# So lange darf der Sensor für die Sonnenstunden zur eingestellten Uhrzeit fehlen.
+SUN_GRACE: Final = 7200.0
 PLAUSIBILITY_DELAY: Final = 60.0
 # Mittelungsfenster für den aus einem Zähler abgeleiteten Durchfluss.
 COUNTER_FLOW_WINDOW: Final = 120.0

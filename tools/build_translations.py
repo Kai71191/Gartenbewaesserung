@@ -151,8 +151,12 @@ ADJUST = {
             "sonne_anpassen": "An die Sonnenstunden anpassen",
             "sonne_entitaet": (
                 "Sonnenstunden",
-                "Am besten die Vorhersage für heute. Ein Sensor, der die Stunden des "
-                "Tages erst mitzählt, steht morgens noch bei null.",
+                "Vorhersage für heute. Der Wert darf im Laufe des Tages sinken.",
+            ),
+            "sonne_uhrzeit": (
+                "Wert festhalten um",
+                "Was der Sensor dann zeigt, gilt bis Mitternacht. Bei einem Start davor "
+                "zählt der aktuelle Wert.",
             ),
             "sonne_normal": (
                 "Sonnenstunden für die normale Dauer",

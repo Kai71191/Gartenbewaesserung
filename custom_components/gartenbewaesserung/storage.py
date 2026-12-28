@@ -147,6 +147,16 @@ class MeterReading:
     day: str
 
 
+@dataclass(slots=True)
+class SunReading:
+    """Für einen Tag festgehaltene Sonnenstunden."""
+
+    entity: str
+    day: str
+    time: str
+    hours: float
+
+
 class IrrigationStore:
     """Speicher über die Storage-API von Home Assistant."""
 
@@ -161,6 +171,7 @@ class IrrigationStore:
         self.meters: dict[str, MeterReading] = {}
         # Ventile, die das Auffrischen geöffnet und noch nicht geschlossen hat.
         self.open_valves: list[str] = []
+        self.sun: SunReading | None = None
 
     async def async_load(
         self, circuit_ids: list[str], transfer_ids: list[str], tank_ids: list[str]
@@ -175,6 +186,8 @@ class IrrigationStore:
             key: MeterReading(**item) for key, item in stored.get("meters", {}).items()
         }
         self.open_valves = list(stored.get("open_valves", []))
+        sun = stored.get("sun")
+        self.sun = SunReading(**sun) if sun else None
 
     async def async_save(self) -> None:
         """Sofort speichern."""
@@ -198,7 +211,10 @@ class IrrigationStore:
         return {
             name: {key: _serialize(asdict(item)) for key, item in group.items()}
             for name, group in groups.items()
-        } | {"open_valves": self.open_valves}
+        } | {
+            "open_valves": self.open_valves,
+            "sun": asdict(self.sun) if self.sun else None,
+        }
 
 
 def _load_runs(stored: dict[str, Any], keys: list[str]) -> dict[str, CircuitData]:

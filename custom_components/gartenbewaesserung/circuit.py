@@ -64,6 +64,7 @@ class CircuitController(PumpController):
             self._hass,
             self.config,
             config.adjust if trigger is Trigger.AUTO else None,
+            self._manager.sun,
             self.config.soak and not config.tap_water,
         )
 

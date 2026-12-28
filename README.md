@@ -189,7 +189,11 @@ Beispiel mit 10 Minuten eingestellter Dauer:
 - **Fehlt ein Messwert,** ändert er nichts.
 - Die Mindesttemperatur der Wetterfreigabe gilt weiter: Liegt sie bei 20 °C, startet an kühleren Tagen nichts automatisch, auch nicht verkürzt.
 
-Die Temperatur kommt aus dem Bereich „Wetter“. Für die Sonnenstunden eignet sich die Vorhersage für heute in h, min oder s. Ein Sensor, der die Stunden des Tages erst mitzählt, steht morgens bei null und würde die Dauer verkürzen.
+Die Temperatur kommt aus dem Bereich „Wetter“. Für die Sonnenstunden eignet sich die Vorhersage für heute in h, min oder s.
+
+**Sinkt der Wert im Laufe des Tages,** weil der Wetterdienst nur die verbleibenden Stunden meldet, stört das nicht: Der Wert von 7 Uhr gilt bis Mitternacht, auch nach einem Neustart. Die Uhrzeit ist im Zahnrad-Menü einstellbar. Startet eine Bewässerung früher, zählt der Wert zum Zeitpunkt des Starts. Fehlt der Sensor um 7 Uhr, gilt der erste Wert innerhalb von zwei Stunden, danach ändern die Sonnenstunden an diesem Tag nichts.
+
+Nicht geeignet ist ein Sensor, der die Stunden des Tages erst mitzählt. Er steht morgens bei null und würde die Dauer verkürzen.
 
 ## Warteschlange
 
@@ -371,6 +375,7 @@ Weitere Kreise oder Fässer brauchen Einträge in `CIRCUIT_IDS` beziehungsweise 
 | `manager.py` | Zeitplan, Warteschlange, volles Fass, Aktualisierung der Entitäten |
 | `release.py` | Freigabekriterien und Sperrgründe |
 | `adjustment.py` | Laufzeit nach Wetter, Etappen und Pausen |
+| `sun.py` | Sonnenstunden zur eingestellten Uhrzeit festhalten |
 | `metering.py` | Verbrauch und Durchfluss |
 | `tanks.py` | Füllstandsrechnung, Plausibilität |
 | `waterway.py` | Anzeige des Wasserwegs |
