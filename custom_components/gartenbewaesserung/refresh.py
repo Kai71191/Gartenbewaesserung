@@ -48,6 +48,14 @@ class MeterRefresh:
         )
 
     @callback
+    def async_reschedule(self) -> None:
+        """Nach einer geänderten Uhrzeit den Termin neu setzen."""
+        if self._unsub is not None:
+            self._unsub()
+        if not self._stop.is_set():
+            self._schedule()
+
+    @callback
     def _schedule(self) -> None:
         config = self._manager.config.refresh
         self._unsub = None

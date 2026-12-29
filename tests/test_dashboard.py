@@ -37,7 +37,8 @@ async def test_dashboard_erscheint_und_laesst_sich_laden(plant, lovelace):
     await plant.setup()
     assert async_panel_exists(plant.hass, DASHBOARD_URL)
     config = await lovelace.dashboards[DASHBOARD_URL].async_load(False)
-    assert [view["title"] for view in config["views"]] == ["Bewässerung", "Einstellungen"]
+    tabs = [view["title"] for view in config["views"] if not view.get("subview")]
+    assert tabs == ["Bewässerung", "Einstellungen"]
     assert config == load_yaml_dict("dashboard/gartenbewaesserung.yaml")
 
 

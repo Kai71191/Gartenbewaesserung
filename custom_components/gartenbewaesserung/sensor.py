@@ -14,6 +14,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
+    MATCH_ALL,
     PERCENTAGE,
     EntityCategory,
     UnitOfPrecipitationDepth,
@@ -27,10 +28,15 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .circuit import CircuitController
 from .const import CIRCUIT_IDS, CheckKey, CheckStatus, CircuitState, RunResult
-from .entity import CentralEntity, RunEntity, TankEntity
-from .manager import GartenbewaesserungConfigEntry, IrrigationManager
+from .entity import CentralEntity, IrrigationEntity, RunEntity, TankEntity, device_info
+from .manager import (
+    SCOPE_CENTRAL,
+    GartenbewaesserungConfigEntry,
+    IrrigationManager,
+)
 from .release import Check
 from .runner import PumpController
+from .settings import CENTRAL_STEPS
 from .tanks import Tank
 from .texts import clock, number
 
@@ -329,6 +335,15 @@ async def async_setup_entry(
         TankSensor(manager, tank_id, tank, RAIN_SENSOR)
         for tank_id, tank in manager.rain_tanks.items()
     ]
+    entities += [
+        SettingsSensor(manager, scope)
+        for scope in (
+            SCOPE_CENTRAL,
+            *manager.tanks.tanks,
+            *(item.key for item in manager.used_circuits),
+            *(item.key for item in manager.usable_transfers),
+        )
+    ]
     async_add_entities(entities)
 
 
@@ -625,6 +640,37 @@ class NextStartSensor(RunEntity[CircuitController], SensorEntity):
                 f"{start:%H:%M}" for start in self.controller.config.start_times
             ],
         }
+
+
+class SettingsSensor(IrrigationEntity, SensorEntity):
+    """Kurzinfo zu den Einstellungen eines Geräts für das Dashboard."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _unrecorded_attributes = frozenset({MATCH_ALL})
+
+    def __init__(self, manager: IrrigationManager, scope: str) -> None:
+        """Sensor anlegen."""
+        description = SensorEntityDescription(key="einstellungen")
+        super().__init__(manager, "sensor", scope, description)
+        self._attr_device_info = device_info(manager, scope)
+
+    @property
+    def native_value(self) -> str:
+        """Kurzinfo des Geräts, zentral die der allgemeinen Einstellungen."""
+        central = self._scope == SCOPE_CENTRAL
+        return self.manager.summary.brief("allgemein" if central else self._scope)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Ausgewählte Geräte, zentral dazu die Kurzinfo jedes Bereichs."""
+        summary = self.manager.summary
+        if self._scope != SCOPE_CENTRAL:
+            return {"geraete": summary.devices(self._scope)}
+        result = {}
+        for step in CENTRAL_STEPS:
+            result[step] = summary.brief(step)
+            result[f"geraete_{step}"] = summary.devices(step)
+        return result
 
 
 class NextDurationSensor(RunEntity[CircuitController], SensorEntity):

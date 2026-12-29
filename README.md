@@ -104,7 +104,14 @@ Die Integration legt ihr Dashboard selbst an. Nach der Einrichtung steht es in d
 2. Dashboard öffnen, Stift antippen, im Drei-Punkte-Menü den **Raw-Konfigurationseditor** öffnen.
 3. Inhalt durch den Text aus `dashboard/gartenbewaesserung.yaml` ersetzen und speichern.
 
-Die Entity-IDs sind bei jeder Einrichtung gleich, egal wie deine Kreise heißen. Überschriften und Fassnamen kommen aus der Integration. Die Fässer erscheinen in der Übersicht als schmale Zeile mit Balken, bei niedrigem Füllstand rot. Darunter steht je Umpumpvorgang ein Schalter mit Restzeit und Menge. Der „Wasserweg“ zeigt, welche Pumpe läuft und welche Ventile offen sind. Er liest den gemeldeten Zustand der Geräte und zeigt deshalb auch, was von Hand oder durch andere Automationen eingeschaltet ist, soweit das Gerät in der Integration eingetragen ist. Alle Einzelwerte stehen auf der Seite „Einstellungen“.
+Die Entity-IDs sind bei jeder Einrichtung gleich, egal wie deine Kreise heißen. Überschriften und Fassnamen kommen aus der Integration. Die Fässer erscheinen in der Übersicht als schmale Zeile mit Balken, bei niedrigem Füllstand rot. Darunter steht je Umpumpvorgang ein Schalter mit Restzeit und Menge. Der „Wasserweg“ zeigt, welche Pumpe läuft und welche Ventile offen sind. Er liest den gemeldeten Zustand der Geräte und zeigt deshalb auch, was von Hand oder durch andere Automationen eingeschaltet ist, soweit das Gerät in der Integration eingetragen ist.
+
+**Einstellungen.** Die zweite Seite ist geordnet wie das Zahnrad-Menü: Kreise, Fässer und Umpumpen, dann Allgemein, Wetter, Wasserautomatik, Regen, Tageszähler und Benachrichtigungen. Jede Kachel nennt kurz den Stand, ein Tipp öffnet alle Werte zum Ändern.
+
+- Neu Eingerichtetes erscheint von selbst, nicht Eingerichtetes bleibt weg. Einen optionalen Grenzwert trägst du zum ersten Mal im Zahnrad-Menü ein.
+- Änderungen wirken sofort und beenden, anders als im Zahnrad-Menü, keinen laufenden Vorgang. Unpassende Werte werden abgelehnt, etwa eine Sicherheitslaufzeit unter der Bewässerungsdauer.
+- Mehrere Startzeiten trennst du durch Komma: `05:15, 19:00`. Ein leeres Feld heißt: kein geplanter Start.
+- Geräte, Sensoren, Namen, Bilder und Empfänger änderst du nur im Zahnrad-Menü. Die Seiten zeigen, was dort ausgewählt ist.
 
 ## Betriebsarten
 
@@ -352,6 +359,8 @@ Die Entitäten erscheinen, sobald eine Pumpe eingerichtet ist.
 | `sensor…_letzter_start`, `_letzte_dauer`, `_letztes_ergebnis` | Letzter Vorgang mit Grund, Datum und Uhrzeit als Text im Attribut `anzeige` |
 | `binary_sensor…_stoerung`, `button…_quittieren` | Störung und Quittierung |
 
+**Einstellungen aus dem Zahnrad-Menü** gibt es zusätzlich als `number`, `switch`, `select`, `time` oder `text`. Der Name entspricht dem Feld im Formular, zum Beispiel `number.gartenbewaesserung_kreis_1_max_laufzeit` oder `text.gartenbewaesserung_kreis_1_startzeiten`. Die Kurzinfo steht in `sensor…_einstellungen`.
+
 ## Testen ohne Wasser
 
 `docs/simulation.yaml` legt simulierte Pumpen, Ventile, Füllstandssensoren, Wetterwerte, einen Wasserzähler und zwei Tageszähler an. Die Anleitung zum Einbinden steht am Anfang der Datei. Wähle danach in der Einrichtung die Entitäten mit „Sim“ im Namen.
@@ -399,6 +408,7 @@ Weitere Kreise oder Fässer brauchen Einträge in `CIRCUIT_IDS` beziehungsweise 
 | `adjustment.py` | Laufzeit nach Wetter, Etappen und Pausen |
 | `rain.py` | Regen über die Dachfläche in die Fässer rechnen |
 | `sun.py` | Sonnenstunden zur eingestellten Uhrzeit festhalten |
+| `settings.py` | Einstellungen aus den Formularen als Entitäten und Kurzinfos |
 | `metering.py` | Verbrauch und Durchfluss |
 | `tanks.py` | Füllstandsrechnung, Plausibilität |
 | `waterway.py` | Anzeige des Wasserwegs |

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
-from homeassistant.const import EntityCategory
+from homeassistant.const import EntityCategory, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -30,8 +30,9 @@ from .const import (
     Trigger,
     conf_rain_active,
 )
-from .entity import CentralEntity, RunEntity, TankEntity
+from .entity import CentralEntity, RunEntity, SettingEntity, TankEntity
 from .manager import GartenbewaesserungConfigEntry, IrrigationManager
+from .settings import Setting, settings
 from .tanks import Tank
 from .transfer import TransferController
 
@@ -72,8 +73,35 @@ async def async_setup_entry(
                 for transfer in manager.usable_transfers
                 if transfer.config.can_auto_start
             ),
+            *(
+                SettingSwitch(manager, item)
+                for item in settings(manager, Platform.SWITCH)
+            ),
         ]
     )
+
+
+class SettingSwitch(SettingEntity, SwitchEntity):
+    """Schalter aus dem Zahnrad-Menü."""
+
+    def __init__(self, manager: IrrigationManager, setting: Setting) -> None:
+        """Schalter anlegen."""
+        super().__init__(
+            manager, setting, SwitchEntityDescription(key=setting.entity_key)
+        )
+
+    @property
+    def is_on(self) -> bool:
+        """Ob die Einstellung eingeschaltet ist."""
+        return bool(self.value)
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Einschalten."""
+        self.save(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Ausschalten."""
+        self.save(False)
 
 
 class ReleaseSwitch(CentralEntity, SwitchEntity):

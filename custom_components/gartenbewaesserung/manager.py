@@ -40,6 +40,7 @@ from .const import (
     FULL_RETRY_PAUSE,
     LOGGER,
     MISSED_START_GRACE,
+    SECTION_ADJUST,
     SECTION_CIRCUITS,
     SECTION_GENERAL,
     SECTION_OPERATION,
@@ -58,6 +59,7 @@ from .refresh import MeterRefresh
 from .release import Check, ReleaseEvaluator
 from .runner import PumpController
 from .schedule import next_start
+from .settings import SettingsSummary
 from .storage import IrrigationStore, MeterReading
 from .sun import SunHours
 from .switching import async_switch, switch_state
@@ -119,6 +121,7 @@ class IrrigationManager:
         # Alle angelegten Entitäten, um überzählige aus der Verwaltung zu entfernen.
         self.unique_ids: set[str] = set()
         self.waterway = Waterway(self)
+        self.summary = SettingsSummary(hass, self)
         self._closing = False
 
     # --- Lebenszyklus ---
@@ -130,6 +133,7 @@ class IrrigationManager:
             list(self.config.transfers),
             list(self.config.tanks),
         )
+        await self.summary.async_load()
         self.tanks = TankGroup(self.hass, self.config, self.store.tanks)
         for key, data in self.store.circuits.items():
             self.circuits[key] = CircuitController(self.hass, self, key, data)
@@ -163,13 +167,6 @@ class IrrigationManager:
         self._unsubs += [
             async_track_time_change(
                 self.hass, self._async_midnight, hour=0, minute=0, second=0
-            ),
-            async_track_time_change(
-                self.hass,
-                self._async_sun_time,
-                hour=self.config.adjust.sun_time.hour,
-                minute=self.config.adjust.sun_time.minute,
-                second=0,
             ),
             async_track_time_interval(
                 self.hass, self._async_housekeeping, HOUSEKEEPING_INTERVAL
@@ -387,6 +384,18 @@ class IrrigationManager:
     def _reschedule(self) -> None:
         for circuit_id in self.circuits:
             self._schedule(circuit_id)
+        if unsub := self._schedules.pop(SECTION_ADJUST, None):
+            unsub()
+        if not self._closing:
+            at = self.config.adjust.sun_time
+            self._schedules[SECTION_ADJUST] = async_track_time_change(
+                self.hass,
+                self._async_sun_time,
+                hour=at.hour,
+                minute=at.minute,
+                second=0,
+            )
+        self.refresh.async_reschedule()
 
     @callback
     def _schedule(self, circuit_id: str) -> None:

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from typing import Any
+
+from homeassistant.const import EntityCategory
 from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity, EntityDescription
@@ -9,7 +12,29 @@ from homeassistant.helpers.entity import Entity, EntityDescription
 from .const import DOMAIN, MANUFACTURER
 from .manager import SCOPE_CENTRAL, IrrigationManager
 from .runner import PumpController
+from .settings import Setting
 from .tanks import Tank
+
+
+def device_info(manager: IrrigationManager, scope: str) -> DeviceInfo:
+    """Gerät der zentralen Steuerung, eines Kreises, Fasses oder Umpumpvorgangs."""
+    entry_id = manager.entry.entry_id
+    if scope == SCOPE_CENTRAL:
+        return DeviceInfo(
+            identifiers={(DOMAIN, entry_id)}, name=manager.config.general.name
+        )
+    if tank := manager.tanks.tanks.get(scope):
+        name, model = tank.config.name, "Wasserbehälter"
+    else:
+        controller = manager.circuits.get(scope) or manager.transfers[scope]
+        name, model = controller.config.name, controller.model
+    return DeviceInfo(
+        identifiers={(DOMAIN, f"{entry_id}_{scope}")},
+        manufacturer=MANUFACTURER,
+        model=model,
+        name=name,
+        via_device_id=manager.device_id,
+    )
 
 
 class IrrigationEntity(Entity):
@@ -58,10 +83,7 @@ class CentralEntity(IrrigationEntity):
     ) -> None:
         """Entität anlegen."""
         super().__init__(manager, platform, SCOPE_CENTRAL, description)
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, manager.entry.entry_id)},
-            name=manager.config.general.name,
-        )
+        self._attr_device_info = device_info(manager, SCOPE_CENTRAL)
 
 
 class RunEntity[ControllerT: PumpController](IrrigationEntity):
@@ -77,13 +99,7 @@ class RunEntity[ControllerT: PumpController](IrrigationEntity):
         """Entität anlegen."""
         super().__init__(manager, platform, controller.key, description)
         self.controller = controller
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, f"{manager.entry.entry_id}_{controller.key}")},
-            manufacturer=MANUFACTURER,
-            model=controller.model,
-            name=controller.config.name,
-            via_device_id=manager.device_id,
-        )
+        self._attr_device_info = device_info(manager, controller.key)
 
 
 class TankEntity(IrrigationEntity):
@@ -101,10 +117,28 @@ class TankEntity(IrrigationEntity):
         super().__init__(manager, platform, tank_id, description)
         self.tank_id = tank_id
         self.tank = tank
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, f"{manager.entry.entry_id}_{tank_id}")},
-            manufacturer=MANUFACTURER,
-            model="Wasserbehälter",
-            name=tank.config.name,
-            via_device_id=manager.device_id,
-        )
+        self._attr_device_info = device_info(manager, tank_id)
+
+
+class SettingEntity(IrrigationEntity):
+    """Einstellung aus dem Zahnrad-Menü. Wirkt sofort, ohne neu zu laden."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(
+        self, manager: IrrigationManager, setting: Setting, description: EntityDescription
+    ) -> None:
+        """Entität anlegen."""
+        form = setting.form
+        super().__init__(manager, setting.field.platform or "", form.scope, description)
+        self.setting = setting
+        self._attr_device_info = device_info(manager, form.scope)
+
+    @property
+    def value(self) -> Any:
+        """Gespeicherter Wert."""
+        return self.setting.value(self.manager)
+
+    def save(self, value: Any) -> None:
+        """Wert prüfen und übernehmen."""
+        self.setting.save(self.manager, value)

@@ -1,17 +1,26 @@
 """Erzeugt das eingebaute Dashboard und die Vorlage zum Anpassen.
 
 Die Karten der drei Kreise unterscheiden sich nur in der Nummer. Das Skript hält sie
-gleich. Aufruf: python tools/build_dashboard.py
+gleich. Die Einstellungsseiten entstehen aus den Formularen des Zahnrad-Menüs.
+Aufruf nach build_translations.py: python tools/build_dashboard.py
 """
 
 from __future__ import annotations
 
-from itertools import combinations
-from pathlib import Path
+import json
 
+from anlage import ROOT, all_forms
 import yaml
 
-ROOT = Path(__file__).parent.parent
+from custom_components.gartenbewaesserung.settings import (
+    CENTRAL,
+    RELEVANT,
+    Field,
+    Form,
+    entity_key,
+    form_fields,
+)
+
 P = "gartenbewaesserung"
 BUILT_IN = ROOT / "custom_components" / P / "dashboard.yaml"
 TEMPLATE = ROOT / "dashboard" / f"{P}.yaml"
@@ -408,190 +417,256 @@ def transfer_tile(number: int) -> dict:
     )
 
 
-def transfer_rows() -> list[dict]:
-    """Einstellungen für das Umpumpen, nur wenn eingerichtet."""
-    rows: list[dict] = []
-    for number in (1, 2, 3):
-        e = f"{P}_umpumpen_{number}"
-        used = {"entity": f"switch.{e}_aktiv", "state": ["on", "off"]}
-        for entity in (
-            f"switch.{e}_autostart",
-            f"number.{e}_dauer",
-            f"sensor.{e}_menge_letzter",
-            f"sensor.{e}_menge_heute",
-        ):
-            condition = [used]
-            if entity.startswith("switch."):
-                if number == 3:
-                    # Das dritte Fass kann nicht melden, dass es voll ist.
-                    continue
-                # Nur bei einem Ausgangsfass mit Vollsensor vorhanden.
-                condition = [{"entity": entity, "state": ["on", "off"]}]
-            elif entity.startswith("sensor."):
-                # Ohne Messung und ohne Fördermenge gibt es keine Menge.
-                condition = [
-                    used,
-                    {"entity": entity, "state_not": ["unavailable", "unknown"]},
-                ]
-            rows.append(
-                {
-                    "type": "conditional",
-                    "conditions": condition,
-                    "row": {"entity": entity},
-                }
-            )
-    return rows
+PRESENT = {"state_not": ["unavailable", "unknown"]}
+FORMS = all_forms()
+TEXTS = json.loads(
+    (ROOT / "custom_components" / P / "translations" / "de.json").read_text("utf-8")
+)["options"]["step"]
+TANK_SENSORS = {
+    "fass_1": {"oben": "Oben", "mitte": "Mitte", "unten": "Unten"},
+    "fass_2": {"voll": "Voll"},
+    "fass_3": {},
+}
+# Neben einem Eingabefeld ist auf dem Handy wenig Platz.
+SHORT_NAMES = {
+    "einschaltverzoegerung": "Pumpe an nach",
+    "ausschaltverzoegerung": "Ventile zu nach",
+    "schaltbestaetigung": "Rückmeldung bis",
+    "regen_heute_max": "Grenze heute",
+    "regen_morgen_max": "Grenze morgen",
+    "regen_24h_pruefen": "Letzte 24 h prüfen",
+    "regen_24h_max": "Grenze letzte 24 h",
+    "temperatur_normal": "Normale Dauer bei",
+    "sonne_normal": "Normale Dauer bei",
+    "sensor_oben_liter": "Oberer Sensor bei",
+    "sensor_mitte_liter": "Mittlerer Sensor",
+    "sensor_unten_liter": "Unterer Sensor bei",
+    "sensor_voll_liter": "Vollsensor bei",
+    "foerdermenge": "Fördermenge",
+    "max_laufzeit": "Höchstlaufzeit",
+    "max_menge": "Höchstmenge",
+    "durchfluss_min": "Durchfluss min.",
+    "durchfluss_max": "Durchfluss max.",
+    "durchfluss_toleranz": "Toleranzzeit",
+    "kein_durchfluss_zeit": "Kein Fluss nach",
+    "stoerung_autoreset": "Selbst quittieren",
+    "etappen_pause": "Etappenpause",
+}
+SHORT_TITLES = {"sensoren": "Schaltpunkte der Sensoren"}
+CATEGORIES = (
+    ("allgemein", "Allgemein", "mdi:tune"),
+    ("wetter", "Wetter", "mdi:weather-partly-rainy"),
+    ("wasserautomatik", "Wasserautomatik", "mdi:water-percent"),
+    ("regen", "Regen in die Fässer", "mdi:weather-pouring"),
+    ("zaehler", "Tageszähler auffrischen", "mdi:counter"),
+    ("benachrichtigungen", "Benachrichtigungen", "mdi:bell-outline"),
+)
 
 
-def tank_details(number: int, sensors: dict[str, str]) -> list[dict]:
-    """Alle Werte eines Fasses für die Einstellungsseite."""
-    e = f"{P}_fass_{number}"
-    rows: list[dict] = [
-        {"entity": f"sensor.{e}_inhalt", "name": "Inhalt"},
-        {"entity": f"sensor.{e}_frei", "name": "Frei"},
-        {"entity": f"sensor.{e}_kapazitaet", "name": "Kapazität"},
-        {"entity": f"number.{e}_warnschwelle", "name": "Warnung unter"},
-        {
-            # Nur bei eigener Berechnung vorhanden.
-            "type": "conditional",
-            "conditions": [
-                {"entity": f"number.{e}_inhalt", "state_not": ["unavailable", "unknown"]}
-            ],
-            "row": {"entity": f"number.{e}_inhalt", "name": "Inhalt richtigstellen"},
-        },
-    ]
-    # Nur mit ausgewähltem Regenmesser vorhanden.
-    for entity, name in (
-        (f"switch.{e}_regen", "Regen einrechnen"),
-        (f"number.{e}_dachflaeche", "Dachfläche"),
-        (f"sensor.{e}_regen_heute", "Heute aus Regen"),
-    ):
-        rows.append(
-            {
-                "type": "conditional",
-                "conditions": [{"entity": f"switch.{e}_regen", "state": ["on", "off"]}],
-                "row": {"entity": entity, "name": name},
-            }
-        )
-    # Nur eingerichtete Sensoren zeigen.
-    for key, name in sensors.items():
-        entity = f"binary_sensor.{e}_sensor_{key}"
-        rows.append(
-            {
-                "type": "conditional",
-                "conditions": [{"entity": entity, "state": ["on", "off"]}],
-                "row": {"entity": entity, "name": name},
-            }
-        )
+def if_present(entity: str, name: str | None = None) -> dict:
+    """Zeile, die es nur gibt, wenn die Entität eingerichtet ist."""
+    row = {"entity": entity} | ({"name": name} if name else {})
+    return {
+        "type": "conditional",
+        "conditions": [{"entity": entity} | PRESENT],
+        "row": row,
+    }
+
+
+def visible_if_any_present(entities: list[str]) -> list[dict]:
+    """Karte nur zeigen, wenn wenigstens eine ihrer Entitäten eingerichtet ist."""
     return [
+        {
+            "condition": "or",
+            "conditions": [
+                {"condition": "state", "entity": entity} | PRESENT for entity in entities
+            ],
+        }
+    ]
+
+
+def summary(scope: str) -> str:
+    """Sensor mit der Kurzinfo zu den Einstellungen."""
+    middle = "" if scope == CENTRAL else f"{scope}_"
+    return f"sensor.{P}_{middle}einstellungen"
+
+
+def setting_row(form: Form, field: Field) -> dict | None:
+    """Zeile für ein Formularfeld, None für Geräte und Namen."""
+    platform = form.own_entity(field.key) or field.platform
+    if platform is None:
+        return None
+    middle = "" if form.scope == CENTRAL else f"{form.scope}_"
+    entity = f"{platform}.{P}_{middle}{entity_key(form.kind, field.key)}"
+    texts = TEXTS[form.step]
+    if field.section:
+        texts = texts["sections"][field.section]
+    name = SHORT_NAMES.get(field.key) or texts["data"][field.key]
+    if (field.optional and field.default is None) or field.key in RELEVANT:
+        return if_present(entity, name)
+    return {"entity": entity, "name": name}
+
+
+def setting_cards(form: Form) -> list[dict]:
+    """Je Bereich des Formulars eine Karte mit allen einstellbaren Werten."""
+    groups: dict[str | None, list[dict]] = {}
+    for field in form_fields(form.schema):
+        if row := setting_row(form, field):
+            groups.setdefault(field.section, []).append(row)
+    cards = []
+    for name, rows in groups.items():
+        card: dict = {"type": "entities"}
+        if name:
+            title = TEXTS[form.step]["sections"][name]["name"]
+            card["title"] = SHORT_TITLES.get(name, title)
+        card["entities"] = rows
+        if all(row.get("type") == "conditional" for row in rows):
+            card["visibility"] = visible_if_any_present(
+                [row["row"]["entity"] for row in rows]
+            )
+        cards.append(card)
+        if name == "zeitplan":
+            cards += weekday_cards(f"{P}_{form.scope}")
+    return cards
+
+
+def rain_rows(tank_id: str) -> list[dict]:
+    """Regen vom Dach. Nur mit ausgewähltem Regenmesser vorhanden."""
+    e = f"{P}_{tank_id}"
+    return [
+        if_present(f"switch.{e}_regen", "Regen einrechnen"),
+        if_present(f"number.{e}_dachflaeche", "Dachfläche"),
+        if_present(f"sensor.{e}_regen_heute", "Heute aus Regen"),
+    ]
+
+
+def value_rows(scope: str) -> list[dict]:
+    """Aktuelle Werte eines Fasses oder Umpumpvorgangs."""
+    e = f"{P}_{scope}"
+    if scope in TANK_SENSORS:
+        return [
+            {"entity": f"sensor.{e}_inhalt", "name": "Inhalt"},
+            {"entity": f"sensor.{e}_frei", "name": "Frei"},
+            # Nur bei eigener Berechnung vorhanden.
+            if_present(f"number.{e}_inhalt", "Inhalt richtigstellen"),
+            *(
+                if_present(f"binary_sensor.{e}_sensor_{key}", name)
+                for key, name in TANK_SENSORS[scope].items()
+            ),
+            *rain_rows(scope),
+        ]
+    if scope.startswith("umpumpen"):
+        return [
+            {"entity": f"switch.{e}_aktiv", "name": "Umpumpen"},
+            if_present(f"sensor.{e}_menge_letzter", "Menge letzter Vorgang"),
+            if_present(f"sensor.{e}_menge_heute", "Menge heute"),
+        ]
+    return []
+
+
+def device_heading(entity: str, fallback: str) -> dict:
+    """Name des Geräts als Überschrift."""
+    return {
+        "type": "markdown",
+        "text_only": True,
+        "content": f"## {{{{ device_name('{entity}') or '{fallback}' }}}}",
+    }
+
+
+def rain_cards() -> list[dict]:
+    """Seite „Regen in die Fässer“, eine Karte je Fass."""
+    cards = []
+    for tank_id in TANK_SENSORS:
+        switch = f"switch.{P}_{tank_id}_regen"
+        visible = visible_if_any_present([switch])
+        cards += [
+            {
+                "type": "markdown",
+                "text_only": True,
+                "content": f"{{{{ device_name('{switch}') or '{tank_id}' }}}}",
+                "visibility": visible,
+            },
+            {
+                "type": "entities",
+                "entities": rain_rows(tank_id),
+                "visibility": visible,
+            },
+        ]
+    return cards
+
+
+def settings_page(form: Form, title: str) -> dict:
+    """Unterseite mit allen Einstellungen eines Bereichs."""
+    entity = summary(form.scope)
+    central_page = form.scope == CENTRAL
+    # Zentrale Seiten nennen ihren Namen schon in der Kopfzeile.
+    cards = [] if central_page else [device_heading(entity, title)]
+    if rows := value_rows(form.scope):
+        cards.append({"type": "entities", "entities": rows})
+    cards += rain_cards() if form.step == "regen" else setting_cards(form)
+    attribute = f"geraete_{form.step}" if central_page else "geraete"
+    if form.step != "allgemein":
+        cards.append(
+            {
+                "type": "markdown",
+                "title": "Im Zahnrad ausgewählt",
+                "content": f"{{{{ state_attr('{entity}', '{attribute}') }}}}",
+            }
+        )
+    cards.append(
         {
             "type": "markdown",
             "text_only": True,
-            "content": f"{{{{ device_name('sensor.{e}_inhalt') or 'Fass {number}' }}}}",
-        },
-        {"type": "entities", "entities": rows},
-    ]
-
-
-def history_graphs() -> list[dict]:
-    """Verbrauch pro Tag, je ein Diagramm für jede Auswahl verwendeter Kreise.
-
-    Ein Diagramm kann einzelne Kreise nicht ausblenden. Sichtbar ist immer nur das, das
-    genau zu den verwendeten Kreisen passt.
-    """
-    numbers = (1, 2, 3)
-    cards = []
-    for size in (3, 2, 1):
-        for used in combinations(numbers, size):
-            cards.append(
-                {
-                    "type": "statistics-graph",
-                    "title": "Verbrauch pro Tag",
-                    "days_to_show": 14,
-                    "period": "day",
-                    "stat_types": ["change"],
-                    "chart_type": "bar",
-                    "entities": [
-                        f"sensor.{P}_kreis_{number}_verbrauch_gesamt" for number in used
-                    ],
-                    "grid_options": {"columns": "full"},
-                    "visibility": visible_state(
-                        central("sensor", "verwendete_kreise"),
-                        ", ".join(str(number) for number in used),
-                    ),
-                }
-            )
-    return cards
-
-
-def adjust_cards() -> list[dict]:
-    """Wasserautomatik mit Mindestzeit je Kreis."""
-    factors = (
-        ("temperatur", "Temperatur", "Änderung je Grad"),
-        ("sonne", "Sonnenstunden", "Änderung je Sonnenstunde"),
-    )
-    cards: list[dict] = [
-        {
-            "type": "heading",
-            "heading": "Wasserautomatik",
-            "icon": "mdi:water-percent",
+            "content": (
+                "Geräte, Sensoren und Namen änderst du im Zahnrad der "
+                f"[Integration](/config/integrations/integration/{P})."
+            ),
         }
-    ]
-    for key, name, step in factors:
-        cards.append(
-            {
-                "type": "entities",
-                "entities": [
-                    {
-                        "entity": central("switch", f"{key}_anpassen"),
-                        "name": f"Dauer an {name} anpassen",
-                    },
-                    {
-                        "entity": central("number", f"{key}_normal"),
-                        "name": "Normale Dauer bei",
-                    },
-                    {"entity": central("number", f"{key}_schritt"), "name": step},
-                ],
-            }
-        )
-    rows = []
-    for number in (1, 2, 3):
-        e = f"{P}_kreis_{number}"
-        rows.append(
-            {
-                "type": "conditional",
-                "conditions": [{"entity": f"switch.{e}_etappen", "state": ["on", "off"]}],
-                "row": {"entity": f"number.{e}_mindestdauer"},
-            }
-        )
-    cards.append({"type": "entities", "title": "Nie kürzer als", "entities": rows})
-    return cards
+    )
+    return {
+        "title": title,
+        "path": f"einstellungen-{form.step}",
+        "subview": True,
+        "type": "sections",
+        "max_columns": 2,
+        "sections": [{"type": "grid", "cards": cards}],
+    }
+
+
+def page_tile(step: str, name: str | dict, icon: str) -> dict:
+    """Kachel, die zu einer Unterseite führt und den Stand kurz zusammenfasst."""
+    form = FORMS[step]
+    entity = summary(form.scope)
+    to_page = {"action": "navigate", "navigation_path": f"einstellungen-{step}"}
+    extra: dict = {}
+    if form.scope != CENTRAL:
+        extra["visibility"] = visible_if_any_present([entity])
+    return tile(
+        entity,
+        name,
+        icon=icon,
+        color="blue",
+        state_content=step if form.scope == CENTRAL else "state",
+        tap_action=to_page,
+        icon_tap_action=to_page,
+        grid_options={"columns": "full"},
+        **extra,
+    )
 
 
 def settings_view() -> dict:
-    """Einstellungen und Verbrauch."""
-    limits = (
-        ("temperatur_pruefen", "temperatur_min", "Temperatur"),
-        ("regen_heute_pruefen", "regen_heute_max", "Niederschlag heute"),
-        ("regen_morgen_pruefen", "regen_morgen_max", "Niederschlag morgen"),
-        ("regen_24h_pruefen", "regen_24h_max", "Niederschlag letzte 24 h"),
-    )
-    weather: list[dict] = [
-        {"type": "heading", "heading": "Wettergrenzwerte", "icon": "mdi:weather-rainy"}
-    ]
-    for check, limit, name in limits:
-        weather.append(
-            {
-                "type": "entities",
-                "entities": [
-                    {"entity": central("switch", check), "name": f"{name} prüfen"},
-                    {"entity": central("number", limit), "name": "Grenzwert"},
-                ],
-            }
-        )
+    """Einstieg in alle Einstellungen, geordnet wie im Zahnrad-Menü."""
+
+    def group(heading: str, icon: str, cards: list[dict]) -> dict:
+        title = {"type": "heading", "heading": heading, "icon": icon}
+        return {"type": "grid", "cards": [title, *cards]}
+
+    def devices(prefix: str, icon: str) -> list[dict]:
+        steps = [step for step in FORMS if step.startswith(prefix)]
+        return [page_tile(step, {"type": "device"}, icon) for step in steps]
+
     usage = {
         "type": "entities",
-        "title": "Alle Kreise",
         "entities": [
             {"entity": central("sensor", f"verbrauch_{key}"), "name": name}
             for key, name in (
@@ -602,17 +677,6 @@ def settings_view() -> dict:
             )
         ],
     }
-    extra = f"binary_sensor.{P}_fass_3_fuellstand_niedrig"
-    tanks = [
-        {"type": "heading", "heading": "Fässer", "icon": "mdi:barrel"},
-        *tank_details(1, {"oben": "Oben", "mitte": "Mitte", "unten": "Unten"}),
-        *tank_details(2, {"voll": "Voll"}),
-        *(
-            card | {"visibility": visible_if_exists(extra)}
-            for card in tank_details(3, {})
-        ),
-        {"type": "entities", "title": "Umpumpen", "entities": transfer_rows()},
-    ]
     return {
         "title": "Einstellungen",
         "path": "einstellungen",
@@ -620,23 +684,39 @@ def settings_view() -> dict:
         "type": "sections",
         "max_columns": 3,
         "sections": [
-            {"type": "grid", "cards": weather},
-            {"type": "grid", "cards": adjust_cards()},
-            {
-                "type": "grid",
-                "cards": [
-                    {
-                        "type": "heading",
-                        "heading": "Wasserverbrauch",
-                        "icon": "mdi:water",
-                    },
-                    usage,
-                    *history_graphs(),
+            group(
+                "Kreise",
+                "mdi:sprinkler-variant",
+                devices("kreis_", "mdi:sprinkler-variant"),
+            ),
+            group(
+                "Fässer und Umpumpen",
+                "mdi:barrel",
+                [
+                    *devices("fass_", "mdi:barrel"),
+                    *devices("umpumpen_", "mdi:pump"),
                 ],
-            },
-            {"type": "grid", "cards": tanks},
+            ),
+            group(
+                "Anlage",
+                "mdi:cog-outline",
+                [page_tile(step, name, icon) for step, name, icon in CATEGORIES],
+            ),
+            group("Wasserverbrauch aller Kreise", "mdi:water", [usage]),
         ],
     }
+
+
+def settings_pages() -> list[dict]:
+    """Alle Unterseiten."""
+    titles = {step: name for step, name, _icon in CATEGORIES}
+    kinds = {"kreis": "Kreis", "fass": "Fass", "umpumpen": "Umpumpen"}
+    pages = []
+    for step, form in FORMS.items():
+        kind, _, number = step.partition("_")
+        title = titles.get(step) or f"{kinds[kind]} {number}"
+        pages.append(settings_page(form, title))
+    return pages
 
 
 def dashboard() -> dict:
@@ -655,6 +735,7 @@ def dashboard() -> dict:
                 ],
             },
             settings_view(),
+            *settings_pages(),
         ]
     }
 

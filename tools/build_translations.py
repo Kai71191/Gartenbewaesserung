@@ -5,13 +5,20 @@ dieselben Felder. Custom Integrations können Texte nicht gemeinsam nutzen, desh
 erzeugt dieses Skript die Kopien. Die Oberfläche soll immer deutsch sein, auch wenn
 Home Assistant auf Englisch läuft. Darum hat en.json denselben Inhalt.
 
-Aufruf: python tools/build_translations.py
+Aufruf in einer Umgebung mit Home Assistant: python tools/build_translations.py
 """
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
+
+from anlage import all_forms
+
+from custom_components.gartenbewaesserung.settings import (
+    entity_key,
+    form_fields,
+)
 
 TARGET = (
     Path(__file__).parent.parent
@@ -870,6 +877,7 @@ ENTITIES = {
                 "fuellstand": "Füllstand",
                 "frei": "Freie Kapazität",
                 "kapazitaet": "Kapazität",
+                "einstellungen": "Einstellungen",
             }
         ),
     },
@@ -889,6 +897,39 @@ ENTITIES = {
             "regen_24h_pruefen": "Niederschlag letzte 24 h prüfen",
             **{f"wochentag_{key}": name for key, name in DAYS.items()},
         }
+    ),
+}
+
+
+def label(step: str, key: str, section: str | None) -> str:
+    """Beschriftung eines Formularfeldes."""
+    texts = STEPS[step]["sections"][section] if section else STEPS[step]
+    return texts["data"][key]
+
+
+def add_settings() -> None:
+    """Einstellungen heißen als Entität genauso wie im Formular."""
+    for step, form in all_forms().items():
+        for field in form_fields(form.schema):
+            if field.platform is None or form.own_entity(field.key):
+                continue
+            key = entity_key(form.kind, field.key)
+            text: dict = {"name": label(step, field.key, field.section)}
+            selector = getattr(field.selector, "config", {}).get("translation_key")
+            if field.platform == "select" and selector:
+                text["state"] = SELECTORS[selector]["options"]
+            ENTITIES.setdefault(str(field.platform), {}).setdefault(key, text)
+
+
+add_settings()
+ENTITIES["switch"]["push_nachrichten"] = {"name": "Push-Nachrichten senden"}
+ENTITIES["time"]["auffrischen_uhrzeit"] = {"name": "Uhrzeit zum Auffrischen"}
+
+# Entitäten lehnen Widersprüche mit denselben Texten ab wie die Formulare.
+EXCEPTIONS = {
+    **ERRORS,
+    "start_times_format": (
+        "Bitte Uhrzeiten wie 05:15 eingeben, mehrere durch Komma getrennt."
     ),
 }
 
@@ -917,6 +958,7 @@ RESULT = {
     },
     "selector": SELECTORS,
     "entity": ENTITIES,
+    "exceptions": {key: {"message": text} for key, text in EXCEPTIONS.items()},
 }
 
 if __name__ == "__main__":

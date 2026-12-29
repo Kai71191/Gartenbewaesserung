@@ -1103,87 +1103,315 @@ views:
       - type: grid
         cards:
           - type: heading
-            heading: Wettergrenzwerte
-            icon: mdi:weather-rainy
-          - type: entities
-            entities:
-              - entity: switch.gartenbewaesserung_temperatur_pruefen
-                name: Temperatur prüfen
-              - entity: number.gartenbewaesserung_temperatur_min
-                name: Grenzwert
-          - type: entities
-            entities:
-              - entity: switch.gartenbewaesserung_regen_heute_pruefen
-                name: Niederschlag heute prüfen
-              - entity: number.gartenbewaesserung_regen_heute_max
-                name: Grenzwert
-          - type: entities
-            entities:
-              - entity: switch.gartenbewaesserung_regen_morgen_pruefen
-                name: Niederschlag morgen prüfen
-              - entity: number.gartenbewaesserung_regen_morgen_max
-                name: Grenzwert
-          - type: entities
-            entities:
-              - entity: switch.gartenbewaesserung_regen_24h_pruefen
-                name: Niederschlag letzte 24 h prüfen
-              - entity: number.gartenbewaesserung_regen_24h_max
-                name: Grenzwert
+            heading: Kreise
+            icon: mdi:sprinkler-variant
+          - type: tile
+            entity: sensor.gartenbewaesserung_kreis_1_einstellungen
+            name:
+              type: device
+            icon: mdi:sprinkler-variant
+            color: blue
+            state_content: state
+            tap_action:
+              action: navigate
+              navigation_path: einstellungen-kreis_1
+            icon_tap_action:
+              action: navigate
+              navigation_path: einstellungen-kreis_1
+            grid_options:
+              columns: full
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: sensor.gartenbewaesserung_kreis_1_einstellungen
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: tile
+            entity: sensor.gartenbewaesserung_kreis_2_einstellungen
+            name:
+              type: device
+            icon: mdi:sprinkler-variant
+            color: blue
+            state_content: state
+            tap_action:
+              action: navigate
+              navigation_path: einstellungen-kreis_2
+            icon_tap_action:
+              action: navigate
+              navigation_path: einstellungen-kreis_2
+            grid_options:
+              columns: full
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: sensor.gartenbewaesserung_kreis_2_einstellungen
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: tile
+            entity: sensor.gartenbewaesserung_kreis_3_einstellungen
+            name:
+              type: device
+            icon: mdi:sprinkler-variant
+            color: blue
+            state_content: state
+            tap_action:
+              action: navigate
+              navigation_path: einstellungen-kreis_3
+            icon_tap_action:
+              action: navigate
+              navigation_path: einstellungen-kreis_3
+            grid_options:
+              columns: full
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: sensor.gartenbewaesserung_kreis_3_einstellungen
+                    state_not:
+                      - unavailable
+                      - unknown
       - type: grid
         cards:
           - type: heading
-            heading: Wasserautomatik
+            heading: Fässer und Umpumpen
+            icon: mdi:barrel
+          - type: tile
+            entity: sensor.gartenbewaesserung_fass_1_einstellungen
+            name:
+              type: device
+            icon: mdi:barrel
+            color: blue
+            state_content: state
+            tap_action:
+              action: navigate
+              navigation_path: einstellungen-fass_1
+            icon_tap_action:
+              action: navigate
+              navigation_path: einstellungen-fass_1
+            grid_options:
+              columns: full
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: sensor.gartenbewaesserung_fass_1_einstellungen
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: tile
+            entity: sensor.gartenbewaesserung_fass_2_einstellungen
+            name:
+              type: device
+            icon: mdi:barrel
+            color: blue
+            state_content: state
+            tap_action:
+              action: navigate
+              navigation_path: einstellungen-fass_2
+            icon_tap_action:
+              action: navigate
+              navigation_path: einstellungen-fass_2
+            grid_options:
+              columns: full
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: sensor.gartenbewaesserung_fass_2_einstellungen
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: tile
+            entity: sensor.gartenbewaesserung_fass_3_einstellungen
+            name:
+              type: device
+            icon: mdi:barrel
+            color: blue
+            state_content: state
+            tap_action:
+              action: navigate
+              navigation_path: einstellungen-fass_3
+            icon_tap_action:
+              action: navigate
+              navigation_path: einstellungen-fass_3
+            grid_options:
+              columns: full
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: sensor.gartenbewaesserung_fass_3_einstellungen
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: tile
+            entity: sensor.gartenbewaesserung_umpumpen_1_einstellungen
+            name:
+              type: device
+            icon: mdi:pump
+            color: blue
+            state_content: state
+            tap_action:
+              action: navigate
+              navigation_path: einstellungen-umpumpen_1
+            icon_tap_action:
+              action: navigate
+              navigation_path: einstellungen-umpumpen_1
+            grid_options:
+              columns: full
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: sensor.gartenbewaesserung_umpumpen_1_einstellungen
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: tile
+            entity: sensor.gartenbewaesserung_umpumpen_2_einstellungen
+            name:
+              type: device
+            icon: mdi:pump
+            color: blue
+            state_content: state
+            tap_action:
+              action: navigate
+              navigation_path: einstellungen-umpumpen_2
+            icon_tap_action:
+              action: navigate
+              navigation_path: einstellungen-umpumpen_2
+            grid_options:
+              columns: full
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: sensor.gartenbewaesserung_umpumpen_2_einstellungen
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: tile
+            entity: sensor.gartenbewaesserung_umpumpen_3_einstellungen
+            name:
+              type: device
+            icon: mdi:pump
+            color: blue
+            state_content: state
+            tap_action:
+              action: navigate
+              navigation_path: einstellungen-umpumpen_3
+            icon_tap_action:
+              action: navigate
+              navigation_path: einstellungen-umpumpen_3
+            grid_options:
+              columns: full
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: sensor.gartenbewaesserung_umpumpen_3_einstellungen
+                    state_not:
+                      - unavailable
+                      - unknown
+      - type: grid
+        cards:
+          - type: heading
+            heading: Anlage
+            icon: mdi:cog-outline
+          - type: tile
+            entity: sensor.gartenbewaesserung_einstellungen
+            name: Allgemein
+            icon: mdi:tune
+            color: blue
+            state_content: allgemein
+            tap_action:
+              action: navigate
+              navigation_path: einstellungen-allgemein
+            icon_tap_action:
+              action: navigate
+              navigation_path: einstellungen-allgemein
+            grid_options:
+              columns: full
+          - type: tile
+            entity: sensor.gartenbewaesserung_einstellungen
+            name: Wetter
+            icon: mdi:weather-partly-rainy
+            color: blue
+            state_content: wetter
+            tap_action:
+              action: navigate
+              navigation_path: einstellungen-wetter
+            icon_tap_action:
+              action: navigate
+              navigation_path: einstellungen-wetter
+            grid_options:
+              columns: full
+          - type: tile
+            entity: sensor.gartenbewaesserung_einstellungen
+            name: Wasserautomatik
             icon: mdi:water-percent
-          - type: entities
-            entities:
-              - entity: switch.gartenbewaesserung_temperatur_anpassen
-                name: Dauer an Temperatur anpassen
-              - entity: number.gartenbewaesserung_temperatur_normal
-                name: Normale Dauer bei
-              - entity: number.gartenbewaesserung_temperatur_schritt
-                name: Änderung je Grad
-          - type: entities
-            entities:
-              - entity: switch.gartenbewaesserung_sonne_anpassen
-                name: Dauer an Sonnenstunden anpassen
-              - entity: number.gartenbewaesserung_sonne_normal
-                name: Normale Dauer bei
-              - entity: number.gartenbewaesserung_sonne_schritt
-                name: Änderung je Sonnenstunde
-          - type: entities
-            title: Nie kürzer als
-            entities:
-              - type: conditional
-                conditions:
-                  - entity: switch.gartenbewaesserung_kreis_1_etappen
-                    state:
-                      - 'on'
-                      - 'off'
-                row:
-                  entity: number.gartenbewaesserung_kreis_1_mindestdauer
-              - type: conditional
-                conditions:
-                  - entity: switch.gartenbewaesserung_kreis_2_etappen
-                    state:
-                      - 'on'
-                      - 'off'
-                row:
-                  entity: number.gartenbewaesserung_kreis_2_mindestdauer
-              - type: conditional
-                conditions:
-                  - entity: switch.gartenbewaesserung_kreis_3_etappen
-                    state:
-                      - 'on'
-                      - 'off'
-                row:
-                  entity: number.gartenbewaesserung_kreis_3_mindestdauer
+            color: blue
+            state_content: wasserautomatik
+            tap_action:
+              action: navigate
+              navigation_path: einstellungen-wasserautomatik
+            icon_tap_action:
+              action: navigate
+              navigation_path: einstellungen-wasserautomatik
+            grid_options:
+              columns: full
+          - type: tile
+            entity: sensor.gartenbewaesserung_einstellungen
+            name: Regen in die Fässer
+            icon: mdi:weather-pouring
+            color: blue
+            state_content: regen
+            tap_action:
+              action: navigate
+              navigation_path: einstellungen-regen
+            icon_tap_action:
+              action: navigate
+              navigation_path: einstellungen-regen
+            grid_options:
+              columns: full
+          - type: tile
+            entity: sensor.gartenbewaesserung_einstellungen
+            name: Tageszähler auffrischen
+            icon: mdi:counter
+            color: blue
+            state_content: zaehler
+            tap_action:
+              action: navigate
+              navigation_path: einstellungen-zaehler
+            icon_tap_action:
+              action: navigate
+              navigation_path: einstellungen-zaehler
+            grid_options:
+              columns: full
+          - type: tile
+            entity: sensor.gartenbewaesserung_einstellungen
+            name: Benachrichtigungen
+            icon: mdi:bell-outline
+            color: blue
+            state_content: benachrichtigungen
+            tap_action:
+              action: navigate
+              navigation_path: einstellungen-benachrichtigungen
+            icon_tap_action:
+              action: navigate
+              navigation_path: einstellungen-benachrichtigungen
+            grid_options:
+              columns: full
       - type: grid
         cards:
           - type: heading
-            heading: Wasserverbrauch
+            heading: Wasserverbrauch aller Kreise
             icon: mdi:water
           - type: entities
-            title: Alle Kreise
             entities:
               - entity: sensor.gartenbewaesserung_verbrauch_heute
                 name: Heute
@@ -1193,134 +1421,323 @@ views:
                 name: Dieses Jahr
               - entity: sensor.gartenbewaesserung_verbrauch_gesamt
                 name: Gesamt
-          - type: statistics-graph
-            title: Verbrauch pro Tag
-            days_to_show: 14
-            period: day
-            stat_types:
-              - change
-            chart_type: bar
-            entities:
-              - sensor.gartenbewaesserung_kreis_1_verbrauch_gesamt
-              - sensor.gartenbewaesserung_kreis_2_verbrauch_gesamt
-              - sensor.gartenbewaesserung_kreis_3_verbrauch_gesamt
-            grid_options:
-              columns: full
-            visibility:
-              - condition: state
-                entity: sensor.gartenbewaesserung_verwendete_kreise
-                state: 1, 2, 3
-          - type: statistics-graph
-            title: Verbrauch pro Tag
-            days_to_show: 14
-            period: day
-            stat_types:
-              - change
-            chart_type: bar
-            entities:
-              - sensor.gartenbewaesserung_kreis_1_verbrauch_gesamt
-              - sensor.gartenbewaesserung_kreis_2_verbrauch_gesamt
-            grid_options:
-              columns: full
-            visibility:
-              - condition: state
-                entity: sensor.gartenbewaesserung_verwendete_kreise
-                state: 1, 2
-          - type: statistics-graph
-            title: Verbrauch pro Tag
-            days_to_show: 14
-            period: day
-            stat_types:
-              - change
-            chart_type: bar
-            entities:
-              - sensor.gartenbewaesserung_kreis_1_verbrauch_gesamt
-              - sensor.gartenbewaesserung_kreis_3_verbrauch_gesamt
-            grid_options:
-              columns: full
-            visibility:
-              - condition: state
-                entity: sensor.gartenbewaesserung_verwendete_kreise
-                state: 1, 3
-          - type: statistics-graph
-            title: Verbrauch pro Tag
-            days_to_show: 14
-            period: day
-            stat_types:
-              - change
-            chart_type: bar
-            entities:
-              - sensor.gartenbewaesserung_kreis_2_verbrauch_gesamt
-              - sensor.gartenbewaesserung_kreis_3_verbrauch_gesamt
-            grid_options:
-              columns: full
-            visibility:
-              - condition: state
-                entity: sensor.gartenbewaesserung_verwendete_kreise
-                state: 2, 3
-          - type: statistics-graph
-            title: Verbrauch pro Tag
-            days_to_show: 14
-            period: day
-            stat_types:
-              - change
-            chart_type: bar
-            entities:
-              - sensor.gartenbewaesserung_kreis_1_verbrauch_gesamt
-            grid_options:
-              columns: full
-            visibility:
-              - condition: state
-                entity: sensor.gartenbewaesserung_verwendete_kreise
-                state: '1'
-          - type: statistics-graph
-            title: Verbrauch pro Tag
-            days_to_show: 14
-            period: day
-            stat_types:
-              - change
-            chart_type: bar
-            entities:
-              - sensor.gartenbewaesserung_kreis_2_verbrauch_gesamt
-            grid_options:
-              columns: full
-            visibility:
-              - condition: state
-                entity: sensor.gartenbewaesserung_verwendete_kreise
-                state: '2'
-          - type: statistics-graph
-            title: Verbrauch pro Tag
-            days_to_show: 14
-            period: day
-            stat_types:
-              - change
-            chart_type: bar
-            entities:
-              - sensor.gartenbewaesserung_kreis_3_verbrauch_gesamt
-            grid_options:
-              columns: full
-            visibility:
-              - condition: state
-                entity: sensor.gartenbewaesserung_verwendete_kreise
-                state: '3'
+  - title: Allgemein
+    path: einstellungen-allgemein
+    subview: true
+    type: sections
+    max_columns: 2
+    sections:
       - type: grid
         cards:
-          - type: heading
-            heading: Fässer
-            icon: mdi:barrel
+          - type: entities
+            entities:
+              - entity: switch.gartenbewaesserung_freigabe
+                name: Globale Bewässerungsfreigabe
+              - entity: switch.gartenbewaesserung_warteschlange
+                name: Warteschlange
+              - entity: number.gartenbewaesserung_max_wartezeit
+                name: Maximale Wartezeit
+              - entity: switch.gartenbewaesserung_parallelbetrieb
+                name: Gleichzeitiger Betrieb
+              - entity: number.gartenbewaesserung_einschaltverzoegerung
+                name: Pumpe an nach
+              - entity: number.gartenbewaesserung_ausschaltverzoegerung
+                name: Ventile zu nach
+              - entity: number.gartenbewaesserung_schaltbestaetigung
+                name: Rückmeldung bis
+              - entity: number.gartenbewaesserung_verlaengerung
+                name: Verlängerung
           - type: markdown
             text_only: true
-            content: '{{ device_name(''sensor.gartenbewaesserung_fass_1_inhalt'') or ''Fass 1'' }}'
+            content: Geräte, Sensoren und Namen änderst du im Zahnrad der [Integration](/config/integrations/integration/gartenbewaesserung).
+  - title: Wetter
+    path: einstellungen-wetter
+    subview: true
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: entities
+            entities:
+              - entity: switch.gartenbewaesserung_temperatur_pruefen
+                name: Temperatur prüfen
+              - entity: number.gartenbewaesserung_temperatur_min
+                name: Mindesttemperatur
+              - entity: switch.gartenbewaesserung_regen_heute_pruefen
+                name: Niederschlag heute prüfen
+              - entity: number.gartenbewaesserung_regen_heute_max
+                name: Grenze heute
+              - entity: switch.gartenbewaesserung_regen_morgen_pruefen
+                name: Niederschlag morgen prüfen
+              - entity: number.gartenbewaesserung_regen_morgen_max
+                name: Grenze morgen
+              - entity: switch.gartenbewaesserung_regen_24h_pruefen
+                name: Letzte 24 h prüfen
+              - entity: number.gartenbewaesserung_regen_24h_max
+                name: Grenze letzte 24 h
+          - type: markdown
+            title: Im Zahnrad ausgewählt
+            content: '{{ state_attr(''sensor.gartenbewaesserung_einstellungen'', ''geraete_wetter'') }}'
+          - type: markdown
+            text_only: true
+            content: Geräte, Sensoren und Namen änderst du im Zahnrad der [Integration](/config/integrations/integration/gartenbewaesserung).
+  - title: Wasserautomatik
+    path: einstellungen-wasserautomatik
+    subview: true
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: entities
+            entities:
+              - entity: switch.gartenbewaesserung_temperatur_anpassen
+                name: An die Temperatur anpassen
+              - entity: number.gartenbewaesserung_temperatur_normal
+                name: Normale Dauer bei
+              - entity: number.gartenbewaesserung_temperatur_schritt
+                name: Änderung je Grad
+              - entity: switch.gartenbewaesserung_sonne_anpassen
+                name: An die Sonnenstunden anpassen
+              - entity: time.gartenbewaesserung_sonne_uhrzeit
+                name: Wert festhalten um
+              - entity: number.gartenbewaesserung_sonne_normal
+                name: Normale Dauer bei
+              - entity: number.gartenbewaesserung_sonne_schritt
+                name: Änderung je Sonnenstunde
+          - type: markdown
+            title: Im Zahnrad ausgewählt
+            content: '{{ state_attr(''sensor.gartenbewaesserung_einstellungen'', ''geraete_wasserautomatik'')
+              }}'
+          - type: markdown
+            text_only: true
+            content: Geräte, Sensoren und Namen änderst du im Zahnrad der [Integration](/config/integrations/integration/gartenbewaesserung).
+  - title: Regen in die Fässer
+    path: einstellungen-regen
+    subview: true
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: markdown
+            text_only: true
+            content: '{{ device_name(''switch.gartenbewaesserung_fass_1_regen'') or ''fass_1'' }}'
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: switch.gartenbewaesserung_fass_1_regen
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: entities
+            entities:
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_fass_1_regen
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: switch.gartenbewaesserung_fass_1_regen
+                  name: Regen einrechnen
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_fass_1_dachflaeche
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_fass_1_dachflaeche
+                  name: Dachfläche
+              - type: conditional
+                conditions:
+                  - entity: sensor.gartenbewaesserung_fass_1_regen_heute
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: sensor.gartenbewaesserung_fass_1_regen_heute
+                  name: Heute aus Regen
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: switch.gartenbewaesserung_fass_1_regen
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: markdown
+            text_only: true
+            content: '{{ device_name(''switch.gartenbewaesserung_fass_2_regen'') or ''fass_2'' }}'
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: switch.gartenbewaesserung_fass_2_regen
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: entities
+            entities:
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_fass_2_regen
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: switch.gartenbewaesserung_fass_2_regen
+                  name: Regen einrechnen
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_fass_2_dachflaeche
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_fass_2_dachflaeche
+                  name: Dachfläche
+              - type: conditional
+                conditions:
+                  - entity: sensor.gartenbewaesserung_fass_2_regen_heute
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: sensor.gartenbewaesserung_fass_2_regen_heute
+                  name: Heute aus Regen
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: switch.gartenbewaesserung_fass_2_regen
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: markdown
+            text_only: true
+            content: '{{ device_name(''switch.gartenbewaesserung_fass_3_regen'') or ''fass_3'' }}'
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: switch.gartenbewaesserung_fass_3_regen
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: entities
+            entities:
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_fass_3_regen
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: switch.gartenbewaesserung_fass_3_regen
+                  name: Regen einrechnen
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_fass_3_dachflaeche
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_fass_3_dachflaeche
+                  name: Dachfläche
+              - type: conditional
+                conditions:
+                  - entity: sensor.gartenbewaesserung_fass_3_regen_heute
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: sensor.gartenbewaesserung_fass_3_regen_heute
+                  name: Heute aus Regen
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: switch.gartenbewaesserung_fass_3_regen
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: markdown
+            title: Im Zahnrad ausgewählt
+            content: '{{ state_attr(''sensor.gartenbewaesserung_einstellungen'', ''geraete_regen'') }}'
+          - type: markdown
+            text_only: true
+            content: Geräte, Sensoren und Namen änderst du im Zahnrad der [Integration](/config/integrations/integration/gartenbewaesserung).
+  - title: Tageszähler auffrischen
+    path: einstellungen-zaehler
+    subview: true
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: entities
+            entities:
+              - entity: switch.gartenbewaesserung_auffrischen
+                name: Jede Nacht auffrischen
+              - entity: time.gartenbewaesserung_auffrischen_uhrzeit
+                name: Uhrzeit
+              - entity: number.gartenbewaesserung_oeffnungszeit
+                name: Öffnungszeit
+          - type: markdown
+            title: Im Zahnrad ausgewählt
+            content: '{{ state_attr(''sensor.gartenbewaesserung_einstellungen'', ''geraete_zaehler'')
+              }}'
+          - type: markdown
+            text_only: true
+            content: Geräte, Sensoren und Namen änderst du im Zahnrad der [Integration](/config/integrations/integration/gartenbewaesserung).
+  - title: Benachrichtigungen
+    path: einstellungen-benachrichtigungen
+    subview: true
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: entities
+            entities:
+              - entity: switch.gartenbewaesserung_push_nachrichten
+                name: Push-Nachrichten senden
+          - type: entities
+            title: Durchsage
+            entities:
+              - entity: time.gartenbewaesserung_durchsage_von
+                name: Frühestens
+              - entity: time.gartenbewaesserung_durchsage_bis
+                name: Spätestens
+          - type: markdown
+            title: Im Zahnrad ausgewählt
+            content: '{{ state_attr(''sensor.gartenbewaesserung_einstellungen'', ''geraete_benachrichtigungen'')
+              }}'
+          - type: markdown
+            text_only: true
+            content: Geräte, Sensoren und Namen änderst du im Zahnrad der [Integration](/config/integrations/integration/gartenbewaesserung).
+  - title: Fass 1
+    path: einstellungen-fass_1
+    subview: true
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: markdown
+            text_only: true
+            content: '## {{ device_name(''sensor.gartenbewaesserung_fass_1_einstellungen'') or ''Fass
+              1'' }}'
           - type: entities
             entities:
               - entity: sensor.gartenbewaesserung_fass_1_inhalt
                 name: Inhalt
               - entity: sensor.gartenbewaesserung_fass_1_frei
                 name: Frei
-              - entity: sensor.gartenbewaesserung_fass_1_kapazitaet
-                name: Kapazität
-              - entity: number.gartenbewaesserung_fass_1_warnschwelle
-                name: Warnung unter
               - type: conditional
                 conditions:
                   - entity: number.gartenbewaesserung_fass_1_inhalt
@@ -1332,71 +1749,204 @@ views:
                   name: Inhalt richtigstellen
               - type: conditional
                 conditions:
-                  - entity: switch.gartenbewaesserung_fass_1_regen
-                    state:
-                      - 'on'
-                      - 'off'
-                row:
-                  entity: switch.gartenbewaesserung_fass_1_regen
-                  name: Regen einrechnen
-              - type: conditional
-                conditions:
-                  - entity: switch.gartenbewaesserung_fass_1_regen
-                    state:
-                      - 'on'
-                      - 'off'
-                row:
-                  entity: number.gartenbewaesserung_fass_1_dachflaeche
-                  name: Dachfläche
-              - type: conditional
-                conditions:
-                  - entity: switch.gartenbewaesserung_fass_1_regen
-                    state:
-                      - 'on'
-                      - 'off'
-                row:
-                  entity: sensor.gartenbewaesserung_fass_1_regen_heute
-                  name: Heute aus Regen
-              - type: conditional
-                conditions:
                   - entity: binary_sensor.gartenbewaesserung_fass_1_sensor_oben
-                    state:
-                      - 'on'
-                      - 'off'
+                    state_not:
+                      - unavailable
+                      - unknown
                 row:
                   entity: binary_sensor.gartenbewaesserung_fass_1_sensor_oben
                   name: Oben
               - type: conditional
                 conditions:
                   - entity: binary_sensor.gartenbewaesserung_fass_1_sensor_mitte
-                    state:
-                      - 'on'
-                      - 'off'
+                    state_not:
+                      - unavailable
+                      - unknown
                 row:
                   entity: binary_sensor.gartenbewaesserung_fass_1_sensor_mitte
                   name: Mitte
               - type: conditional
                 conditions:
                   - entity: binary_sensor.gartenbewaesserung_fass_1_sensor_unten
-                    state:
-                      - 'on'
-                      - 'off'
+                    state_not:
+                      - unavailable
+                      - unknown
                 row:
                   entity: binary_sensor.gartenbewaesserung_fass_1_sensor_unten
                   name: Unten
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_fass_1_regen
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: switch.gartenbewaesserung_fass_1_regen
+                  name: Regen einrechnen
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_fass_1_dachflaeche
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_fass_1_dachflaeche
+                  name: Dachfläche
+              - type: conditional
+                conditions:
+                  - entity: sensor.gartenbewaesserung_fass_1_regen_heute
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: sensor.gartenbewaesserung_fass_1_regen_heute
+                  name: Heute aus Regen
+          - type: entities
+            entities:
+              - entity: number.gartenbewaesserung_fass_1_kapazitaet_setzen
+                name: Kapazität
+              - entity: number.gartenbewaesserung_fass_1_warnschwelle
+                name: Füllstandswarnung
+          - type: entities
+            title: Schaltpunkte der Sensoren
+            entities:
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_fass_1_sensor_oben_liter
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_fass_1_sensor_oben_liter
+                  name: Oberer Sensor bei
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_fass_1_sensor_mitte_liter
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_fass_1_sensor_mitte_liter
+                  name: Mittlerer Sensor
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_fass_1_sensor_unten_liter
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_fass_1_sensor_unten_liter
+                  name: Unterer Sensor bei
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: number.gartenbewaesserung_fass_1_sensor_oben_liter
+                    state_not:
+                      - unavailable
+                      - unknown
+                  - condition: state
+                    entity: number.gartenbewaesserung_fass_1_sensor_mitte_liter
+                    state_not:
+                      - unavailable
+                      - unknown
+                  - condition: state
+                    entity: number.gartenbewaesserung_fass_1_sensor_unten_liter
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: entities
+            title: Wenn das Fass voll ist
+            entities:
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_fass_1_voll_verzoegerung
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_fass_1_voll_verzoegerung
+                  name: Wartezeit
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: number.gartenbewaesserung_fass_1_voll_verzoegerung
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: entities
+            title: Plausibilitätsprüfung und Korrektur
+            entities:
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_fass_1_plausibilitaet
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: switch.gartenbewaesserung_fass_1_plausibilitaet
+                  name: Plausibilität prüfen
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_fass_1_plausibilitaet_toleranz
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_fass_1_plausibilitaet_toleranz
+                  name: Toleranz
+              - type: conditional
+                conditions:
+                  - entity: select.gartenbewaesserung_fass_1_korrektur
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: select.gartenbewaesserung_fass_1_korrektur
+                  name: Korrektur durch die Füllstandssensoren
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: switch.gartenbewaesserung_fass_1_plausibilitaet
+                    state_not:
+                      - unavailable
+                      - unknown
+                  - condition: state
+                    entity: number.gartenbewaesserung_fass_1_plausibilitaet_toleranz
+                    state_not:
+                      - unavailable
+                      - unknown
+                  - condition: state
+                    entity: select.gartenbewaesserung_fass_1_korrektur
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: markdown
+            title: Im Zahnrad ausgewählt
+            content: '{{ state_attr(''sensor.gartenbewaesserung_fass_1_einstellungen'', ''geraete'') }}'
           - type: markdown
             text_only: true
-            content: '{{ device_name(''sensor.gartenbewaesserung_fass_2_inhalt'') or ''Fass 2'' }}'
+            content: Geräte, Sensoren und Namen änderst du im Zahnrad der [Integration](/config/integrations/integration/gartenbewaesserung).
+  - title: Fass 2
+    path: einstellungen-fass_2
+    subview: true
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: markdown
+            text_only: true
+            content: '## {{ device_name(''sensor.gartenbewaesserung_fass_2_einstellungen'') or ''Fass
+              2'' }}'
           - type: entities
             entities:
               - entity: sensor.gartenbewaesserung_fass_2_inhalt
                 name: Inhalt
               - entity: sensor.gartenbewaesserung_fass_2_frei
                 name: Frei
-              - entity: sensor.gartenbewaesserung_fass_2_kapazitaet
-                name: Kapazität
-              - entity: number.gartenbewaesserung_fass_2_warnschwelle
-                name: Warnung unter
               - type: conditional
                 conditions:
                   - entity: number.gartenbewaesserung_fass_2_inhalt
@@ -1408,62 +1958,158 @@ views:
                   name: Inhalt richtigstellen
               - type: conditional
                 conditions:
+                  - entity: binary_sensor.gartenbewaesserung_fass_2_sensor_voll
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: binary_sensor.gartenbewaesserung_fass_2_sensor_voll
+                  name: Voll
+              - type: conditional
+                conditions:
                   - entity: switch.gartenbewaesserung_fass_2_regen
-                    state:
-                      - 'on'
-                      - 'off'
+                    state_not:
+                      - unavailable
+                      - unknown
                 row:
                   entity: switch.gartenbewaesserung_fass_2_regen
                   name: Regen einrechnen
               - type: conditional
                 conditions:
-                  - entity: switch.gartenbewaesserung_fass_2_regen
-                    state:
-                      - 'on'
-                      - 'off'
+                  - entity: number.gartenbewaesserung_fass_2_dachflaeche
+                    state_not:
+                      - unavailable
+                      - unknown
                 row:
                   entity: number.gartenbewaesserung_fass_2_dachflaeche
                   name: Dachfläche
               - type: conditional
                 conditions:
-                  - entity: switch.gartenbewaesserung_fass_2_regen
-                    state:
-                      - 'on'
-                      - 'off'
+                  - entity: sensor.gartenbewaesserung_fass_2_regen_heute
+                    state_not:
+                      - unavailable
+                      - unknown
                 row:
                   entity: sensor.gartenbewaesserung_fass_2_regen_heute
                   name: Heute aus Regen
+          - type: entities
+            entities:
+              - entity: number.gartenbewaesserung_fass_2_kapazitaet_setzen
+                name: Kapazität
+              - entity: number.gartenbewaesserung_fass_2_warnschwelle
+                name: Füllstandswarnung
+          - type: entities
+            title: Schaltpunkte der Sensoren
+            entities:
               - type: conditional
                 conditions:
-                  - entity: binary_sensor.gartenbewaesserung_fass_2_sensor_voll
-                    state:
-                      - 'on'
-                      - 'off'
+                  - entity: number.gartenbewaesserung_fass_2_sensor_voll_liter
+                    state_not:
+                      - unavailable
+                      - unknown
                 row:
-                  entity: binary_sensor.gartenbewaesserung_fass_2_sensor_voll
-                  name: Voll
-          - type: markdown
-            text_only: true
-            content: '{{ device_name(''sensor.gartenbewaesserung_fass_3_inhalt'') or ''Fass 3'' }}'
+                  entity: number.gartenbewaesserung_fass_2_sensor_voll_liter
+                  name: Vollsensor bei
             visibility:
               - condition: or
                 conditions:
                   - condition: state
-                    entity: binary_sensor.gartenbewaesserung_fass_3_fuellstand_niedrig
-                    state: 'on'
+                    entity: number.gartenbewaesserung_fass_2_sensor_voll_liter
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: entities
+            title: Wenn das Fass voll ist
+            entities:
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_fass_2_voll_verzoegerung
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_fass_2_voll_verzoegerung
+                  name: Wartezeit
+            visibility:
+              - condition: or
+                conditions:
                   - condition: state
-                    entity: binary_sensor.gartenbewaesserung_fass_3_fuellstand_niedrig
-                    state: 'off'
+                    entity: number.gartenbewaesserung_fass_2_voll_verzoegerung
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: entities
+            title: Plausibilitätsprüfung und Korrektur
+            entities:
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_fass_2_plausibilitaet
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: switch.gartenbewaesserung_fass_2_plausibilitaet
+                  name: Plausibilität prüfen
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_fass_2_plausibilitaet_toleranz
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_fass_2_plausibilitaet_toleranz
+                  name: Toleranz
+              - type: conditional
+                conditions:
+                  - entity: select.gartenbewaesserung_fass_2_korrektur
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: select.gartenbewaesserung_fass_2_korrektur
+                  name: Korrektur durch die Füllstandssensoren
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: switch.gartenbewaesserung_fass_2_plausibilitaet
+                    state_not:
+                      - unavailable
+                      - unknown
+                  - condition: state
+                    entity: number.gartenbewaesserung_fass_2_plausibilitaet_toleranz
+                    state_not:
+                      - unavailable
+                      - unknown
+                  - condition: state
+                    entity: select.gartenbewaesserung_fass_2_korrektur
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: markdown
+            title: Im Zahnrad ausgewählt
+            content: '{{ state_attr(''sensor.gartenbewaesserung_fass_2_einstellungen'', ''geraete'') }}'
+          - type: markdown
+            text_only: true
+            content: Geräte, Sensoren und Namen änderst du im Zahnrad der [Integration](/config/integrations/integration/gartenbewaesserung).
+  - title: Fass 3
+    path: einstellungen-fass_3
+    subview: true
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: markdown
+            text_only: true
+            content: '## {{ device_name(''sensor.gartenbewaesserung_fass_3_einstellungen'') or ''Fass
+              3'' }}'
           - type: entities
             entities:
               - entity: sensor.gartenbewaesserung_fass_3_inhalt
                 name: Inhalt
               - entity: sensor.gartenbewaesserung_fass_3_frei
                 name: Frei
-              - entity: sensor.gartenbewaesserung_fass_3_kapazitaet
-                name: Kapazität
-              - entity: number.gartenbewaesserung_fass_3_warnschwelle
-                name: Warnung unter
               - type: conditional
                 conditions:
                   - entity: number.gartenbewaesserung_fass_3_inhalt
@@ -1476,151 +2122,1213 @@ views:
               - type: conditional
                 conditions:
                   - entity: switch.gartenbewaesserung_fass_3_regen
-                    state:
-                      - 'on'
-                      - 'off'
+                    state_not:
+                      - unavailable
+                      - unknown
                 row:
                   entity: switch.gartenbewaesserung_fass_3_regen
                   name: Regen einrechnen
               - type: conditional
                 conditions:
-                  - entity: switch.gartenbewaesserung_fass_3_regen
-                    state:
-                      - 'on'
-                      - 'off'
+                  - entity: number.gartenbewaesserung_fass_3_dachflaeche
+                    state_not:
+                      - unavailable
+                      - unknown
                 row:
                   entity: number.gartenbewaesserung_fass_3_dachflaeche
                   name: Dachfläche
               - type: conditional
                 conditions:
-                  - entity: switch.gartenbewaesserung_fass_3_regen
-                    state:
-                      - 'on'
-                      - 'off'
+                  - entity: sensor.gartenbewaesserung_fass_3_regen_heute
+                    state_not:
+                      - unavailable
+                      - unknown
                 row:
                   entity: sensor.gartenbewaesserung_fass_3_regen_heute
                   name: Heute aus Regen
+          - type: entities
+            entities:
+              - entity: number.gartenbewaesserung_fass_3_kapazitaet_setzen
+                name: Kapazität
+              - entity: number.gartenbewaesserung_fass_3_warnschwelle
+                name: Füllstandswarnung
+          - type: markdown
+            title: Im Zahnrad ausgewählt
+            content: '{{ state_attr(''sensor.gartenbewaesserung_fass_3_einstellungen'', ''geraete'') }}'
+          - type: markdown
+            text_only: true
+            content: Geräte, Sensoren und Namen änderst du im Zahnrad der [Integration](/config/integrations/integration/gartenbewaesserung).
+  - title: Kreis 1
+    path: einstellungen-kreis_1
+    subview: true
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: markdown
+            text_only: true
+            content: '## {{ device_name(''sensor.gartenbewaesserung_kreis_1_einstellungen'') or ''Kreis
+              1'' }}'
+          - type: entities
+            entities:
+              - entity: select.gartenbewaesserung_kreis_1_betriebsart
+                name: Betriebsart
+              - entity: select.gartenbewaesserung_kreis_1_entnahme
+                name: Wasser stammt aus
+          - type: entities
+            title: Zeitplan
+            entities:
+              - entity: number.gartenbewaesserung_kreis_1_dauer
+                name: Bewässerungsdauer
+              - entity: number.gartenbewaesserung_kreis_1_mindestdauer
+                name: Mindestzeit
+              - entity: switch.gartenbewaesserung_kreis_1_etappen
+                name: In Etappen gießen
+              - entity: number.gartenbewaesserung_kreis_1_etappen_pause
+                name: Etappenpause
+              - entity: text.gartenbewaesserung_kreis_1_startzeiten
+                name: Startzeiten
+              - entity: number.gartenbewaesserung_kreis_1_prioritaet
+                name: Priorität
+          - type: grid
+            title: Bewässerungstage
+            columns: 7
+            square: false
+            grid_options:
+              columns: full
+            cards:
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_1_wochentag_mo
+                name: Mo
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_1_wochentag_di
+                name: Di
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_1_wochentag_mi
+                name: Mi
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_1_wochentag_do
+                name: Do
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_1_wochentag_fr
+                name: Fr
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_1_wochentag_sa
+                name: Sa
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_1_wochentag_so
+                name: So
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+          - type: entities
+            title: Verbrauchsmessung
+            entities:
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_1_liter_pro_impuls
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_1_liter_pro_impuls
+                  name: Liter pro Impuls
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_1_zaehler_nachlauf
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_1_zaehler_nachlauf
+                  name: Nachlauf der Messung
             visibility:
               - condition: or
                 conditions:
                   - condition: state
-                    entity: binary_sensor.gartenbewaesserung_fass_3_fuellstand_niedrig
-                    state: 'on'
+                    entity: number.gartenbewaesserung_kreis_1_liter_pro_impuls
+                    state_not:
+                      - unavailable
+                      - unknown
                   - condition: state
-                    entity: binary_sensor.gartenbewaesserung_fass_3_fuellstand_niedrig
-                    state: 'off'
+                    entity: number.gartenbewaesserung_kreis_1_zaehler_nachlauf
+                    state_not:
+                      - unavailable
+                      - unknown
           - type: entities
-            title: Umpumpen
+            title: Sicherheitsgrenzen
+            entities:
+              - entity: number.gartenbewaesserung_kreis_1_max_laufzeit
+                name: Höchstlaufzeit
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_1_max_menge
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_1_max_menge
+                  name: Höchstmenge
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_1_durchfluss_min
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_1_durchfluss_min
+                  name: Durchfluss min.
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_1_durchfluss_max
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_1_durchfluss_max
+                  name: Durchfluss max.
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_1_durchfluss_toleranz
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_1_durchfluss_toleranz
+                  name: Toleranzzeit
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_1_kein_durchfluss_zeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_1_kein_durchfluss_zeit
+                  name: Kein Fluss nach
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_1_anlaufzeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_1_anlaufzeit
+                  name: Anlaufzeit
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_1_sensorausfall_zeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_1_sensorausfall_zeit
+                  name: Toleranzzeit bei Ausfall
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_1_stoerung_autoreset
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_1_stoerung_autoreset
+                  name: Selbst quittieren
+          - type: entities
+            title: Eigene Wettergrenzwerte
+            entities:
+              - entity: switch.gartenbewaesserung_kreis_1_eigene_grenzwerte
+                name: Eigene Grenzwerte verwenden
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_1_temperatur_min
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_1_temperatur_min
+                  name: Mindesttemperatur
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_1_regen_heute_max
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_1_regen_heute_max
+                  name: Grenze heute
+              - entity: select.gartenbewaesserung_kreis_1_regen_morgen_modus
+                name: Niederschlag morgen prüfen
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_1_regen_morgen_max
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_1_regen_morgen_max
+                  name: Grenze morgen
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_1_regen_24h_max
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_1_regen_24h_max
+                  name: Grenze letzte 24 h
+          - type: markdown
+            title: Im Zahnrad ausgewählt
+            content: '{{ state_attr(''sensor.gartenbewaesserung_kreis_1_einstellungen'', ''geraete'')
+              }}'
+          - type: markdown
+            text_only: true
+            content: Geräte, Sensoren und Namen änderst du im Zahnrad der [Integration](/config/integrations/integration/gartenbewaesserung).
+  - title: Kreis 2
+    path: einstellungen-kreis_2
+    subview: true
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: markdown
+            text_only: true
+            content: '## {{ device_name(''sensor.gartenbewaesserung_kreis_2_einstellungen'') or ''Kreis
+              2'' }}'
+          - type: entities
+            entities:
+              - entity: select.gartenbewaesserung_kreis_2_betriebsart
+                name: Betriebsart
+              - entity: select.gartenbewaesserung_kreis_2_entnahme
+                name: Wasser stammt aus
+          - type: entities
+            title: Zeitplan
+            entities:
+              - entity: number.gartenbewaesserung_kreis_2_dauer
+                name: Bewässerungsdauer
+              - entity: number.gartenbewaesserung_kreis_2_mindestdauer
+                name: Mindestzeit
+              - entity: switch.gartenbewaesserung_kreis_2_etappen
+                name: In Etappen gießen
+              - entity: number.gartenbewaesserung_kreis_2_etappen_pause
+                name: Etappenpause
+              - entity: text.gartenbewaesserung_kreis_2_startzeiten
+                name: Startzeiten
+              - entity: number.gartenbewaesserung_kreis_2_prioritaet
+                name: Priorität
+          - type: grid
+            title: Bewässerungstage
+            columns: 7
+            square: false
+            grid_options:
+              columns: full
+            cards:
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_2_wochentag_mo
+                name: Mo
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_2_wochentag_di
+                name: Di
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_2_wochentag_mi
+                name: Mi
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_2_wochentag_do
+                name: Do
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_2_wochentag_fr
+                name: Fr
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_2_wochentag_sa
+                name: Sa
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_2_wochentag_so
+                name: So
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+          - type: entities
+            title: Verbrauchsmessung
             entities:
               - type: conditional
                 conditions:
-                  - entity: switch.gartenbewaesserung_umpumpen_1_autostart
-                    state:
-                      - 'on'
-                      - 'off'
+                  - entity: number.gartenbewaesserung_kreis_2_liter_pro_impuls
+                    state_not:
+                      - unavailable
+                      - unknown
                 row:
-                  entity: switch.gartenbewaesserung_umpumpen_1_autostart
+                  entity: number.gartenbewaesserung_kreis_2_liter_pro_impuls
+                  name: Liter pro Impuls
               - type: conditional
                 conditions:
-                  - entity: switch.gartenbewaesserung_umpumpen_1_aktiv
-                    state:
-                      - 'on'
-                      - 'off'
+                  - entity: number.gartenbewaesserung_kreis_2_zaehler_nachlauf
+                    state_not:
+                      - unavailable
+                      - unknown
                 row:
-                  entity: number.gartenbewaesserung_umpumpen_1_dauer
+                  entity: number.gartenbewaesserung_kreis_2_zaehler_nachlauf
+                  name: Nachlauf der Messung
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: number.gartenbewaesserung_kreis_2_liter_pro_impuls
+                    state_not:
+                      - unavailable
+                      - unknown
+                  - condition: state
+                    entity: number.gartenbewaesserung_kreis_2_zaehler_nachlauf
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: entities
+            title: Sicherheitsgrenzen
+            entities:
+              - entity: number.gartenbewaesserung_kreis_2_max_laufzeit
+                name: Höchstlaufzeit
               - type: conditional
                 conditions:
-                  - entity: switch.gartenbewaesserung_umpumpen_1_aktiv
-                    state:
-                      - 'on'
-                      - 'off'
+                  - entity: number.gartenbewaesserung_kreis_2_max_menge
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_2_max_menge
+                  name: Höchstmenge
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_2_durchfluss_min
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_2_durchfluss_min
+                  name: Durchfluss min.
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_2_durchfluss_max
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_2_durchfluss_max
+                  name: Durchfluss max.
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_2_durchfluss_toleranz
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_2_durchfluss_toleranz
+                  name: Toleranzzeit
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_2_kein_durchfluss_zeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_2_kein_durchfluss_zeit
+                  name: Kein Fluss nach
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_2_anlaufzeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_2_anlaufzeit
+                  name: Anlaufzeit
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_2_sensorausfall_zeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_2_sensorausfall_zeit
+                  name: Toleranzzeit bei Ausfall
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_2_stoerung_autoreset
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_2_stoerung_autoreset
+                  name: Selbst quittieren
+          - type: entities
+            title: Eigene Wettergrenzwerte
+            entities:
+              - entity: switch.gartenbewaesserung_kreis_2_eigene_grenzwerte
+                name: Eigene Grenzwerte verwenden
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_2_temperatur_min
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_2_temperatur_min
+                  name: Mindesttemperatur
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_2_regen_heute_max
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_2_regen_heute_max
+                  name: Grenze heute
+              - entity: select.gartenbewaesserung_kreis_2_regen_morgen_modus
+                name: Niederschlag morgen prüfen
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_2_regen_morgen_max
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_2_regen_morgen_max
+                  name: Grenze morgen
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_2_regen_24h_max
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_2_regen_24h_max
+                  name: Grenze letzte 24 h
+          - type: markdown
+            title: Im Zahnrad ausgewählt
+            content: '{{ state_attr(''sensor.gartenbewaesserung_kreis_2_einstellungen'', ''geraete'')
+              }}'
+          - type: markdown
+            text_only: true
+            content: Geräte, Sensoren und Namen änderst du im Zahnrad der [Integration](/config/integrations/integration/gartenbewaesserung).
+  - title: Kreis 3
+    path: einstellungen-kreis_3
+    subview: true
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: markdown
+            text_only: true
+            content: '## {{ device_name(''sensor.gartenbewaesserung_kreis_3_einstellungen'') or ''Kreis
+              3'' }}'
+          - type: entities
+            entities:
+              - entity: select.gartenbewaesserung_kreis_3_betriebsart
+                name: Betriebsart
+              - entity: select.gartenbewaesserung_kreis_3_entnahme
+                name: Wasser stammt aus
+          - type: entities
+            title: Zeitplan
+            entities:
+              - entity: number.gartenbewaesserung_kreis_3_dauer
+                name: Bewässerungsdauer
+              - entity: number.gartenbewaesserung_kreis_3_mindestdauer
+                name: Mindestzeit
+              - entity: switch.gartenbewaesserung_kreis_3_etappen
+                name: In Etappen gießen
+              - entity: number.gartenbewaesserung_kreis_3_etappen_pause
+                name: Etappenpause
+              - entity: text.gartenbewaesserung_kreis_3_startzeiten
+                name: Startzeiten
+              - entity: number.gartenbewaesserung_kreis_3_prioritaet
+                name: Priorität
+          - type: grid
+            title: Bewässerungstage
+            columns: 7
+            square: false
+            grid_options:
+              columns: full
+            cards:
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_3_wochentag_mo
+                name: Mo
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_3_wochentag_di
+                name: Di
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_3_wochentag_mi
+                name: Mi
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_3_wochentag_do
+                name: Do
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_3_wochentag_fr
+                name: Fr
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_3_wochentag_sa
+                name: Sa
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_3_wochentag_so
+                name: So
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+          - type: entities
+            title: Verbrauchsmessung
+            entities:
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_3_liter_pro_impuls
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_3_liter_pro_impuls
+                  name: Liter pro Impuls
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_3_zaehler_nachlauf
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_3_zaehler_nachlauf
+                  name: Nachlauf der Messung
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: number.gartenbewaesserung_kreis_3_liter_pro_impuls
+                    state_not:
+                      - unavailable
+                      - unknown
+                  - condition: state
+                    entity: number.gartenbewaesserung_kreis_3_zaehler_nachlauf
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: entities
+            title: Sicherheitsgrenzen
+            entities:
+              - entity: number.gartenbewaesserung_kreis_3_max_laufzeit
+                name: Höchstlaufzeit
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_3_max_menge
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_3_max_menge
+                  name: Höchstmenge
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_3_durchfluss_min
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_3_durchfluss_min
+                  name: Durchfluss min.
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_3_durchfluss_max
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_3_durchfluss_max
+                  name: Durchfluss max.
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_3_durchfluss_toleranz
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_3_durchfluss_toleranz
+                  name: Toleranzzeit
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_3_kein_durchfluss_zeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_3_kein_durchfluss_zeit
+                  name: Kein Fluss nach
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_3_anlaufzeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_3_anlaufzeit
+                  name: Anlaufzeit
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_3_sensorausfall_zeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_3_sensorausfall_zeit
+                  name: Toleranzzeit bei Ausfall
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_3_stoerung_autoreset
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_3_stoerung_autoreset
+                  name: Selbst quittieren
+          - type: entities
+            title: Eigene Wettergrenzwerte
+            entities:
+              - entity: switch.gartenbewaesserung_kreis_3_eigene_grenzwerte
+                name: Eigene Grenzwerte verwenden
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_3_temperatur_min
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_3_temperatur_min
+                  name: Mindesttemperatur
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_3_regen_heute_max
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_3_regen_heute_max
+                  name: Grenze heute
+              - entity: select.gartenbewaesserung_kreis_3_regen_morgen_modus
+                name: Niederschlag morgen prüfen
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_3_regen_morgen_max
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_3_regen_morgen_max
+                  name: Grenze morgen
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_kreis_3_regen_24h_max
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_kreis_3_regen_24h_max
+                  name: Grenze letzte 24 h
+          - type: markdown
+            title: Im Zahnrad ausgewählt
+            content: '{{ state_attr(''sensor.gartenbewaesserung_kreis_3_einstellungen'', ''geraete'')
+              }}'
+          - type: markdown
+            text_only: true
+            content: Geräte, Sensoren und Namen änderst du im Zahnrad der [Integration](/config/integrations/integration/gartenbewaesserung).
+  - title: Umpumpen 1
+    path: einstellungen-umpumpen_1
+    subview: true
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: markdown
+            text_only: true
+            content: '## {{ device_name(''sensor.gartenbewaesserung_umpumpen_1_einstellungen'') or ''Umpumpen
+              1'' }}'
+          - type: entities
+            entities:
+              - entity: switch.gartenbewaesserung_umpumpen_1_aktiv
+                name: Umpumpen
+              - type: conditional
+                conditions:
                   - entity: sensor.gartenbewaesserung_umpumpen_1_menge_letzter
                     state_not:
                       - unavailable
                       - unknown
                 row:
                   entity: sensor.gartenbewaesserung_umpumpen_1_menge_letzter
+                  name: Menge letzter Vorgang
               - type: conditional
                 conditions:
-                  - entity: switch.gartenbewaesserung_umpumpen_1_aktiv
-                    state:
-                      - 'on'
-                      - 'off'
                   - entity: sensor.gartenbewaesserung_umpumpen_1_menge_heute
                     state_not:
                       - unavailable
                       - unknown
                 row:
                   entity: sensor.gartenbewaesserung_umpumpen_1_menge_heute
+                  name: Menge heute
+          - type: entities
+            entities:
+              - entity: number.gartenbewaesserung_umpumpen_1_dauer
+                name: Längste Dauer
+              - entity: switch.gartenbewaesserung_umpumpen_1_autostart
+                name: Automatisch starten
+          - type: entities
+            title: Verbrauchsmessung
+            entities:
               - type: conditional
                 conditions:
-                  - entity: switch.gartenbewaesserung_umpumpen_2_autostart
-                    state:
-                      - 'on'
-                      - 'off'
+                  - entity: number.gartenbewaesserung_umpumpen_1_liter_pro_impuls
+                    state_not:
+                      - unavailable
+                      - unknown
                 row:
-                  entity: switch.gartenbewaesserung_umpumpen_2_autostart
+                  entity: number.gartenbewaesserung_umpumpen_1_liter_pro_impuls
+                  name: Liter pro Impuls
               - type: conditional
                 conditions:
-                  - entity: switch.gartenbewaesserung_umpumpen_2_aktiv
-                    state:
-                      - 'on'
-                      - 'off'
+                  - entity: number.gartenbewaesserung_umpumpen_1_zaehler_nachlauf
+                    state_not:
+                      - unavailable
+                      - unknown
                 row:
-                  entity: number.gartenbewaesserung_umpumpen_2_dauer
+                  entity: number.gartenbewaesserung_umpumpen_1_zaehler_nachlauf
+                  name: Nachlauf der Messung
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: number.gartenbewaesserung_umpumpen_1_liter_pro_impuls
+                    state_not:
+                      - unavailable
+                      - unknown
+                  - condition: state
+                    entity: number.gartenbewaesserung_umpumpen_1_zaehler_nachlauf
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: entities
+            title: Sicherheitsgrenzen
+            entities:
               - type: conditional
                 conditions:
-                  - entity: switch.gartenbewaesserung_umpumpen_2_aktiv
-                    state:
-                      - 'on'
-                      - 'off'
+                  - entity: number.gartenbewaesserung_umpumpen_1_kein_durchfluss_zeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_umpumpen_1_kein_durchfluss_zeit
+                  name: Kein Fluss nach
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_umpumpen_1_anlaufzeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_umpumpen_1_anlaufzeit
+                  name: Anlaufzeit
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_umpumpen_1_sensorausfall_zeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_umpumpen_1_sensorausfall_zeit
+                  name: Toleranzzeit bei Ausfall
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_umpumpen_1_stoerung_autoreset
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_umpumpen_1_stoerung_autoreset
+                  name: Selbst quittieren
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: number.gartenbewaesserung_umpumpen_1_kein_durchfluss_zeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                  - condition: state
+                    entity: number.gartenbewaesserung_umpumpen_1_anlaufzeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                  - condition: state
+                    entity: number.gartenbewaesserung_umpumpen_1_sensorausfall_zeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                  - condition: state
+                    entity: number.gartenbewaesserung_umpumpen_1_stoerung_autoreset
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: markdown
+            title: Im Zahnrad ausgewählt
+            content: '{{ state_attr(''sensor.gartenbewaesserung_umpumpen_1_einstellungen'', ''geraete'')
+              }}'
+          - type: markdown
+            text_only: true
+            content: Geräte, Sensoren und Namen änderst du im Zahnrad der [Integration](/config/integrations/integration/gartenbewaesserung).
+  - title: Umpumpen 2
+    path: einstellungen-umpumpen_2
+    subview: true
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: markdown
+            text_only: true
+            content: '## {{ device_name(''sensor.gartenbewaesserung_umpumpen_2_einstellungen'') or ''Umpumpen
+              2'' }}'
+          - type: entities
+            entities:
+              - entity: switch.gartenbewaesserung_umpumpen_2_aktiv
+                name: Umpumpen
+              - type: conditional
+                conditions:
                   - entity: sensor.gartenbewaesserung_umpumpen_2_menge_letzter
                     state_not:
                       - unavailable
                       - unknown
                 row:
                   entity: sensor.gartenbewaesserung_umpumpen_2_menge_letzter
+                  name: Menge letzter Vorgang
               - type: conditional
                 conditions:
-                  - entity: switch.gartenbewaesserung_umpumpen_2_aktiv
-                    state:
-                      - 'on'
-                      - 'off'
                   - entity: sensor.gartenbewaesserung_umpumpen_2_menge_heute
                     state_not:
                       - unavailable
                       - unknown
                 row:
                   entity: sensor.gartenbewaesserung_umpumpen_2_menge_heute
+                  name: Menge heute
+          - type: entities
+            entities:
+              - entity: number.gartenbewaesserung_umpumpen_2_dauer
+                name: Längste Dauer
+              - entity: switch.gartenbewaesserung_umpumpen_2_autostart
+                name: Automatisch starten
+          - type: entities
+            title: Verbrauchsmessung
+            entities:
               - type: conditional
                 conditions:
-                  - entity: switch.gartenbewaesserung_umpumpen_3_aktiv
-                    state:
-                      - 'on'
-                      - 'off'
+                  - entity: number.gartenbewaesserung_umpumpen_2_liter_pro_impuls
+                    state_not:
+                      - unavailable
+                      - unknown
                 row:
-                  entity: number.gartenbewaesserung_umpumpen_3_dauer
+                  entity: number.gartenbewaesserung_umpumpen_2_liter_pro_impuls
+                  name: Liter pro Impuls
               - type: conditional
                 conditions:
-                  - entity: switch.gartenbewaesserung_umpumpen_3_aktiv
-                    state:
-                      - 'on'
-                      - 'off'
+                  - entity: number.gartenbewaesserung_umpumpen_2_zaehler_nachlauf
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_umpumpen_2_zaehler_nachlauf
+                  name: Nachlauf der Messung
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: number.gartenbewaesserung_umpumpen_2_liter_pro_impuls
+                    state_not:
+                      - unavailable
+                      - unknown
+                  - condition: state
+                    entity: number.gartenbewaesserung_umpumpen_2_zaehler_nachlauf
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: entities
+            title: Sicherheitsgrenzen
+            entities:
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_umpumpen_2_kein_durchfluss_zeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_umpumpen_2_kein_durchfluss_zeit
+                  name: Kein Fluss nach
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_umpumpen_2_anlaufzeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_umpumpen_2_anlaufzeit
+                  name: Anlaufzeit
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_umpumpen_2_sensorausfall_zeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_umpumpen_2_sensorausfall_zeit
+                  name: Toleranzzeit bei Ausfall
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_umpumpen_2_stoerung_autoreset
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_umpumpen_2_stoerung_autoreset
+                  name: Selbst quittieren
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: number.gartenbewaesserung_umpumpen_2_kein_durchfluss_zeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                  - condition: state
+                    entity: number.gartenbewaesserung_umpumpen_2_anlaufzeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                  - condition: state
+                    entity: number.gartenbewaesserung_umpumpen_2_sensorausfall_zeit
+                    state_not:
+                      - unavailable
+                      - unknown
+                  - condition: state
+                    entity: number.gartenbewaesserung_umpumpen_2_stoerung_autoreset
+                    state_not:
+                      - unavailable
+                      - unknown
+          - type: markdown
+            title: Im Zahnrad ausgewählt
+            content: '{{ state_attr(''sensor.gartenbewaesserung_umpumpen_2_einstellungen'', ''geraete'')
+              }}'
+          - type: markdown
+            text_only: true
+            content: Geräte, Sensoren und Namen änderst du im Zahnrad der [Integration](/config/integrations/integration/gartenbewaesserung).
+  - title: Umpumpen 3
+    path: einstellungen-umpumpen_3
+    subview: true
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: markdown
+            text_only: true
+            content: '## {{ device_name(''sensor.gartenbewaesserung_umpumpen_3_einstellungen'') or ''Umpumpen
+              3'' }}'
+          - type: entities
+            entities:
+              - entity: switch.gartenbewaesserung_umpumpen_3_aktiv
+                name: Umpumpen
+              - type: conditional
+                conditions:
                   - entity: sensor.gartenbewaesserung_umpumpen_3_menge_letzter
                     state_not:
                       - unavailable
                       - unknown
                 row:
                   entity: sensor.gartenbewaesserung_umpumpen_3_menge_letzter
+                  name: Menge letzter Vorgang
               - type: conditional
                 conditions:
-                  - entity: switch.gartenbewaesserung_umpumpen_3_aktiv
-                    state:
-                      - 'on'
-                      - 'off'
                   - entity: sensor.gartenbewaesserung_umpumpen_3_menge_heute
                     state_not:
                       - unavailable
                       - unknown
                 row:
                   entity: sensor.gartenbewaesserung_umpumpen_3_menge_heute
+                  name: Menge heute
+          - type: entities
+            entities:
+              - entity: number.gartenbewaesserung_umpumpen_3_dauer
+                name: Längste Dauer
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_umpumpen_3_foerdermenge
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_umpumpen_3_foerdermenge
+                  name: Fördermenge
+          - type: markdown
+            title: Im Zahnrad ausgewählt
+            content: '{{ state_attr(''sensor.gartenbewaesserung_umpumpen_3_einstellungen'', ''geraete'')
+              }}'
+          - type: markdown
+            text_only: true
+            content: Geräte, Sensoren und Namen änderst du im Zahnrad der [Integration](/config/integrations/integration/gartenbewaesserung).

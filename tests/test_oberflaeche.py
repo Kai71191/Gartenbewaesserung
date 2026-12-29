@@ -366,6 +366,15 @@ def test_formulare_sind_vollstaendig_uebersetzt(plant):
                 assert fields == set(labels), (kind, step, name)
 
 
+# Jede Einstellung, die nur mit Messung oder nur auf Wunsch eine Entität hat.
+ALL_LIMITS = {
+    "messverfahren": "impulse",
+    "verbrauchssensor": "sensor.impulse",
+    "kein_durchfluss_zeit": 60,
+    "stoerung_autoreset": 30,
+}
+
+
 async def test_dashboard_verweist_nur_auf_vorhandene_entitaeten(plant):
     """Das Beispiel-Dashboard passt ohne Anpassung zu den Entity-IDs."""
     path = ROOT / "dashboard" / "gartenbewaesserung.yaml"
@@ -395,8 +404,23 @@ async def test_dashboard_verweist_nur_auf_vorhandene_entitaeten(plant):
     plant.options["umpumpen"] = {"umpumpen_3": {"pumpe": "input_boolean.pumpe_3"}}
     for number in (1, 2):
         plant.options.setdefault("umpumpen", {})[f"umpumpen_{number}"] = {
-            "pumpe": f"input_boolean.pumpe_{number}"
+            "pumpe": f"input_boolean.pumpe_{number}",
+            **ALL_LIMITS,
         }
+    for circuit in plant.options["kreise"].values():
+        circuit.update(ALL_LIMITS)
+        circuit.update(
+            {
+                "max_menge": 500,
+                "durchfluss_min": 1,
+                "durchfluss_max": 50,
+                "temperatur_min": 15,
+                "regen_heute_max": 2,
+                "regen_morgen_max": 2,
+                "regen_24h_max": 2,
+            }
+        )
+    plant.options["umpumpen"]["umpumpen_3"]["foerdermenge"] = 20
     await plant.setup()
     import re  # noqa: PLC0415
 

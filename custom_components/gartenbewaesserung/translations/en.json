@@ -1653,6 +1653,93 @@
       },
       "dachflaeche": {
         "name": "Dachfläche"
+      },
+      "max_wartezeit": {
+        "name": "Maximale Wartezeit"
+      },
+      "einschaltverzoegerung": {
+        "name": "Verzögerung beim Einschalten"
+      },
+      "ausschaltverzoegerung": {
+        "name": "Verzögerung beim Ausschalten"
+      },
+      "schaltbestaetigung": {
+        "name": "Zeitlimit für die Schaltbestätigung"
+      },
+      "verlaengerung": {
+        "name": "Verlängerung"
+      },
+      "fass_1_dachflaeche": {
+        "name": "Dachfläche"
+      },
+      "fass_2_dachflaeche": {
+        "name": "Dachfläche"
+      },
+      "fass_3_dachflaeche": {
+        "name": "Dachfläche"
+      },
+      "oeffnungszeit": {
+        "name": "Öffnungszeit"
+      },
+      "kapazitaet_setzen": {
+        "name": "Kapazität"
+      },
+      "sensor_oben_liter": {
+        "name": "Oberer Sensor: Schaltpunkt"
+      },
+      "sensor_mitte_liter": {
+        "name": "Mittlerer Sensor: Schaltpunkt"
+      },
+      "sensor_unten_liter": {
+        "name": "Unterer Sensor: Schaltpunkt"
+      },
+      "voll_verzoegerung": {
+        "name": "Wartezeit"
+      },
+      "plausibilitaet_toleranz": {
+        "name": "Toleranz"
+      },
+      "sensor_voll_liter": {
+        "name": "Vollsensor: Schaltpunkt"
+      },
+      "prioritaet": {
+        "name": "Priorität"
+      },
+      "liter_pro_impuls": {
+        "name": "Liter pro Impuls"
+      },
+      "zaehler_nachlauf": {
+        "name": "Nachlauf der Messung"
+      },
+      "max_laufzeit": {
+        "name": "Maximale Sicherheitslaufzeit"
+      },
+      "max_menge": {
+        "name": "Maximale Wassermenge pro Vorgang"
+      },
+      "durchfluss_min": {
+        "name": "Minimaler Durchfluss"
+      },
+      "durchfluss_max": {
+        "name": "Maximaler Durchfluss"
+      },
+      "durchfluss_toleranz": {
+        "name": "Toleranzzeit für den Durchfluss"
+      },
+      "kein_durchfluss_zeit": {
+        "name": "Störung ohne Durchfluss nach"
+      },
+      "anlaufzeit": {
+        "name": "Anlaufzeit"
+      },
+      "sensorausfall_zeit": {
+        "name": "Toleranzzeit bei Ausfall"
+      },
+      "stoerung_autoreset": {
+        "name": "Störung automatisch zurücksetzen nach"
+      },
+      "foerdermenge": {
+        "name": "Fördermenge (optional)"
       }
     },
     "select": {
@@ -1662,6 +1749,25 @@
           "aus": "Aus",
           "automatik": "Automatik",
           "manuell": "Manuell"
+        }
+      },
+      "korrektur": {
+        "name": "Korrektur durch die Füllstandssensoren",
+        "state": {
+          "aus": "Keine Korrektur",
+          "mindest": "Mindestens",
+          "beide": "Mindestens und höchstens"
+        }
+      },
+      "entnahme": {
+        "name": "Wasser stammt aus"
+      },
+      "regen_morgen_modus": {
+        "name": "Niederschlag morgen prüfen",
+        "state": {
+          "global": "Wie zentral eingestellt",
+          "an": "Immer prüfen",
+          "aus": "Nicht prüfen"
         }
       }
     },
@@ -1828,6 +1934,9 @@
       },
       "kapazitaet": {
         "name": "Kapazität"
+      },
+      "einstellungen": {
+        "name": "Einstellungen"
       }
     },
     "switch": {
@@ -1887,7 +1996,127 @@
       },
       "wochentag_so": {
         "name": "Sonntag"
+      },
+      "warteschlange": {
+        "name": "Warteschlange"
+      },
+      "parallelbetrieb": {
+        "name": "Gleichzeitiger Betrieb"
+      },
+      "fass_1_regen": {
+        "name": "Regen einrechnen"
+      },
+      "fass_2_regen": {
+        "name": "Regen einrechnen"
+      },
+      "fass_3_regen": {
+        "name": "Regen einrechnen"
+      },
+      "auffrischen": {
+        "name": "Jede Nacht auffrischen"
+      },
+      "push_nachrichten": {
+        "name": "Push-Nachrichten senden"
+      },
+      "plausibilitaet": {
+        "name": "Plausibilität prüfen"
+      },
+      "eigene_grenzwerte": {
+        "name": "Eigene Grenzwerte verwenden"
       }
+    },
+    "time": {
+      "sonne_uhrzeit": {
+        "name": "Wert festhalten um"
+      },
+      "auffrischen_uhrzeit": {
+        "name": "Uhrzeit zum Auffrischen"
+      },
+      "durchsage_von": {
+        "name": "Frühestens"
+      },
+      "durchsage_bis": {
+        "name": "Spätestens"
+      }
+    },
+    "text": {
+      "startzeiten": {
+        "name": "Startzeiten"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_picture": {
+      "message": "Diese Datei ließ sich nicht als Bild lesen. Nimm JPG oder PNG."
+    },
+    "no_circuit": {
+      "message": "Wähle mindestens einen Kreis aus."
+    },
+    "rain_unit": {
+      "message": "Dieser Sensor misst keine Regenmenge. Gebraucht werden mm, nicht mm/h."
+    },
+    "roof_area_missing": {
+      "message": "Trage für jedes eingeschaltete Fass die Dachfläche ein."
+    },
+    "rain_measured_tank": {
+      "message": "Ein eingeschaltetes Fass hat einen Füllstandsmesser. Dort steckt der Regen schon im gemessenen Wert."
+    },
+    "entity_required": {
+      "message": "Für diese Einstellung wird eine Entität benötigt."
+    },
+    "temperature_missing": {
+      "message": "Wähle zuerst im Bereich „Wetter“ die Höchsttemperatur aus."
+    },
+    "sun_unit": {
+      "message": "Dieser Sensor misst keine Zeitdauer. Gebraucht werden Sonnenstunden, zum Beispiel in h, min oder s."
+    },
+    "warn_too_high": {
+      "message": "Die Füllstandswarnung liegt über der Kapazität des Fasses."
+    },
+    "point_too_high": {
+      "message": "Ein Schaltpunkt liegt über der Kapazität des Fasses."
+    },
+    "point_order": {
+      "message": "Die Schaltpunkte passen nicht zur Reihenfolge der Sensoren: oben muss größer als Mitte, Mitte größer als unten sein."
+    },
+    "same_tank": {
+      "message": "Ausgangsfass und Zielfass müssen verschieden sein."
+    },
+    "transfer_pump_required": {
+      "message": "Bitte eine Pumpe auswählen oder die Ventile leeren."
+    },
+    "valves_required": {
+      "message": "Bitte mindestens ein Ventil auswählen."
+    },
+    "invalid_time": {
+      "message": "Eine Startzeit ist ungültig."
+    },
+    "pump_required": {
+      "message": "Bitte eine Pumpe auswählen oder die Betriebsart auf „Aus“ stellen."
+    },
+    "duplicate_entity": {
+      "message": "Pumpe und Ventile müssen verschiedene Entitäten sein."
+    },
+    "duration_too_long": {
+      "message": "Die Bewässerungsdauer ist länger als die maximale Sicherheitslaufzeit."
+    },
+    "meter_incomplete": {
+      "message": "Für die Verbrauchsmessung bitte Messverfahren und Verbrauchssensor angeben oder beides leer lassen."
+    },
+    "meter_unit": {
+      "message": "Die Maßeinheit des Verbrauchssensors passt nicht zum Messverfahren. Zähler: zum Beispiel l oder m³, Durchfluss: zum Beispiel l/min oder m³/h."
+    },
+    "limit_without_meter": {
+      "message": "Wassermenge und Durchfluss lassen sich nur mit einem Verbrauchssensor überwachen."
+    },
+    "flow_limits": {
+      "message": "Der minimale Durchfluss muss kleiner als der maximale sein."
+    },
+    "target_required": {
+      "message": "Bitte mindestens einen Empfänger auswählen."
+    },
+    "start_times_format": {
+      "message": "Bitte Uhrzeiten wie 05:15 eingeben, mehrere durch Komma getrennt."
     }
   }
 }

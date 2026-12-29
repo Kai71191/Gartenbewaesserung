@@ -11,6 +11,7 @@ from homeassistant.components.number import (
 from homeassistant.const import (
     PERCENTAGE,
     EntityCategory,
+    Platform,
     UnitOfArea,
     UnitOfPrecipitationDepth,
     UnitOfTemperature,
@@ -43,9 +44,10 @@ from .const import (
     SECTION_WEATHER,
     conf_roof_area,
 )
-from .entity import CentralEntity, RunEntity, TankEntity
+from .entity import CentralEntity, RunEntity, SettingEntity, TankEntity
 from .manager import GartenbewaesserungConfigEntry, IrrigationManager
 from .runner import PumpController
+from .settings import UNITS, Setting, settings
 from .tanks import Tank
 
 PARALLEL_UPDATES = 0
@@ -143,8 +145,40 @@ async def async_setup_entry(
                 WarnLevelNumber(manager, tank_id, tank)
                 for tank_id, tank in manager.tanks.tanks.items()
             ),
+            *(
+                SettingNumber(manager, item)
+                for item in settings(manager, Platform.NUMBER)
+            ),
         ]
     )
+
+
+class SettingNumber(SettingEntity, NumberEntity):
+    """Zahl aus dem Zahnrad-Menü mit denselben Grenzen wie dort."""
+
+    _attr_mode = NumberMode.BOX
+
+    def __init__(self, manager: IrrigationManager, setting: Setting) -> None:
+        """Zahlenwert anlegen."""
+        super().__init__(
+            manager, setting, NumberEntityDescription(key=setting.entity_key)
+        )
+        config = setting.field.selector.config
+        step = config.get("step", 1)
+        self._attr_native_min_value = config["min"]
+        self._attr_native_max_value = config["max"]
+        self._attr_native_step = 0.001 if step == "any" else step
+        unit = config.get("unit_of_measurement")
+        self._attr_native_unit_of_measurement = UNITS.get(unit, unit)
+
+    @property
+    def native_value(self) -> float:
+        """Eingestellter Wert."""
+        return self.value
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Wert ändern."""
+        self.save(value)
 
 
 class LimitNumber(CentralEntity, NumberEntity):
