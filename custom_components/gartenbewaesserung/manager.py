@@ -105,7 +105,7 @@ class IrrigationManager:
         self.rain = RainCollector(hass, self)
         self.central_checks: dict[CheckKey, Check] = {}
         self._queue: list[StartRequest] = []
-        self._listeners: dict[str, list[Callable[[], None]]] = {}
+        self._listeners: dict[str, list[tuple[Callable[[], None], bool]]] = {}
         self._schedules: dict[str, CALLBACK_TYPE] = {}
         self._unsubs: list[CALLBACK_TYPE] = []
         self._watched: set[str] = set()
@@ -238,28 +238,31 @@ class IrrigationManager:
     # --- Entitäten benachrichtigen ---
 
     @callback
-    def async_add_listener(self, scope: str, update: Callable[[], None]) -> CALLBACK_TYPE:
-        """Entität für einen Bereich anmelden."""
+    def async_add_listener(
+        self, scope: str, update: Callable[[], None], amount: bool
+    ) -> CALLBACK_TYPE:
+        """Entität für einen Bereich anmelden, Mengen getrennt vom Rest."""
         listeners = self._listeners.setdefault(scope, [])
-        listeners.append(update)
-        return partial(listeners.remove, update)
+        listeners.append((update, amount))
+        return partial(listeners.remove, (update, amount))
 
     @callback
-    def async_update(self, *scopes: str) -> None:
-        """Entitäten der genannten Bereiche aktualisieren."""
+    def async_update(self, *scopes: str, amounts: bool = True) -> None:
+        """Entitäten der genannten Bereiche aktualisieren, auf Wunsch ohne Mengen."""
         for scope in scopes:
-            for update in list(self._listeners.get(scope, ())):
-                update()
+            for update, amount in list(self._listeners.get(scope, ())):
+                if amounts or not amount:
+                    update()
 
     @callback
-    def async_update_run(self, key: str) -> None:
-        """Laufenden Vorgang und die Füllstände aktualisieren."""
+    def async_update_run(self, key: str, amounts: bool) -> None:
+        """Laufenden Vorgang aktualisieren, Mengen und Füllstände seltener."""
         self.tanks.evaluate()
-        self.async_update(key, SCOPE_CENTRAL, *self.tanks.tanks)
+        self.async_update(key, SCOPE_CENTRAL, *self.tanks.tanks, amounts=amounts)
 
     @callback
-    def async_refresh(self) -> None:
-        """Alles neu bewerten und alle Entitäten aktualisieren."""
+    def async_refresh(self, amounts: bool = True) -> None:
+        """Alles neu bewerten und die Entitäten aktualisieren, auf Wunsch ohne Mengen."""
         self.tanks.evaluate()
         self.rain.update()
         self.tanks.evaluate()
@@ -273,7 +276,7 @@ class IrrigationManager:
         self._check_full()
         self._lock_pumps()
         self._send_tank_alerts()
-        self.async_update(*list(self._listeners))
+        self.async_update(*list(self._listeners), amounts=amounts)
 
     # --- Einstellungen ---
 
@@ -572,13 +575,15 @@ class IrrigationManager:
     def _drop_expired(self) -> None:
         limit = self.config.general.queue_max_wait * 60
         now = time.monotonic()
-        for request in list(self._queue):
-            if now - request.requested > limit:
-                self._queue.remove(request)
-                self.circuits[request.circuit_id].async_record_drop(
-                    "Maximale Wartezeit in der Warteschlange überschritten",
-                    request.planned,
-                )
+        expired = [item for item in self._queue if now - item.requested > limit]
+        for request in expired:
+            self._queue.remove(request)
+            self.circuits[request.circuit_id].async_record_drop(
+                "Maximale Wartezeit in der Warteschlange überschritten",
+                request.planned,
+            )
+        if expired:
+            self.async_refresh()
 
     # --- Umpumpen und volle Fässer ---
 
@@ -776,7 +781,8 @@ class IrrigationManager:
         if entity_id in self._daily_meters:
             self._note_meter(entity_id)
         if entity_id in self._watched:
-            self.async_refresh()
+            # Eine Etappe schaltet die Pumpe zweimal, die Mengen folgen im eigenen Takt.
+            self.async_refresh(amounts=entity_id not in self.waterway.devices)
 
     @callback
     def _async_midnight(self, _now: datetime) -> None:

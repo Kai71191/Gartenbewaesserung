@@ -393,6 +393,7 @@ class RoofAreaNumber(TankEntity, NumberEntity):
 class LevelNumber(TankEntity, NumberEntity):
     """Berechneten Inhalt von Hand richtigstellen."""
 
+    _amount = True
     _attr_native_unit_of_measurement = UnitOfVolume.LITERS
     _attr_native_min_value = 0
     _attr_native_step = 1

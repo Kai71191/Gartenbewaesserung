@@ -231,6 +231,7 @@ class TankBinarySensor(TankEntity, BinarySensorEntity):
     """Binärsensor eines Fasses."""
 
     entity_description: TankBinaryDescription
+    _unrecorded_attributes = frozenset({"widersprueche"})
 
     def __init__(
         self,

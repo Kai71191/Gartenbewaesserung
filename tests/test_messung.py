@@ -15,6 +15,7 @@ async def test_verbrauch_mit_wasserzaehler(plant):
     plant.consume(METER, 62 / 600, PUMP)
     await plant.press("kreis_1_starten")
     await plant.advance(300)
+    plant.show()
     assert float(plant.value("sensor.kreis_1_verbrauch_aktuell")) == pytest.approx(
         31, abs=1
     )
@@ -41,6 +42,7 @@ async def test_zaehler_in_kubikmetern_mit_reset(plant):
     await plant.advance(3)
     plant.set(METER, 0.015)
     await plant.advance(6)
+    plant.show()
     assert float(plant.value("sensor.kreis_1_verbrauch_aktuell")) == pytest.approx(35)
 
 
@@ -55,6 +57,7 @@ async def test_zaehler_aussetzer_auf_null(plant):
     await plant.advance(2)
     plant.set(METER, 1012)
     await plant.advance(6)
+    plant.show()
     assert float(plant.value("sensor.kreis_1_verbrauch_aktuell")) == pytest.approx(12)
 
 
@@ -87,6 +90,7 @@ async def test_impulszaehler(plant):
     await plant.advance(3)
     plant.set(METER, 1008)
     await plant.advance(6)
+    plant.show()
     assert float(plant.value("sensor.kreis_1_verbrauch_aktuell")) == pytest.approx(20)
 
 

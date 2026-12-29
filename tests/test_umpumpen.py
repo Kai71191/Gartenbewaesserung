@@ -393,6 +393,7 @@ async def test_tageszaehler_mit_stand_von_gestern(garden, first):
     await garden.advance(5)
     garden.set(METER_TERRACE, first + 4)
     await garden.advance(6)
+    garden.show()
     amount = float(garden.value(f"sensor.{TO_IBC}_menge_aktuell"))
     assert amount == first + 4
 
@@ -410,6 +411,7 @@ async def test_tageszaehler_noch_nicht_zurueckgesetzt(garden):
     await garden.advance(5)
     garden.set(METER_TERRACE, 274)
     await garden.advance(6)
+    garden.show()
     assert float(garden.value(f"sensor.{TO_IBC}_menge_aktuell")) == 3
 
 
@@ -422,6 +424,7 @@ async def test_tageszaehler_am_selben_tag(garden):
     await garden.advance(5)
     garden.set(METER_TERRACE, 75)
     await garden.advance(6)
+    garden.show()
     assert float(garden.value(f"sensor.{TO_IBC}_menge_aktuell")) == 15
 
 
@@ -439,6 +442,7 @@ async def test_tageszaehler_ueber_mitternacht(garden):
     await garden.advance(2)
     garden.set(METER_TERRACE, 58)
     await garden.advance(6)
+    garden.show()
     assert float(garden.value(f"sensor.{TO_IBC}_menge_aktuell")) == 68
 
 

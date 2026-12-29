@@ -173,6 +173,10 @@ class Plant:
             async_fire_time_changed_exact(self.hass, dt_util.utcnow())
             await self.settle()
 
+    def show(self) -> None:
+        """Anzeige sofort auffrischen, Mengen folgen sonst nur alle 30 Sekunden."""
+        self.entry.runtime_data.async_refresh()
+
     async def setup(self, recover: bool = True) -> MockConfigEntry:
         """Integration laden und die Startprüfung abwarten."""
         self.entry = MockConfigEntry(

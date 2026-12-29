@@ -42,6 +42,8 @@ class IrrigationEntity(Entity):
 
     _attr_has_entity_name = True
     _attr_should_poll = False
+    # Mengen ändern sich beim Pumpen ständig und werden seltener geschrieben.
+    _amount = False
 
     def __init__(
         self,
@@ -67,7 +69,9 @@ class IrrigationEntity(Entity):
         """Bei der Steuerung anmelden."""
         await super().async_added_to_hass()
         self.async_on_remove(
-            self.manager.async_add_listener(self._scope, self.async_write_ha_state)
+            self.manager.async_add_listener(
+                self._scope, self.async_write_ha_state, self._amount
+            )
         )
 
     @callback

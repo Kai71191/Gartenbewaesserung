@@ -48,6 +48,7 @@ async def test_umpumpen_von_hand(gutter):
     await switch(gutter, EXTRA, True)
     await gutter.advance(120)
     assert gutter.is_on(GUTTER)
+    gutter.show()
     assert _levels(gutter) == [pytest.approx(1118, abs=4), pytest.approx(482, abs=4)]
     await switch(gutter, EXTRA, False)
     await gutter.advance(3)

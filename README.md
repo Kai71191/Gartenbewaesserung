@@ -304,7 +304,7 @@ Muster: `sensor.gartenbewaesserung_<name>`, bei Kreisen `sensor.gartenbewaesseru
 | `button…_starten`, `_stoppen`, `_verlaengern`, `_quittieren` | Bedienung |
 | `sensor…_status` | Zustand der Ablaufsteuerung |
 | `sensor…_sperrgrund` | Alle Sperrgründe, Einzelheiten in den Attributen |
-| `sensor…_restzeit`, `_fortschritt`, `_ende` | Laufender Vorgang, Restzeit und Ende mit Pausen, alle 5 Sekunden aktualisiert |
+| `sensor…_restzeit`, `_fortschritt`, `_ende` | Laufender Vorgang, Restzeit und Ende mit Pausen, alle 10 Sekunden aktualisiert, bei mehr als 10 Minuten Restzeit jede Minute |
 | `sensor…_naechster_start` | Nächster geplanter Termin |
 | `sensor…_verbrauch_aktuell`, `_verbrauch_letzter` | Aktueller und letzter Vorgang |
 | `sensor…_verbrauch_heute`, `_verbrauch_monat`, `_verbrauch_jahr`, `_verbrauch_gesamt` | Summen, geeignet für das Energie-Dashboard |
@@ -360,6 +360,15 @@ Die Entitäten erscheinen, sobald eine Pumpe eingerichtet ist.
 | `binary_sensor…_stoerung`, `button…_quittieren` | Störung und Quittierung |
 
 **Einstellungen aus dem Zahnrad-Menü** gibt es zusätzlich als `number`, `switch`, `select`, `time` oder `text`. Der Name entspricht dem Feld im Formular, zum Beispiel `number.gartenbewaesserung_kreis_1_max_laufzeit` oder `text.gartenbewaesserung_kreis_1_startzeiten`. Die Kurzinfo steht in `sensor…_einstellungen`.
+
+### Schreibzugriffe
+
+Jede Änderung einer Entität ist eine Zeile in der Datenbank von Home Assistant. Deshalb schreibt die Integration sparsam:
+
+- Ohne laufenden Vorgang nur dann, wenn sich etwas ändert, zum Beispiel ein Wetterwert.
+- Bei laufender Pumpe die Restzeit alle 10 Sekunden, Mengen und Füllstände alle 30 Sekunden. Solange mehr als 10 Minuten übrig sind, beides nur jede Minute. Am Ende stehen immer die genauen Werte.
+
+Gerechnet und überwacht wird unabhängig davon weiterhin jede Sekunde.
 
 ## Testen ohne Wasser
 

@@ -23,8 +23,8 @@ from homeassistant.util import dt as dt_util
 from .adjustment import Plan, pauses_after
 from .const import (
     CHECKPOINT_INTERVAL,
-    ENTITY_UPDATE_INTERVAL,
     LOGGER,
+    LONG_RUN,
     MAX_RUNTIME_GRACE,
     NO_FLOW_THRESHOLD,
     OFF_ATTEMPTS,
@@ -36,6 +36,9 @@ from .const import (
     STARTUP_GRACE,
     STOP_REASON_TEXTS,
     TICK_INTERVAL,
+    UPDATE_INTERVAL,
+    UPDATE_INTERVAL_AMOUNTS,
+    UPDATE_INTERVAL_LONG,
     CircuitState,
     FaultCode,
     MeterType,
@@ -225,7 +228,8 @@ class PumpController:
         self._recover_task: asyncio.Task[None] | None = None
         self._retry_running = False
         self._closing = False
-        self._last_entity_update = 0.0
+        self._last_update = 0.0
+        self._last_amounts = 0.0
         self._last_checkpoint = 0.0
 
     # --- Eigenschaften für Entitäten ---
@@ -543,6 +547,7 @@ class PumpController:
         assert run.started is not None
         run.meter.mark_running(run.started)
         self._last_checkpoint = run.started
+        self._last_update = self._last_amounts = 0.0
         self._arm_max_runtime(run)
         self._set_phase(CircuitState.RUNNING)
         self._notify_started(run)
@@ -779,9 +784,14 @@ class PumpController:
         self._account(run)
         self._check_safety(run)
         now = time.monotonic()
-        if now - self._last_entity_update >= ENTITY_UPDATE_INTERVAL:
-            self._last_entity_update = now
-            self._manager.async_update_run(self.key)
+        long = run.remaining > LONG_RUN
+        if now - self._last_update >= (UPDATE_INTERVAL_LONG if long else UPDATE_INTERVAL):
+            self._last_update = now
+            pause = UPDATE_INTERVAL_LONG if long else UPDATE_INTERVAL_AMOUNTS
+            amounts = now - self._last_amounts >= pause
+            if amounts:
+                self._last_amounts = now
+            self._manager.async_update_run(self.key, amounts)
         if now - self._last_checkpoint >= CHECKPOINT_INTERVAL:
             self._last_checkpoint = now
             self.data.active_run = ActiveRun(
@@ -1054,7 +1064,7 @@ class PumpController:
     def _set_phase(self, phase: CircuitState) -> None:
         self._phase = phase
         LOGGER.debug("%s: %s", self.config.name, phase)
-        self._manager.async_update(self.key, "zentral")
+        self._manager.async_update(self.key, "zentral", amounts=False)
 
     @callback
     def _async_result_expired(self, _now: datetime) -> None:

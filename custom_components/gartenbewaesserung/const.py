@@ -438,7 +438,12 @@ class NotifyEvent(StrEnum):
 
 # --- Interne Zeiten in Sekunden ---
 TICK_INTERVAL: Final = 1.0
-ENTITY_UPDATE_INTERVAL: Final = 5.0
+# Jede Änderung einer Entität ist eine Zeile in der Datenbank. Restzeiten und Mengen
+# laufen deshalb in Schritten, bei langen Vorgängen in größeren.
+LONG_RUN: Final = 600.0
+UPDATE_INTERVAL: Final = 10.0
+UPDATE_INTERVAL_AMOUNTS: Final = 30.0
+UPDATE_INTERVAL_LONG: Final = 60.0
 CHECKPOINT_INTERVAL: Final = 300.0
 RESULT_DISPLAY_TIME: Final = 60
 MAX_RUNTIME_GRACE: Final = 5.0

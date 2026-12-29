@@ -51,6 +51,7 @@ class CentralSensorDescription(SensorEntityDescription):
     """Zentraler Sensor."""
 
     value: Callable[[IrrigationManager], Value]
+    amount: bool = False
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -59,6 +60,7 @@ class RunSensorDescription(SensorEntityDescription):
 
     value: Callable[[PumpController], Value]
     needs_meter: bool = False
+    amount: bool = False
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -81,6 +83,7 @@ def _water(key: str, total: bool = True) -> dict[str, Any]:
         "native_unit_of_measurement": UnitOfVolume.LITERS,
         "state_class": SensorStateClass.TOTAL_INCREASING if total else None,
         "suggested_display_precision": 1,
+        "amount": True,
     }
 
 
@@ -161,6 +164,7 @@ CENTRAL_SENSORS: tuple[CentralSensorDescription, ...] = (
     ),
     CentralSensorDescription(
         **_volume("wasserinhalt_gesamt"),
+        amount=True,
         state_class=SensorStateClass.MEASUREMENT,
         value=lambda manager: manager.tanks.total_content,
     ),
@@ -171,6 +175,7 @@ CENTRAL_SENSORS: tuple[CentralSensorDescription, ...] = (
     ),
     CentralSensorDescription(
         key="fuellstand_gesamt",
+        amount=True,
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=0,
@@ -235,9 +240,12 @@ def _amounts(prefix: str) -> tuple[RunSensorDescription, ...]:
     )
 
 
-def _flow(key: str, value: Callable[[PumpController], Value]) -> RunSensorDescription:
+def _flow(
+    key: str, value: Callable[[PumpController], Value], amount: bool = False
+) -> RunSensorDescription:
     return RunSensorDescription(
         key=key,
+        amount=amount,
         device_class=SensorDeviceClass.VOLUME_FLOW_RATE,
         native_unit_of_measurement=UnitOfVolumeFlowRate.LITERS_PER_MINUTE,
         suggested_display_precision=1,
@@ -263,7 +271,7 @@ CIRCUIT_SENSORS: tuple[RunSensorDescription, ...] = (
     LAST_DURATION,
     *_amounts("verbrauch"),
     _flow("durchfluss", lambda run: run.current_flow),
-    _flow("durchfluss_mittel", lambda run: run.average_flow),
+    _flow("durchfluss_mittel", lambda run: run.average_flow, amount=True),
 )
 TRANSFER_SENSORS = (END, LAST_START, LAST_DURATION, *_amounts("menge"))
 
@@ -357,6 +365,7 @@ class CentralSensor(CentralEntity, SensorEntity):
     ) -> None:
         """Sensor anlegen."""
         super().__init__(manager, "sensor", description)
+        self._amount = description.amount
 
     @property
     def native_value(self) -> Value:
@@ -397,6 +406,7 @@ class RunSensor(RunEntity[PumpController], SensorEntity):
     ) -> None:
         """Sensor anlegen."""
         super().__init__(manager, "sensor", controller, description)
+        self._amount = description.amount
 
     @property
     def available(self) -> bool:
@@ -436,6 +446,7 @@ class TankSensor(TankEntity, SensorEntity):
     """Sensor eines Fasses."""
 
     entity_description: TankSensorDescription
+    _amount = True
 
     def __init__(
         self,
