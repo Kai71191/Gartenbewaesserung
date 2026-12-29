@@ -1386,7 +1386,7 @@ views:
               columns: full
           - type: tile
             entity: sensor.gartenbewaesserung_einstellungen
-            name: Regen in die Fässer
+            name: Tanks füllen durch Regen
             icon: mdi:weather-pouring
             color: amber
             state_content: regen
@@ -1604,7 +1604,7 @@ views:
               navigation_path: /config/integrations/integration/gartenbewaesserung
             grid_options:
               columns: full
-  - title: Regen in die Fässer
+  - title: Tanks füllen durch Regen
     path: einstellungen-regen
     subview: true
     type: sections

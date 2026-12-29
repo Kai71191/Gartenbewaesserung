@@ -1042,7 +1042,7 @@ class GartenbewaesserungOptions(_StepsMixin, OptionsFlow):
             menu[tank_id] = f"Wasserbehälter: {name}"
         if c.EXTRA_TANK not in tanks:
             menu[c.EXTRA_TANK] = "Weiteren Wasserbehälter hinzufügen"
-        menu["regen"] = "Regen in die Fässer"
+        menu["regen"] = "Tanks füllen durch Regen"
         for circuit_id in used_circuits(options):
             menu[circuit_id] = _circuit_name(circuit_id, options)
         transfers = options.get(c.SECTION_TRANSFERS, {})

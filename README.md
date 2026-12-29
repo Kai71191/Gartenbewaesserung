@@ -42,7 +42,7 @@ Die Einrichtung führt durch elf Seiten. Später erreichst du jede Seite einzeln
 | Wasserautomatik | Nur im Zahnrad-Menü, zuerst ausgeschaltet. Dauer nach Temperatur und Sonnenstunden. |
 | Wasserbehälter 1 und 2 | Kapazität, aktueller Inhalt, Warnschwelle, Füllstandssensoren mit Schaltpunkt in Litern und Geräte, die bei vollem Fass ausgehen. Optional ein echter Füllstandsmesser (l, m³ oder %). |
 | Weiterer Wasserbehälter | Nur im Zahnrad-Menü. Fass ohne Sensoren mit eigener Pumpe, siehe [Umpumpen](#umpumpen). |
-| Regen in die Fässer | Nur im Zahnrad-Menü, zuerst ausgeschaltet. Regenmesser und Dachfläche je Fass. |
+| Tanks füllen durch Regen | Nur im Zahnrad-Menü, zuerst ausgeschaltet. Regenmesser und Dachfläche je Fass. |
 | Kreis 1 bis 3 | Pumpe, bis zu drei Ventile, Fass, aus dem das Wasser stammt, Zeitplan, Verbrauchssensor, Sicherheitsgrenzen, eigene Wettergrenzwerte. |
 | Umpumpen 1 und 2 | Richtung, Pumpe, bis zu drei Ventile, längste Dauer, Verbrauchssensor, automatischer Start. Ohne Pumpe bleibt die Funktion ungenutzt. |
 | Tageszähler auffrischen | Uhrzeit und Ventile, nur für Zähler mit verzögertem Zurücksetzen. |
@@ -232,7 +232,7 @@ Ein Vorgang ohne Verbrauchssensor verändert den Inhalt nicht.
 | Mindestens und höchstens | Zusätzlich: Meldet er kein Wasser, sind es höchstens 1250 l |
 | Keine Korrektur | Sensoren werden nur angezeigt |
 
-**Regen einrechnen.** Im Zahnrad-Menü unter „Regen in die Fässer“ wählst du den Regenmesser und je Fass die Dachfläche. Steigt der Regenmesser, steigt sofort auch der Füllstand: 1 mm auf 1 m² ist 1 Liter, bei 40 m² bringen 5 mm also 200 Liter.
+**Regen einrechnen.** Im Zahnrad-Menü unter „Tanks füllen durch Regen“ wählst du den Regenmesser und je Fass die Dachfläche. Steigt der Regenmesser, steigt sofort auch der Füllstand: 1 mm auf 1 m² ist 1 Liter, bei 40 m² bringen 5 mm also 200 Liter.
 
 - Schalter und Dachfläche gibt es je Fass, auch im Dashboard unter „Einstellungen“. Zuerst ist alles aus.
 - Der Regenmesser muss die Menge des Tages in mm zählen. Wann er auf null springt, ist egal.
@@ -373,7 +373,7 @@ Die Entitäten erscheinen, sobald eine Pumpe eingerichtet ist.
 | Manuell trotz Regen | Bei 12 mm „Starten“ antippen | Bewässerung läuft |
 | Etappen | Dauer 2 Minuten, „In Etappen gießen“ einschalten, starten | Nach einer Minute steht nur die Pumpe, nach 30 Sekunden läuft sie weiter |
 | Wasserautomatik | Beide Anpassungen einschalten, „Sim Höchsttemperatur“ und „Sim Sonnenstunden“ ändern | „Nächste Dauer“ ändert sich |
-| Regen in die Fässer | „Sim Regenmesser“ und eine Dachfläche eintragen, dann den Wert erhöhen | Inhalt steigt um mm × Fläche |
+| Tanks füllen durch Regen | „Sim Regenmesser“ und eine Dachfläche eintragen, dann den Wert erhöhen | Inhalt steigt um mm × Fläche |
 | Leeres Fass | Während der Bewässerung „Inhalt richtigstellen“ auf 0 l | Warnung am Fass, Bewässerung läuft weiter |
 | Umpumpen | Schalter IBC nach Fass einschalten, nach einer Minute aus | Menge erscheint, ein Fass sinkt, das andere steigt |
 | Fass voll | Beim Umpumpen „Sim Fass voll“ einschalten | Umpumpen endet, Fass steht auf seiner Kapazität |

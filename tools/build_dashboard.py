@@ -456,7 +456,7 @@ SHORT_TITLES = {"sensoren": "Schaltpunkte der Sensoren"}
 AUTOMATIC = (
     ("wetter", "Wetter", "mdi:weather-partly-rainy"),
     ("wasserautomatik", "Wasserautomatik", "mdi:water-percent"),
-    ("regen", "Regen in die Fässer", "mdi:weather-pouring"),
+    ("regen", "Tanks füllen durch Regen", "mdi:weather-pouring"),
 )
 SYSTEM = (
     ("allgemein", "Allgemein", "mdi:tune"),
@@ -576,7 +576,7 @@ def device_heading(entity: str, fallback: str) -> dict:
 
 
 def rain_cards() -> list[dict]:
-    """Seite „Regen in die Fässer“, eine Karte je Fass."""
+    """Seite „Tanks füllen durch Regen“, eine Karte je Fass."""
     cards = []
     for tank_id in TANK_SENSORS:
         switch = f"switch.{P}_{tank_id}_regen"

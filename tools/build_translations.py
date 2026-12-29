@@ -189,7 +189,7 @@ def _roof(tank_id: str) -> dict:
 
 
 RAIN = {
-    "title": "Regen in die Fässer",
+    "title": "Tanks füllen durch Regen",
     "description": (
         "Erhöht den berechneten Füllstand, sobald der Regenmesser steigt. 1 mm auf 1 m² "
         "Dach ist 1 Liter. Was über die Kapazität geht, zählt als übergelaufen."
