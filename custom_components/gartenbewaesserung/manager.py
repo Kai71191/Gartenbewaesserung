@@ -36,6 +36,8 @@ from .const import (
     CONF_ENABLED,
     CONF_MODE,
     CONF_TAP_WATER,
+    FULL_RETRY_LIMIT,
+    FULL_RETRY_PAUSE,
     LOGGER,
     MISSED_START_GRACE,
     SECTION_CIRCUITS,
@@ -108,6 +110,8 @@ class IrrigationManager:
         self._low_alerts: dict[str, bool] = {}
         self._level_alerts: dict[str, bool] = {}
         self._full_timers: dict[str, CALLBACK_TYPE] = {}
+        # Versuche, die ein volles Fass noch hat, und der früheste Zeitpunkt.
+        self._full_retries: dict[str, tuple[int, float]] = {}
         self._daily_meters: set[str] = set()
         # Pumpen, die gerade gesperrt werden, und solche, bei denen es nicht gelang.
         self._locking: set[str] = set()
@@ -488,6 +492,7 @@ class IrrigationManager:
     @callback
     def async_stop_all(self) -> None:
         """Zentraler Stopp."""
+        self._full_retries.clear()
         self._stop_all(StopReason.STOP_ALL)
 
     def _stop_all(self, reason: StopReason) -> None:
@@ -609,6 +614,7 @@ class IrrigationManager:
     def async_stop_transfer(self, key: str) -> None:
         """Umpumpen von Hand beenden."""
         self.transfers[key].async_request_stop(StopReason.USER)
+        self._full_retries.pop(self.transfers[key].config.source, None)
         self.async_refresh()
 
     def _check_full(self) -> None:
@@ -628,6 +634,8 @@ class IrrigationManager:
             elif not reported:
                 if unsub := self._full_timers.pop(tank_id, None):
                     unsub()
+                if reported is False:
+                    self._full_retries.pop(tank_id, None)
                 if reported is False and tank.data.full is not False:
                     tank.data.full = False
                     self.store.async_schedule_save()
@@ -654,18 +662,50 @@ class IrrigationManager:
                 transfer.async_request_stop(StopReason.TARGET_FULL)
         lines = [] if tank.content is None else [f"Inhalt: {liters(tank.content, 0)}"]
         self.notifier.send((NotifyEvent.TANK_FULL,), f"{name} ist voll", lines)
-        for key, transfer in self.transfers.items():
-            config = transfer.config
-            wanted = config.source == tank_id and config.auto_start and config.pump
-            if self.config.tap_water:
-                wanted = False
-            if wanted and not any(t.is_active for t in self.transfers.values()):
-                self.async_start_transfer(key, Trigger.AUTO)
+        self._full_retries[tank_id] = (FULL_RETRY_LIMIT, 0.0)
+        for key in self._emptying(tank_id):
+            self.async_start_transfer(key, Trigger.AUTO)
         if tank.config.full_switch_off:
             self.hass.async_create_background_task(
                 self._async_switch_off_inflow(tank),
                 f"gartenbewaesserung {tank_id} voll",
             )
+
+    def _emptying(self, tank_id: str) -> list[str]:
+        """Umpumpvorgänge, die ein volles Fass jetzt selbst starten soll."""
+        if self.config.tap_water:
+            return []
+        running = [item.config for item in self.transfers.values() if item.is_active]
+        return [
+            key
+            for key, transfer in self.transfers.items()
+            if transfer.config.source == tank_id
+            and transfer.config.auto_start
+            and transfer.config.pump
+            and not transfer.is_active
+            and not any(transfer.config.conflicts(other) for other in running)
+        ]
+
+    def _retry_full(self) -> None:
+        """Ein Fass, das voll geblieben ist, erneut leer pumpen.
+
+        Bei Starkregen läuft Wasser nach, oder der erste Versuch war gesperrt. Von Hand
+        beendetes Umpumpen beginnt erst wieder, wenn das Fass neu voll wird.
+        """
+        now = time.monotonic()
+        for tank_id, (left, earliest) in list(self._full_retries.items()):
+            tank = self.tanks.tanks[tank_id]
+            sources = [t for t in self.transfers.values() if t.config.source == tank_id]
+            if any(transfer.is_active for transfer in sources):
+                self._full_retries[tank_id] = (left, now + FULL_RETRY_PAUSE)
+                continue
+            if left <= 0 or now < earliest or not tank.full_reported:
+                continue
+            for key in self._emptying(tank_id):
+                if not self.transfers[key].blockers(Trigger.AUTO):
+                    LOGGER.info("%s ist noch voll, neuer Versuch", tank.config.name)
+                    self._full_retries[tank_id] = (left - 1, now + FULL_RETRY_PAUSE)
+                    self.async_start_transfer(key, Trigger.AUTO)
 
     async def _async_switch_off_inflow(self, tank: Tank) -> None:
         """Eingestellte Geräte der Reihe nach ausschalten.
@@ -747,6 +787,7 @@ class IrrigationManager:
             controller.async_auto_reset()
         if self._queue:
             self._process_queue()
+        self._retry_full()
         self._lock_pumps()
         implausible = {t: tank.implausible for t, tank in self.tanks.tanks.items()}
         if implausible != self._level_alerts:

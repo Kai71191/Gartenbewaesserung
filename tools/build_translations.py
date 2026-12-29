@@ -196,7 +196,7 @@ RAIN = {
             )
         }
     ),
-    "sections": {"fass_1": _roof("fass_1"), "fass_2": _roof("fass_2")},
+    "sections": {key: _roof(key) for key in ("fass_1", "fass_2", "fass_3")},
 }
 
 LEVELS = {
@@ -477,6 +477,55 @@ def transfer(number: int) -> dict:
     }
 
 
+EXTRA_TANK = {
+    "title": "Weiterer Wasserbehälter",
+    "description": (
+        "Ein Fass ohne Sensoren mit eigener Pumpe. Es dient nur der Anzeige und sperrt "
+        "keine Bewässerung."
+    ),
+    **fields(
+        {
+            "verwendet": (
+                "Verwenden",
+                "Ausgeschaltet verschwinden das Fass und seine Pumpe aus dem Dashboard. "
+                "Die Angaben bleiben gespeichert.",
+            ),
+            "name": "Name",
+            "kapazitaet": "Kapazität",
+            "startinhalt": (
+                "Aktueller Inhalt",
+                "Geschätzt in Litern. Danach rechnet die Integration selbst weiter.",
+            ),
+            "warnschwelle": (
+                "Füllstandswarnung",
+                "Bei 0 gibt es keine Warnung.",
+            ),
+        }
+    ),
+}
+
+EXTRA_TRANSFER = {
+    "title": "Pumpe des weiteren Wasserbehälters",
+    "description": (
+        "Pumpt nur in eine Richtung und hört auf, wenn das Zielfass voll ist. Schaltet "
+        "der Schwimmerschalter der Pumpe vorher ab, bleibt der Schalter bis zum Ende "
+        "der längsten Dauer an."
+    ),
+    **fields(
+        {
+            "name": "Name",
+            "pumpe": "Pumpe",
+            "nach": "Pumpt in",
+            "dauer": ("Längste Dauer", "Danach endet das Umpumpen in jedem Fall."),
+            "foerdermenge": (
+                "Fördermenge (optional)",
+                "Damit schätzt die Integration die umgepumpten Liter und passt beide "
+                "Füllstände an. Zählt höchstens, was laut Rechnung im Fass ist.",
+            ),
+        }
+    ),
+}
+
 REFRESH = {
     "title": "Tageszähler auffrischen",
     "description": (
@@ -538,6 +587,8 @@ STEPS = {
     "fass_1": tank("Wasserbehälter 1", ("oben", "mitte", "unten")),
     "fass_2": tank("Wasserbehälter 2", ("voll",)),
     "regen": RAIN,
+    "fass_3": EXTRA_TANK,
+    "umpumpen_3": EXTRA_TRANSFER,
     "kreis_1": circuit(1),
     "kreis_2": circuit(2),
     "kreis_3": circuit(3),

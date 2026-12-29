@@ -252,8 +252,8 @@ class TankConfig:
     @property
     def full_sensor(self) -> str | None:
         """Schlüssel des obersten Sensors, wenn er eingerichtet ist."""
-        top = c.TANK_LEVEL_SENSORS[self.tank_id][0]
-        return next((s.key for s in self.sensors if s.key == top), None)
+        top = c.TANK_LEVEL_SENSORS[self.tank_id][:1]
+        return next((s.key for s in self.sensors if s.key in top), None)
 
 
 @dataclass(frozen=True, slots=True)
@@ -300,6 +300,8 @@ class RunConfig:
     meter_entity: str | None
     liters_per_pulse: float
     meter_settle: float
+    # Geschätzte Fördermenge in l/min, nur ohne Verbrauchssensor.
+    pump_rate: float
     max_volume: float | None
     flow_min: float | None
     flow_max: float | None
@@ -326,6 +328,7 @@ class RunConfig:
             "meter_entity": meter_entity,
             "liters_per_pulse": _float(data, c.CONF_LITERS_PER_PULSE, 1),
             "meter_settle": _float(data, c.CONF_METER_SETTLE, 3),
+            "pump_rate": 0.0,
             "max_volume": _optional(data, c.CONF_MAX_VOLUME),
             "flow_min": _optional(data, c.CONF_FLOW_MIN),
             "flow_max": _optional(data, c.CONF_FLOW_MAX),
@@ -428,6 +431,14 @@ class TransferConfig(RunConfig):
         """Aus den Optionen erzeugen."""
         source, target, duration = c.TRANSFER_DEFAULTS[transfer_id]
         common = cls.common(transfer_id, data, duration)
+        rate = _float(data, c.CONF_PUMP_RATE, 0)
+        if rate > 0 and common["meter_type"] is c.MeterType.NONE:
+            common |= {
+                "meter_type": c.MeterType.ESTIMATE,
+                "pump_rate": rate,
+                # Es gibt keinen Zähler, der noch etwas nachmelden könnte.
+                "meter_settle": 0.0,
+            }
         return cls(
             **common,
             # Die Dauer ist hier zugleich die Sicherheitslaufzeit.
@@ -436,6 +447,16 @@ class TransferConfig(RunConfig):
             target=data.get(c.CONF_TO) or target,
             auto_start=bool(data.get(c.CONF_AUTO_START, False)),
         )
+
+    @property
+    def can_auto_start(self) -> bool:
+        """Ob das Ausgangsfass überhaupt melden kann, dass es voll ist."""
+        return bool(c.TANK_LEVEL_SENSORS[self.source])
+
+    def conflicts(self, other: TransferConfig) -> bool:
+        """Ob beide Vorgänge nicht gleichzeitig laufen dürfen."""
+        opposite = self.source == other.target and self.target == other.source
+        return opposite or not self.entities.isdisjoint(other.entities)
 
 
 @dataclass(frozen=True, slots=True)
@@ -502,6 +523,16 @@ def used_circuits(options: Mapping[str, Any]) -> tuple[str, ...]:
     return tuple(key for key in c.CIRCUIT_IDS if key in chosen)
 
 
+def used_tanks(options: Mapping[str, Any]) -> list[str]:
+    """Eingerichtete Fässer. Das dritte lässt sich wieder abwählen."""
+    tanks = options.get(c.SECTION_TANKS, {})
+    return [
+        tank_id
+        for tank_id in c.TANK_IDS
+        if tank_id in tanks and tanks[tank_id].get(c.CONF_TANK_USED, True)
+    ]
+
+
 @dataclass(frozen=True, slots=True)
 class IrrigationConfig:
     """Gesamte Konfiguration der Anlage."""
@@ -523,8 +554,12 @@ class IrrigationConfig:
         """Aus den Optionen des Konfigurationseintrags erzeugen."""
         tanks = options.get(c.SECTION_TANKS, {})
         circuits = options.get(c.SECTION_CIRCUITS, {})
-        transfers = options.get(c.SECTION_TRANSFERS, {})
+        transfers = dict(options.get(c.SECTION_TRANSFERS, {}))
         used = used_circuits(options)
+        tank_ids = used_tanks(options)
+        if c.EXTRA_TANK not in tank_ids:
+            # Ohne das Fass bleibt auch seine Pumpe unbenutzt.
+            transfers.pop(c.EXTRA_TRANSFER, None)
         weather = WeatherConfig.from_dict(options.get(c.SECTION_WEATHER, {}))
         return cls(
             general=GeneralConfig.from_dict(options.get(c.SECTION_GENERAL, {})),
@@ -535,8 +570,7 @@ class IrrigationConfig:
             rain=RainConfig.from_dict(options.get(c.SECTION_RAIN, {})),
             tanks={
                 tank_id: TankConfig.from_dict(tank_id, tanks[tank_id])
-                for tank_id in c.TANK_IDS
-                if tank_id in tanks
+                for tank_id in tank_ids
             },
             circuits={
                 circuit_id: CircuitConfig.from_dict(

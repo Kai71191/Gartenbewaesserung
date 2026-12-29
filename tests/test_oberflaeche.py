@@ -342,6 +342,10 @@ def test_formulare_sind_vollstaendig_uebersetzt(plant):
         "fass_2": flow.tank_schema("fass_2", initial=True),
         "umpumpen_1": flow.transfer_schema("umpumpen_1", plant.options),
         "umpumpen_2": flow.transfer_schema("umpumpen_2", plant.options),
+        "fass_3": flow.extra_tank_schema(),
+        "umpumpen_3": flow.extra_transfer_schema(plant.options),
+        "regen": flow.rain_schema(),
+        "wasserautomatik": flow.adjust_schema(),
         "zaehler": flow.refresh_schema(),
         "kreis_1": flow.circuit_schema("kreis_1", plant.options),
         "kreis_2": flow.circuit_schema("kreis_2", plant.options),
@@ -383,6 +387,12 @@ async def test_dashboard_verweist_nur_auf_vorhandene_entitaeten(plant):
     del plant.options["faesser"]["fass_1"]["inhalt_entitaet"]
     del plant.options["faesser"]["fass_2"]["inhalt_entitaet"]
     plant.options["regen"] = {"regenmesser": "sensor.regen_heute"}
+    plant.options["faesser"]["fass_3"] = {
+        "name": "IBC Dachrinne",
+        "kapazitaet": 1200,
+        "startinhalt": 0,
+    }
+    plant.options["umpumpen"] = {"umpumpen_3": {"pumpe": "input_boolean.pumpe_3"}}
     for number in (1, 2):
         plant.options.setdefault("umpumpen", {})[f"umpumpen_{number}"] = {
             "pumpe": f"input_boolean.pumpe_{number}"

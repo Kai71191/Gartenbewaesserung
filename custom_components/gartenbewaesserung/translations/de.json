@@ -226,7 +226,48 @@
             "data_description": {
               "fass_2_dachflaeche": "Nur der Teil, der in dieses Fass läuft, von oben gemessen. Kommt weniger Wasser an als berechnet, trage eine kleinere Fläche ein."
             }
+          },
+          "fass_3": {
+            "name": "{fass_3}",
+            "data": {
+              "fass_3_regen": "Regen einrechnen",
+              "fass_3_dachflaeche": "Dachfläche"
+            },
+            "data_description": {
+              "fass_3_dachflaeche": "Nur der Teil, der in dieses Fass läuft, von oben gemessen. Kommt weniger Wasser an als berechnet, trage eine kleinere Fläche ein."
+            }
           }
+        }
+      },
+      "fass_3": {
+        "title": "Weiterer Wasserbehälter",
+        "description": "Ein Fass ohne Sensoren mit eigener Pumpe. Es dient nur der Anzeige und sperrt keine Bewässerung.",
+        "data": {
+          "verwendet": "Verwenden",
+          "name": "Name",
+          "kapazitaet": "Kapazität",
+          "startinhalt": "Aktueller Inhalt",
+          "warnschwelle": "Füllstandswarnung"
+        },
+        "data_description": {
+          "verwendet": "Ausgeschaltet verschwinden das Fass und seine Pumpe aus dem Dashboard. Die Angaben bleiben gespeichert.",
+          "startinhalt": "Geschätzt in Litern. Danach rechnet die Integration selbst weiter.",
+          "warnschwelle": "Bei 0 gibt es keine Warnung."
+        }
+      },
+      "umpumpen_3": {
+        "title": "Pumpe des weiteren Wasserbehälters",
+        "description": "Pumpt nur in eine Richtung und hört auf, wenn das Zielfass voll ist. Schaltet der Schwimmerschalter der Pumpe vorher ab, bleibt der Schalter bis zum Ende der längsten Dauer an.",
+        "data": {
+          "name": "Name",
+          "pumpe": "Pumpe",
+          "nach": "Pumpt in",
+          "dauer": "Längste Dauer",
+          "foerdermenge": "Fördermenge (optional)"
+        },
+        "data_description": {
+          "dauer": "Danach endet das Umpumpen in jedem Fall.",
+          "foerdermenge": "Damit schätzt die Integration die umgepumpten Liter und passt beide Füllstände an. Zählt höchstens, was laut Rechnung im Fass ist."
         }
       },
       "kreis_1": {
@@ -899,7 +940,48 @@
             "data_description": {
               "fass_2_dachflaeche": "Nur der Teil, der in dieses Fass läuft, von oben gemessen. Kommt weniger Wasser an als berechnet, trage eine kleinere Fläche ein."
             }
+          },
+          "fass_3": {
+            "name": "{fass_3}",
+            "data": {
+              "fass_3_regen": "Regen einrechnen",
+              "fass_3_dachflaeche": "Dachfläche"
+            },
+            "data_description": {
+              "fass_3_dachflaeche": "Nur der Teil, der in dieses Fass läuft, von oben gemessen. Kommt weniger Wasser an als berechnet, trage eine kleinere Fläche ein."
+            }
           }
+        }
+      },
+      "fass_3": {
+        "title": "Weiterer Wasserbehälter",
+        "description": "Ein Fass ohne Sensoren mit eigener Pumpe. Es dient nur der Anzeige und sperrt keine Bewässerung.",
+        "data": {
+          "verwendet": "Verwenden",
+          "name": "Name",
+          "kapazitaet": "Kapazität",
+          "startinhalt": "Aktueller Inhalt",
+          "warnschwelle": "Füllstandswarnung"
+        },
+        "data_description": {
+          "verwendet": "Ausgeschaltet verschwinden das Fass und seine Pumpe aus dem Dashboard. Die Angaben bleiben gespeichert.",
+          "startinhalt": "Geschätzt in Litern. Danach rechnet die Integration selbst weiter.",
+          "warnschwelle": "Bei 0 gibt es keine Warnung."
+        }
+      },
+      "umpumpen_3": {
+        "title": "Pumpe des weiteren Wasserbehälters",
+        "description": "Pumpt nur in eine Richtung und hört auf, wenn das Zielfass voll ist. Schaltet der Schwimmerschalter der Pumpe vorher ab, bleibt der Schalter bis zum Ende der längsten Dauer an.",
+        "data": {
+          "name": "Name",
+          "pumpe": "Pumpe",
+          "nach": "Pumpt in",
+          "dauer": "Längste Dauer",
+          "foerdermenge": "Fördermenge (optional)"
+        },
+        "data_description": {
+          "dauer": "Danach endet das Umpumpen in jedem Fall.",
+          "foerdermenge": "Damit schätzt die Integration die umgepumpten Liter und passt beide Füllstände an. Zählt höchstens, was laut Rechnung im Fass ist."
         }
       },
       "kreis_1": {

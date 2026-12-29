@@ -28,19 +28,25 @@ PLATFORMS: Final = [
 # Weitere Kreise oder Fässer: hier ergänzen, Flow-Schritt und Übersetzung
 # anlegen. Ablaufsteuerung und Entitäten arbeiten nur mit diesen Listen.
 CIRCUIT_IDS: Final = ("kreis_1", "kreis_2", "kreis_3")
-TANK_IDS: Final = ("fass_1", "fass_2")
-TRANSFER_IDS: Final = ("umpumpen_1", "umpumpen_2")
+TANK_IDS: Final = ("fass_1", "fass_2", "fass_3")
+TRANSFER_IDS: Final = ("umpumpen_1", "umpumpen_2", "umpumpen_3")
+# Das dritte Fass gibt es nur auf Wunsch. Es hat keine Sensoren und eine eigene Pumpe,
+# die nur in eine Richtung fördert.
+EXTRA_TANK: Final = "fass_3"
+EXTRA_TRANSFER: Final = "umpumpen_3"
 MAX_TRANSFER_MINUTES: Final = 240
 # Von, nach und längste Dauer in Minuten.
 TRANSFER_DEFAULTS: Final = {
     "umpumpen_1": ("fass_2", "fass_1", 10),
     "umpumpen_2": ("fass_1", "fass_2", 60),
+    "umpumpen_3": ("fass_3", "fass_1", 60),
 }
 
 # Füllstandssensoren je Fass, von oben nach unten sortiert.
 TANK_LEVEL_SENSORS: Final[dict[str, tuple[str, ...]]] = {
     "fass_1": ("oben", "mitte", "unten"),
     "fass_2": ("voll",),
+    "fass_3": (),
 }
 LEVEL_SENSOR_LABELS: Final = {
     "oben": "Oberer Füllstandssensor",
@@ -136,6 +142,7 @@ def conf_roof_area(tank_id: str) -> str:
 
 # --- Fässer ---
 CONF_CAPACITY: Final = "kapazitaet"
+CONF_TANK_USED: Final = "verwendet"
 CONF_CONTENT_ENTITY: Final = "inhalt_entitaet"
 CONF_WARN_LEVEL: Final = "warnschwelle"
 CONF_PLAUSIBILITY: Final = "plausibilitaet"
@@ -182,6 +189,7 @@ CONF_PRIORITY: Final = "prioritaet"
 CONF_TANK: Final = "entnahme"
 TANK_NONE: Final = "keins"
 CONF_START_TIMES: Final = "startzeiten"
+CONF_PUMP_RATE: Final = "foerdermenge"
 CONF_DURATION: Final = "dauer"
 CONF_MIN_DURATION: Final = "mindestdauer"
 CONF_SOAK: Final = "etappen"
@@ -244,6 +252,8 @@ class MeterType(StrEnum):
     DAILY = "tageszaehler"
     FLOW = "durchfluss"
     PULSE = "impulse"
+    # Ohne Sensor: Laufzeit mal Fördermenge der Pumpe. Nicht im Formular wählbar.
+    ESTIMATE = "schaetzung"
 
 
 class Correction(StrEnum):
@@ -448,6 +458,10 @@ SUN_GRACE: Final = 7200.0
 RAIN_GLITCH_TIME: Final = 900.0
 # Mehr Regen auf einmal ist ein Messfehler (mm).
 RAIN_MAX_STEP: Final = 100.0
+# Bleibt das Fass nach dem Umpumpen voll, folgt der nächste Versuch nach dieser Pause.
+FULL_RETRY_PAUSE: Final = 300.0
+# Danach ist eher der Sensor verklemmt, und die Pumpe liefe trocken.
+FULL_RETRY_LIMIT: Final = 6
 PLAUSIBILITY_DELAY: Final = 60.0
 # Mittelungsfenster für den aus einem Zähler abgeleiteten Durchfluss.
 COUNTER_FLOW_WINDOW: Final = 120.0

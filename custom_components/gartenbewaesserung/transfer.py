@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from .const import CheckKey, CircuitState, NotifyEvent, StopReason, Trigger
+from .const import CheckKey, CircuitState, MeterType, NotifyEvent, StopReason, Trigger
+from .metering import ConsumptionMeter
 from .models import TransferConfig
 from .release import Check, blocked
 from .runner import Persists, PumpController, Run
@@ -38,6 +39,14 @@ class TransferController(PumpController):
     def target(self) -> Tank | None:
         """Fass, in das gepumpt wird."""
         return self._manager.tanks.tanks.get(self.config.target)
+
+    def _new_meter(self) -> ConsumptionMeter:
+        meter = super()._new_meter()
+        if self.config.meter_type is MeterType.ESTIMATE:
+            source = self._manager.tanks.tanks.get(self.config.source)
+            if source is not None and source.calculated:
+                meter.limit = lambda: source.data.level
+        return meter
 
     @property
     def summary(self) -> str:
@@ -88,7 +97,9 @@ class TransferController(PumpController):
         if not manager.refresh.busy.isdisjoint(self.config.switches):
             found.append(blocked(CheckKey.TRANSFER, "Zähler werden gerade aufgefrischt"))
         for other in manager.transfers.values():
-            if other is not self and other.is_active:
+            if other is self or not other.is_active:
+                continue
+            if self.config.conflicts(other.config):
                 text = f"{other.config.name} läuft noch"
                 found.append(blocked(CheckKey.TRANSFER, text))
         return found

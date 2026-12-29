@@ -38,6 +38,7 @@ from .const import (
     TICK_INTERVAL,
     CircuitState,
     FaultCode,
+    MeterType,
     NotifyEvent,
     RunResult,
     StopReason,
@@ -247,6 +248,10 @@ class PumpController:
         """Zustand, solange nichts läuft und keine Störung besteht."""
         raise NotImplementedError
 
+    def _new_meter(self) -> ConsumptionMeter:
+        """Messung für den nächsten Vorgang."""
+        return ConsumptionMeter(self._hass, self.config)
+
     def _plan(self, trigger: Trigger) -> Plan:
         """Laufzeit des nächsten Vorgangs."""
         return Plan(min(self.config.duration, self.config.max_runtime) * 60)
@@ -384,8 +389,8 @@ class PumpController:
 
     @property
     def has_meter(self) -> bool:
-        """Ob ein Verbrauchssensor eingerichtet ist."""
-        return self.config.meter_entity is not None
+        """Ob die Wassermenge gemessen oder geschätzt wird."""
+        return self.config.meter_type is not MeterType.NONE
 
     # --- Bedienung ---
 
@@ -403,7 +408,7 @@ class PumpController:
             trigger=trigger,
             planned=planned,
             duration=plan.water,
-            meter=ConsumptionMeter(self._hass, config),
+            meter=self._new_meter(),
             begun_at=dt_util.utcnow(),
             pump=None if self._manager.config.tap_water else config.pump,
             soak=plan.soak,

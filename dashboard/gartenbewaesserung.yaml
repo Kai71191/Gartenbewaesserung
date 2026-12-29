@@ -140,6 +140,40 @@ views:
             grid_options:
               columns: full
           - type: tile
+            entity: sensor.gartenbewaesserung_fass_3_fuellstand
+            name:
+              type: device
+            color: blue
+            visibility:
+              - condition: state
+                entity: binary_sensor.gartenbewaesserung_fass_3_fuellstand_niedrig
+                state: 'off'
+            state_content:
+              - state
+              - menge
+            features:
+              - type: bar-gauge
+            features_position: inline
+            grid_options:
+              columns: full
+          - type: tile
+            entity: sensor.gartenbewaesserung_fass_3_fuellstand
+            name:
+              type: device
+            color: red
+            visibility:
+              - condition: state
+                entity: binary_sensor.gartenbewaesserung_fass_3_fuellstand_niedrig
+                state: 'on'
+            state_content:
+              - state
+              - menge
+            features:
+              - type: bar-gauge
+            features_position: inline
+            grid_options:
+              columns: full
+          - type: tile
             entity: switch.gartenbewaesserung_umpumpen_1_aktiv
             name:
               type: device
@@ -180,6 +214,27 @@ views:
                     state: 'on'
                   - condition: state
                     entity: switch.gartenbewaesserung_umpumpen_2_aktiv
+                    state: 'off'
+          - type: tile
+            entity: switch.gartenbewaesserung_umpumpen_3_aktiv
+            name:
+              type: device
+            color: blue
+            state_content:
+              - anzeige
+            features:
+              - type: toggle
+            features_position: inline
+            grid_options:
+              columns: full
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: switch.gartenbewaesserung_umpumpen_3_aktiv
+                    state: 'on'
+                  - condition: state
+                    entity: switch.gartenbewaesserung_umpumpen_3_aktiv
                     state: 'off'
           - type: markdown
             content: '{{ state_attr(''sensor.gartenbewaesserung_wasserweg'', ''anzeige'') }}'
@@ -1387,12 +1442,79 @@ views:
                 row:
                   entity: binary_sensor.gartenbewaesserung_fass_2_sensor_voll
                   name: Voll
+          - type: markdown
+            text_only: true
+            content: '{{ device_name(''sensor.gartenbewaesserung_fass_3_inhalt'') or ''Fass 3'' }}'
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: binary_sensor.gartenbewaesserung_fass_3_fuellstand_niedrig
+                    state: 'on'
+                  - condition: state
+                    entity: binary_sensor.gartenbewaesserung_fass_3_fuellstand_niedrig
+                    state: 'off'
+          - type: entities
+            entities:
+              - entity: sensor.gartenbewaesserung_fass_3_inhalt
+                name: Inhalt
+              - entity: sensor.gartenbewaesserung_fass_3_frei
+                name: Frei
+              - entity: sensor.gartenbewaesserung_fass_3_kapazitaet
+                name: Kapazität
+              - entity: number.gartenbewaesserung_fass_3_warnschwelle
+                name: Warnung unter
+              - type: conditional
+                conditions:
+                  - entity: number.gartenbewaesserung_fass_3_inhalt
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: number.gartenbewaesserung_fass_3_inhalt
+                  name: Inhalt richtigstellen
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_fass_3_regen
+                    state:
+                      - 'on'
+                      - 'off'
+                row:
+                  entity: switch.gartenbewaesserung_fass_3_regen
+                  name: Regen einrechnen
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_fass_3_regen
+                    state:
+                      - 'on'
+                      - 'off'
+                row:
+                  entity: number.gartenbewaesserung_fass_3_dachflaeche
+                  name: Dachfläche
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_fass_3_regen
+                    state:
+                      - 'on'
+                      - 'off'
+                row:
+                  entity: sensor.gartenbewaesserung_fass_3_regen_heute
+                  name: Heute aus Regen
+            visibility:
+              - condition: or
+                conditions:
+                  - condition: state
+                    entity: binary_sensor.gartenbewaesserung_fass_3_fuellstand_niedrig
+                    state: 'on'
+                  - condition: state
+                    entity: binary_sensor.gartenbewaesserung_fass_3_fuellstand_niedrig
+                    state: 'off'
           - type: entities
             title: Umpumpen
             entities:
               - type: conditional
                 conditions:
-                  - entity: switch.gartenbewaesserung_umpumpen_1_aktiv
+                  - entity: switch.gartenbewaesserung_umpumpen_1_autostart
                     state:
                       - 'on'
                       - 'off'
@@ -1412,6 +1534,10 @@ views:
                     state:
                       - 'on'
                       - 'off'
+                  - entity: sensor.gartenbewaesserung_umpumpen_1_menge_letzter
+                    state_not:
+                      - unavailable
+                      - unknown
                 row:
                   entity: sensor.gartenbewaesserung_umpumpen_1_menge_letzter
               - type: conditional
@@ -1420,11 +1546,15 @@ views:
                     state:
                       - 'on'
                       - 'off'
+                  - entity: sensor.gartenbewaesserung_umpumpen_1_menge_heute
+                    state_not:
+                      - unavailable
+                      - unknown
                 row:
                   entity: sensor.gartenbewaesserung_umpumpen_1_menge_heute
               - type: conditional
                 conditions:
-                  - entity: switch.gartenbewaesserung_umpumpen_2_aktiv
+                  - entity: switch.gartenbewaesserung_umpumpen_2_autostart
                     state:
                       - 'on'
                       - 'off'
@@ -1444,6 +1574,10 @@ views:
                     state:
                       - 'on'
                       - 'off'
+                  - entity: sensor.gartenbewaesserung_umpumpen_2_menge_letzter
+                    state_not:
+                      - unavailable
+                      - unknown
                 row:
                   entity: sensor.gartenbewaesserung_umpumpen_2_menge_letzter
               - type: conditional
@@ -1452,5 +1586,41 @@ views:
                     state:
                       - 'on'
                       - 'off'
+                  - entity: sensor.gartenbewaesserung_umpumpen_2_menge_heute
+                    state_not:
+                      - unavailable
+                      - unknown
                 row:
                   entity: sensor.gartenbewaesserung_umpumpen_2_menge_heute
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_umpumpen_3_aktiv
+                    state:
+                      - 'on'
+                      - 'off'
+                row:
+                  entity: number.gartenbewaesserung_umpumpen_3_dauer
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_umpumpen_3_aktiv
+                    state:
+                      - 'on'
+                      - 'off'
+                  - entity: sensor.gartenbewaesserung_umpumpen_3_menge_letzter
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: sensor.gartenbewaesserung_umpumpen_3_menge_letzter
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_umpumpen_3_aktiv
+                    state:
+                      - 'on'
+                      - 'off'
+                  - entity: sensor.gartenbewaesserung_umpumpen_3_menge_heute
+                    state_not:
+                      - unavailable
+                      - unknown
+                row:
+                  entity: sensor.gartenbewaesserung_umpumpen_3_menge_heute

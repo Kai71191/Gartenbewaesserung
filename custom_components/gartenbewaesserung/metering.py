@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Callable
 
 from homeassistant.const import (
     ATTR_UNIT_OF_MEASUREMENT,
@@ -32,6 +33,9 @@ RESET_RATIO = 0.9
 # Mehr fördert keine Gartenpumpe, in Litern pro Minute.
 MAX_PLAUSIBLE_FLOW = 100
 
+# Hier wird ein Durchfluss über die Zeit aufsummiert statt ein Zähler gelesen.
+RATE_TYPES = (MeterType.FLOW, MeterType.ESTIMATE)
+
 
 def meter_unit_valid(meter_type: MeterType, unit: str | None) -> bool:
     """Ob die Maßeinheit zum Messverfahren passt. Ohne Einheit gilt Liter."""
@@ -52,6 +56,8 @@ class ConsumptionMeter:
         """Messung vorbereiten."""
         self._hass = hass
         self._config = config
+        # Mehr als der Rest im Fass kann eine Pumpe nicht fördern. Nur für Schätzungen.
+        self.limit: Callable[[], float | None] | None = None
         self.liters = 0.0
         self.incomplete = False
         self.available = False
@@ -94,6 +100,9 @@ class ConsumptionMeter:
     def mark_running(self, now: float) -> None:
         """Beginn der Durchflussüberwachung nach der Anlaufzeit festlegen."""
         self._last_flow = now + self._config.startup_time
+        if self._config.meter_type is MeterType.ESTIMATE:
+            self._rate = self._config.pump_rate
+            self._rate_time = now
 
     def pause(self, now: float) -> None:
         """Die Pumpe steht zwischen zwei Etappen."""
@@ -127,7 +136,7 @@ class ConsumptionMeter:
 
         Ein Durchflusssensor meldet die Null oft verspätet.
         """
-        if self._config.meter_type is MeterType.FLOW:
+        if self._config.meter_type in RATE_TYPES:
             self.update(now)
             self._frozen = True
 
@@ -137,11 +146,11 @@ class ConsumptionMeter:
             return 0.0
         before = self.liters
         clock = self._clock(now)
-        if self._config.meter_type is MeterType.FLOW:
+        if self._config.meter_type in RATE_TYPES:
             self._integrate(now)
         self._read(now)
         delta = self.liters - before
-        if self._config.meter_type is not MeterType.FLOW:
+        if self._config.meter_type not in RATE_TYPES:
             if delta > 0:
                 self._last_flow = max(self._last_flow, clock)
             self._window.append((clock, self.liters))
@@ -151,7 +160,7 @@ class ConsumptionMeter:
 
     def flow(self, now: float) -> float | None:
         """Aktueller Durchfluss in l/min."""
-        if self._config.meter_type is MeterType.FLOW:
+        if self._config.meter_type in RATE_TYPES:
             return None if self._frozen else self._rate
         return self._window_flow(self._clock(now), 0.0)
 
@@ -188,11 +197,17 @@ class ConsumptionMeter:
             # Lücken nicht schätzen, sondern als unvollständig kennzeichnen.
             self.incomplete = True
             return
-        self.liters += self._rate * elapsed / 60
+        added = self._rate * elapsed / 60
+        left = self.limit() if self.limit else None
+        self.liters += added if left is None else min(added, max(0.0, left))
         if self._rate > NO_FLOW_THRESHOLD:
             self._last_flow = max(self._last_flow, self._clock(now))
 
     def _read(self, now: float) -> None:
+        if self._config.meter_type is MeterType.ESTIMATE:
+            self.available = True
+            self._rate = self._rate or 0.0
+            return
         state = self._hass.states.get(self._config.meter_entity or "")
         value = self._convert(state)
         self.available = value is not None

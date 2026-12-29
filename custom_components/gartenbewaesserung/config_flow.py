@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from copy import deepcopy
 from itertools import pairwise
 from typing import Any
@@ -27,6 +27,7 @@ from .models import (
     TankConfig,
     TransferConfig,
     used_circuits,
+    used_tanks,
 )
 from .notifications import available_targets
 from .pictures import (
@@ -49,9 +50,17 @@ CIRCUIT_DEFAULTS = {
 TANK_DEFAULTS = {
     "fass_1": ("Großes Fass", 1900, 300),
     "fass_2": ("Kleines Fass", 300, 60),
+    # Dieses Fass wird mit Absicht leer gepumpt, eine Warnung wäre nur lästig.
+    "fass_3": ("IBC Dachrinne", 1200, 0),
 }
 LEVEL_POINT_DEFAULTS = {"oben": 1900, "mitte": 1250, "unten": 480, "voll": 300}
-TRANSFER_NAMES = {"umpumpen_1": "Fass 2 → Fass 1", "umpumpen_2": "Fass 1 → Fass 2"}
+TRANSFER_NAMES = {
+    "umpumpen_1": "Fass 2 → Fass 1",
+    "umpumpen_2": "Fass 1 → Fass 2",
+    "umpumpen_3": "Dachrinne → IBC",
+}
+# Vorschlag für die Pumpe, wenn es diese Entität gibt.
+EXTRA_PUMP = "switch.pumpe_dachrinne"
 
 
 # --- Selektoren ---
@@ -181,12 +190,12 @@ def adjust_schema() -> vol.Schema:
     )
 
 
-def rain_schema() -> vol.Schema:
+def rain_schema(tank_ids: Collection[str] = c.TANK_IDS) -> vol.Schema:
     """Regenmesser und Dachfläche je Fass."""
     fields: dict[Any, Any] = {
         vol.Optional(c.CONF_RAIN_GAUGE): _entity(VALUE_DOMAINS),
     }
-    for tank_id in c.TANK_IDS:
+    for tank_id in tank_ids:
         fields[vol.Required(tank_id)] = section(
             vol.Schema(
                 {
@@ -205,7 +214,8 @@ def _metering_fields(settle: int = 3) -> dict[Any, Any]:
     """Felder der Verbrauchsmessung."""
     return {
         vol.Required(c.CONF_METER_TYPE, default=c.MeterType.NONE.value): _choice(
-            [kind.value for kind in c.MeterType], "messverfahren"
+            [kind.value for kind in c.MeterType if kind is not c.MeterType.ESTIMATE],
+            "messverfahren",
         ),
         vol.Optional(c.CONF_METER_ENTITY): _entity([*VALUE_DOMAINS, "counter"]),
         vol.Required(c.CONF_LITERS_PER_PULSE, default=1): _number(
@@ -234,10 +244,26 @@ def _tank_choice(options: Mapping[str, Any], none: bool = False) -> sel.SelectSe
             label=tanks.get(tank_id, {}).get(c.CONF_NAME) or TANK_DEFAULTS[tank_id][0],
         )
         for tank_id in c.TANK_IDS
+        if tank_id != c.EXTRA_TANK or tank_id in used_tanks(options)
     ]
     if none:
         choices.insert(0, sel.SelectOptionDict(value=c.TANK_NONE, label="Keinem Fass"))
     return _choice(choices)
+
+
+def extra_tank_schema(added: bool = True) -> vol.Schema:
+    """Drittes Fass ohne Sensoren."""
+    name, capacity, warn = TANK_DEFAULTS[c.EXTRA_TANK]
+    liters = _number(0, 100000, 1, "l")
+    return vol.Schema(
+        {
+            vol.Required(c.CONF_TANK_USED, default=True): BOOLEAN,
+            vol.Required(c.CONF_NAME, default=name): TEXT,
+            vol.Required(c.CONF_CAPACITY, default=capacity): _number(1, 100000, 1, "l"),
+            **({vol.Required(c.CONF_START_LEVEL, default=0): liters} if added else {}),
+            vol.Required(c.CONF_WARN_LEVEL, default=warn): liters,
+        }
+    )
 
 
 def tank_schema(tank_id: str, initial: bool = False) -> vol.Schema:
@@ -415,6 +441,22 @@ def transfer_schema(transfer_id: str, options: Mapping[str, Any]) -> vol.Schema:
     )
 
 
+def extra_transfer_schema(options: Mapping[str, Any]) -> vol.Schema:
+    """Pumpe des dritten Fasses: eine Richtung, keine Ventile, keine Sensoren."""
+    _, target, minutes = c.TRANSFER_DEFAULTS[c.EXTRA_TRANSFER]
+    return vol.Schema(
+        {
+            vol.Required(c.CONF_NAME, default=TRANSFER_NAMES[c.EXTRA_TRANSFER]): TEXT,
+            vol.Optional(c.CONF_PUMP): _entity(SWITCH_DOMAINS),
+            vol.Required(c.CONF_TO, default=target): _tank_choice(options),
+            vol.Required(c.CONF_DURATION, default=minutes): _number(
+                1, c.MAX_TRANSFER_MINUTES, 1, "min"
+            ),
+            vol.Optional(c.CONF_PUMP_RATE): _number(0.1, 1000, 0.1, "l/min"),
+        }
+    )
+
+
 def refresh_schema() -> vol.Schema:
     """Schritt 6: Tageszähler auffrischen."""
     return vol.Schema(
@@ -511,7 +553,7 @@ def validate_rain(
 ) -> dict[str, str]:
     """Ein eingeschaltetes Fass braucht Regenmesser und Dachfläche."""
     gauge = data.get(c.CONF_RAIN_GAUGE)
-    active = [key for key in c.TANK_IDS if data[c.conf_rain_active(key)]]
+    active = [key for key in c.TANK_IDS if data.get(c.conf_rain_active(key))]
     if active and not gauge:
         return {c.CONF_RAIN_GAUGE: "entity_required"}
     state = hass.states.get(gauge) if gauge else None
@@ -741,7 +783,7 @@ class _StepsMixin:
         return await self._async_form(
             "regen",
             (c.SECTION_RAIN,),
-            rain_schema(),
+            rain_schema(used_tanks(self._options)),
             user_input,
             lambda data: validate_rain(self.hass, data, tanks),
             placeholders={
@@ -773,6 +815,22 @@ class _StepsMixin:
     ) -> ConfigFlowResult:
         """Kleines Fass."""
         return await self._async_tank("fass_2", user_input)
+
+    async def async_step_fass_3(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Drittes Fass ohne Sensoren, auf Wunsch."""
+        # Beim Absenden stehen die neuen Werte noch nicht in den Optionen.
+        added = c.EXTRA_TANK not in used_tanks(self._options)
+        extra = {c.CONF_TANK_USED: True} if added else None
+        return await self._async_form(
+            c.EXTRA_TANK,
+            (c.SECTION_TANKS, c.EXTRA_TANK),
+            extra_tank_schema(added),
+            user_input,
+            lambda data: validate_tank(c.EXTRA_TANK, data),
+            extra,
+        )
 
     async def _async_circuit(
         self, circuit_id: str, user_input: dict[str, Any] | None
@@ -864,6 +922,21 @@ class _StepsMixin:
         """Umpumpen vom ersten ins zweite Fass."""
         return await self._async_transfer("umpumpen_2", user_input)
 
+    async def async_step_umpumpen_3(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pumpe des dritten Fasses."""
+        saved = self._options.get(c.SECTION_TRANSFERS, {}).get(c.EXTRA_TRANSFER)
+        suggest = saved is None and self.hass.states.get(EXTRA_PUMP) is not None
+        return await self._async_form(
+            c.EXTRA_TRANSFER,
+            (c.SECTION_TRANSFERS, c.EXTRA_TRANSFER),
+            extra_transfer_schema(self._options),
+            user_input,
+            lambda data: validate_transfer(self.hass, c.EXTRA_TRANSFER, data),
+            {c.CONF_PUMP: EXTRA_PUMP} if suggest and user_input is None else None,
+        )
+
     async def async_step_zaehler(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
@@ -900,9 +973,11 @@ class _StepsMixin:
 SETUP_ORDER = (
     "allgemein",
     "wetter",
-    *c.TANK_IDS,
+    "fass_1",
+    "fass_2",
     *c.CIRCUIT_IDS,
-    *c.TRANSFER_IDS,
+    "umpumpen_1",
+    "umpumpen_2",
     "zaehler",
     "benachrichtigungen",
 )
@@ -961,13 +1036,19 @@ class GartenbewaesserungOptions(_StepsMixin, OptionsFlow):
             "wetter": "Wetter",
             "wasserautomatik": "Wasserautomatik",
         }
-        for tank_id, tank in options[c.SECTION_TANKS].items():
-            menu[tank_id] = f"Wasserbehälter: {tank[c.CONF_NAME]}"
+        tanks = used_tanks(options)
+        for tank_id in tanks:
+            name = options[c.SECTION_TANKS][tank_id][c.CONF_NAME]
+            menu[tank_id] = f"Wasserbehälter: {name}"
+        if c.EXTRA_TANK not in tanks:
+            menu[c.EXTRA_TANK] = "Weiteren Wasserbehälter hinzufügen"
         menu["regen"] = "Regen in die Fässer"
         for circuit_id in used_circuits(options):
             menu[circuit_id] = _circuit_name(circuit_id, options)
         transfers = options.get(c.SECTION_TRANSFERS, {})
         for transfer_id in c.TRANSFER_IDS:
+            if transfer_id == c.EXTRA_TRANSFER and c.EXTRA_TANK not in tanks:
+                continue
             saved = transfers.get(transfer_id, {})
             name = saved.get(c.CONF_NAME) or TRANSFER_NAMES[transfer_id]
             menu[transfer_id] = f"Umpumpen: {name}"
@@ -976,6 +1057,13 @@ class GartenbewaesserungOptions(_StepsMixin, OptionsFlow):
         return self.async_show_menu(step_id="init", menu_options=menu)
 
     async def _async_done(self, step_id: str) -> ConfigFlowResult:
+        if (
+            step_id == c.EXTRA_TANK
+            and c.EXTRA_TANK in used_tanks(self._options)
+            and c.EXTRA_TRANSFER not in self._options.get(c.SECTION_TRANSFERS, {})
+        ):
+            # Beim Hinzufügen gleich nach der Pumpe fragen.
+            return await self.async_step_umpumpen_3()
         # Nur den bearbeiteten Bereich übernehmen: Entitäten können andere Werte
         # geändert haben, während das Formular offen war.
         options = deepcopy(dict(self.config_entry.options))
@@ -986,6 +1074,9 @@ class GartenbewaesserungOptions(_StepsMixin, OptionsFlow):
                 break
         else:
             options[step_id] = self._options[step_id]
+        if step_id == c.EXTRA_TRANSFER and c.EXTRA_TANK not in used_tanks(options):
+            tank = self._options[c.SECTION_TANKS][c.EXTRA_TANK]
+            options[c.SECTION_TANKS][c.EXTRA_TANK] = tank
         if step_id == "allgemein":
             self.hass.config_entries.async_update_entry(
                 self.config_entry, title=options[step_id][c.CONF_NAME]

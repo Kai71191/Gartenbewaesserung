@@ -160,8 +160,10 @@ def overview() -> dict:
             tile(central("sensor", "verbrauch_heute"), "Verbrauch heute"),
             *tank_tiles(1),
             *tank_tiles(2),
+            *tank_tiles(3),
             transfer_tile(1),
             transfer_tile(2),
+            transfer_tile(3),
             {
                 "type": "markdown",
                 "content": (
@@ -373,7 +375,12 @@ def tank_tiles(number: int) -> list[dict]:
         tile(
             f"sensor.{e}_fuellstand",
             color="blue",
-            visibility=[{"condition": "state", "entity": low, "state_not": "on"}],
+            # Das dritte Fass gibt es nur auf Wunsch.
+            visibility=(
+                visible_state(low, "off")
+                if number == 3
+                else [{"condition": "state", "entity": low, "state_not": "on"}]
+            ),
             **base,
         ),
         tile(
@@ -404,15 +411,28 @@ def transfer_tile(number: int) -> dict:
 def transfer_rows() -> list[dict]:
     """Einstellungen für das Umpumpen, nur wenn eingerichtet."""
     rows: list[dict] = []
-    for number in (1, 2):
+    for number in (1, 2, 3):
         e = f"{P}_umpumpen_{number}"
-        condition = [{"entity": f"switch.{e}_aktiv", "state": ["on", "off"]}]
+        used = {"entity": f"switch.{e}_aktiv", "state": ["on", "off"]}
         for entity in (
             f"switch.{e}_autostart",
             f"number.{e}_dauer",
             f"sensor.{e}_menge_letzter",
             f"sensor.{e}_menge_heute",
         ):
+            condition = [used]
+            if entity.startswith("switch."):
+                if number == 3:
+                    # Das dritte Fass kann nicht melden, dass es voll ist.
+                    continue
+                # Nur bei einem Ausgangsfass mit Vollsensor vorhanden.
+                condition = [{"entity": entity, "state": ["on", "off"]}]
+            elif entity.startswith("sensor."):
+                # Ohne Messung und ohne Fördermenge gibt es keine Menge.
+                condition = [
+                    used,
+                    {"entity": entity, "state_not": ["unavailable", "unknown"]},
+                ]
             rows.append(
                 {
                     "type": "conditional",
@@ -582,10 +602,15 @@ def settings_view() -> dict:
             )
         ],
     }
+    extra = f"binary_sensor.{P}_fass_3_fuellstand_niedrig"
     tanks = [
         {"type": "heading", "heading": "Fässer", "icon": "mdi:barrel"},
         *tank_details(1, {"oben": "Oben", "mitte": "Mitte", "unten": "Unten"}),
         *tank_details(2, {"voll": "Voll"}),
+        *(
+            card | {"visibility": visible_if_exists(extra)}
+            for card in tank_details(3, {})
+        ),
         {"type": "entities", "title": "Umpumpen", "entities": transfer_rows()},
     ]
     return {

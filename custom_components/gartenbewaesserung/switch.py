@@ -66,10 +66,11 @@ async def async_setup_entry(
                 for day in WEEKDAYS
             ),
             *(RainSwitch(manager, *item) for item in manager.rain_tanks.items()),
+            *(TransferSwitch(manager, transfer) for transfer in manager.usable_transfers),
             *(
-                kind(manager, transfer)
+                AutoStartSwitch(manager, transfer)
                 for transfer in manager.usable_transfers
-                for kind in (TransferSwitch, AutoStartSwitch)
+                if transfer.config.can_auto_start
             ),
         ]
     )

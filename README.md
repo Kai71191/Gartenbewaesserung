@@ -1,6 +1,6 @@
 # Gartenbewässerung für Home Assistant
 
-Custom Integration für bis zu drei Bewässerungskreise: Zeitplan, Wetterfreigabe, Verbrauchsmessung, Warteschlange und Störungsspeicher. Dazu kommen zwei Wasserbehälter mit eigener Füllstandsrechnung und das Umpumpen zwischen ihnen. Alles wird über die Oberfläche eingerichtet, läuft lokal und braucht keine zusätzlichen YAML-Automatisierungen oder Helfer.
+Custom Integration für bis zu drei Bewässerungskreise: Zeitplan, Wetterfreigabe, Verbrauchsmessung, Warteschlange und Störungsspeicher. Dazu kommen zwei Wasserbehälter, auf Wunsch ein dritter, mit eigener Füllstandsrechnung und das Umpumpen zwischen ihnen. Alles wird über die Oberfläche eingerichtet, läuft lokal und braucht keine zusätzlichen YAML-Automatisierungen oder Helfer.
 
 Benötigt Home Assistant 2026.10 oder neuer. Getestet mit 2026.10.4 und 2026.12.3.
 
@@ -41,6 +41,7 @@ Die Einrichtung führt durch elf Seiten. Später erreichst du jede Seite einzeln
 | Wetter | Entitäten für Höchsttemperatur, Regen heute, Regen morgen und optional Regen der letzten 24 Stunden. Sensoren und Zahlen-Helfer (`input_number`) funktionieren. |
 | Wasserautomatik | Nur im Zahnrad-Menü, zuerst ausgeschaltet. Dauer nach Temperatur und Sonnenstunden. |
 | Wasserbehälter 1 und 2 | Kapazität, aktueller Inhalt, Warnschwelle, Füllstandssensoren mit Schaltpunkt in Litern und Geräte, die bei vollem Fass ausgehen. Optional ein echter Füllstandsmesser (l, m³ oder %). |
+| Weiterer Wasserbehälter | Nur im Zahnrad-Menü. Fass ohne Sensoren mit eigener Pumpe, siehe [Umpumpen](#umpumpen). |
 | Regen in die Fässer | Nur im Zahnrad-Menü, zuerst ausgeschaltet. Regenmesser und Dachfläche je Fass. |
 | Kreis 1 bis 3 | Pumpe, bis zu drei Ventile, Fass, aus dem das Wasser stammt, Zeitplan, Verbrauchssensor, Sicherheitsgrenzen, eigene Wettergrenzwerte. |
 | Umpumpen 1 und 2 | Richtung, Pumpe, bis zu drei Ventile, längste Dauer, Verbrauchssensor, automatischer Start. Ohne Pumpe bleibt die Funktion ungenutzt. |
@@ -250,7 +251,16 @@ Es gilt dieselbe Reihenfolge wie bei der Bewässerung: Ventile vor Pumpe, beim B
 - eine Bewässerung dieselben Geräte braucht oder
 - eine Störung auftritt.
 
-Nicht möglich ist ein Start, wenn das Zielfass voll ist, sein Vollsensor keinen Wert liefert, das andere Umpumpen läuft oder eine Störung gespeichert ist. Hat das Zielfass keinen Vollsensor, begrenzt nur die längste Dauer die Menge. Wetter, Wochentage und die globale Freigabe spielen keine Rolle.
+Nicht möglich ist ein Start, wenn das Zielfass voll ist, sein Vollsensor keinen Wert liefert, Umpumpen in Gegenrichtung oder mit denselben Geräten läuft oder eine Störung gespeichert ist. Hat das Zielfass keinen Vollsensor, begrenzt nur die längste Dauer die Menge. Wetter, Wochentage und die globale Freigabe spielen keine Rolle.
+
+**Fass bleibt voll.** Läuft bei Starkregen Wasser nach oder war der automatische Start gerade gesperrt, versucht es die Integration erneut: sofort, wenn die Sperre wegfällt, und fünf Minuten nach jedem Umpumpen. Nach sechs Versuchen ist Schluss, damit die Pumpe bei einem verklemmten Sensor nicht dauernd trocken läuft. Hast du das Umpumpen von Hand beendet, beginnt es erst wieder, wenn das Fass neu voll wird.
+
+**Weiterer Wasserbehälter.** Für ein Fass ohne Sensoren, zum Beispiel an der Dachrinne, dessen Pumpe nur in ein anderes Fass fördert. Hinzufügen im Zahnrad-Menü mit „Weiteren Wasserbehälter hinzufügen“, danach folgt gleich die Pumpe. Im Dashboard erscheinen Füllstand und Schalter.
+
+- Umgepumpt wird nur von Hand. Ein automatischer Start ist nicht möglich, weil kein Sensor „voll“ meldet.
+- Das Umpumpen endet, wenn das Zielfass voll meldet, die längste Dauer erreicht ist oder du ausschaltest. Es darf neben dem übrigen Umpumpen und der Bewässerung laufen.
+- Mit einer **Fördermenge** in l/min schätzt die Integration die Liter und ändert beide Füllstände. Sie zählt höchstens so viel, wie laut Rechnung im Fass ist. Ohne Fördermenge bleiben die Füllstände beim Umpumpen gleich.
+- Einen Schwimmerschalter in der Pumpe kann die Integration nicht sehen. Schaltet er ab, bleibt der Schalter bis zum Ende der längsten Dauer an.
 
 Nach dem Ausschalten wartet die Integration noch auf den letzten Zählerstand, voreingestellt 30 Sekunden. So lange steht „Aus, wartet auf Zählerstand“ im Dashboard. Kürzer stellst du das unter „Nachlauf der Messung“ ein.
 
@@ -313,7 +323,7 @@ Muster: `sensor.gartenbewaesserung_<name>`, bei Kreisen `sensor.gartenbewaesseru
 | `sensor…_sperrgrund`, `_laufender_kreis`, `_wartende_kreise`, `_naechster_start` | Übersicht |
 | `sensor…_temperaturprognose`, `_niederschlag_heute`, `_niederschlag_morgen`, `_niederschlag_24h` | Eingelesene Wetterwerte |
 | `sensor…_verbrauch_heute`, `_verbrauch_monat`, `_verbrauch_jahr`, `_verbrauch_gesamt` | Verbrauch aller Kreise |
-| `sensor…_wasserinhalt_gesamt`, `_kapazitaet_gesamt`, `_fuellstand_gesamt` | Beide Fässer |
+| `sensor…_wasserinhalt_gesamt`, `_kapazitaet_gesamt`, `_fuellstand_gesamt` | Alle Fässer zusammen |
 | `button…_alle_stoppen`, `_alle_quittieren` | Zentrale Bedienung |
 
 ### Je Fass
