@@ -23,7 +23,6 @@ from .const import (
     CONF_WEEKDAYS,
     SECTION_ADJUST,
     SECTION_CIRCUITS,
-    SECTION_GENERAL,
     SECTION_RAIN,
     SECTION_TRANSFERS,
     SECTION_WEATHER,
@@ -59,9 +58,13 @@ async def async_setup_entry(
             ReleaseSwitch(manager),
             TapWaterSwitch(manager),
             *(CheckSwitch(manager, key) for key in CHECK_SWITCHES),
-            *(WeekdaySwitch(manager, day) for day in WEEKDAYS),
             *(AdjustSwitch(manager, key) for key in ADJUST_SWITCHES),
             *(SoakSwitch(manager, circuit) for circuit in manager.used_circuits),
+            *(
+                WeekdaySwitch(manager, circuit, day)
+                for circuit in manager.used_circuits
+                for day in WEEKDAYS
+            ),
             *(RainSwitch(manager, *item) for item in manager.rain_tanks.items()),
             *(
                 kind(manager, transfer)
@@ -230,34 +233,37 @@ class RainSwitch(TankEntity, SwitchEntity):
         )
 
 
-class WeekdaySwitch(CentralEntity, SwitchEntity):
-    """Global freigegebener Wochentag."""
+class WeekdaySwitch(RunEntity[CircuitController], SwitchEntity):
+    """Bewässerungstag eines Kreises."""
 
     _attr_entity_category = EntityCategory.CONFIG
 
-    def __init__(self, manager: IrrigationManager, day: str) -> None:
+    def __init__(
+        self, manager: IrrigationManager, circuit: CircuitController, day: str
+    ) -> None:
         """Schalter anlegen."""
         super().__init__(
-            manager, "switch", SwitchEntityDescription(key=f"wochentag_{day}")
+            manager, "switch", circuit, SwitchEntityDescription(key=f"wochentag_{day}")
         )
         self._index = WEEKDAYS.index(day)
 
     @property
     def is_on(self) -> bool:
         """Ob an diesem Tag automatisch bewässert werden darf."""
-        return self._index in self.manager.config.general.weekdays
+        return self._index in self.controller.config.weekdays
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Tag freigeben."""
-        self._set(self.manager.config.general.weekdays | {self._index})
+        self._set(self.controller.config.weekdays | {self._index})
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Tag sperren."""
-        self._set(self.manager.config.general.weekdays - {self._index})
+        self._set(self.controller.config.weekdays - {self._index})
 
     def _set(self, days: frozenset[int]) -> None:
         self.manager.async_set_option(
-            (SECTION_GENERAL, CONF_WEEKDAYS), [WEEKDAYS[day] for day in sorted(days)]
+            (SECTION_CIRCUITS, self.controller.key, CONF_WEEKDAYS),
+            [WEEKDAYS[day] for day in sorted(days)],
         )
 
 

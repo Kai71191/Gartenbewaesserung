@@ -15,12 +15,16 @@ from .const import (
     CONF_CORRECTION,
     CONF_NOTIFY_EVENTS,
     CONF_START_ENTITY,
+    CONF_WEEKDAYS,
     CONFIG_VERSION,
     DOMAIN,
     MANUFACTURER,
     PLATFORMS,
+    SECTION_CIRCUITS,
+    SECTION_GENERAL,
     SECTION_NOTIFICATIONS,
     SECTION_TANKS,
+    WEEKDAYS,
     Correction,
     NotifyEvent,
     StopReason,
@@ -85,8 +89,8 @@ async def async_migrate_entry(
     """Einstellungen früherer Versionen übernehmen."""
     if entry.version > CONFIG_VERSION:
         return False
+    options = deepcopy(dict(entry.options))
     if entry.version == 1:
-        options = deepcopy(dict(entry.options))
         for tank in options.get(SECTION_TANKS, {}).values():
             # Ein Zahlen-Helfer misst nichts. Sein Wert wird Startwert der eigenen
             # Berechnung, danach wird er nicht mehr gebraucht.
@@ -104,6 +108,12 @@ async def async_migrate_entry(
         new = {NotifyEvent.TANK_FULL, NotifyEvent.TRANSFER}
         if set(NotifyEvent) - new <= set(notify.get(CONF_NOTIFY_EVENTS, [])):
             notify[CONF_NOTIFY_EVENTS] = [event.value for event in NotifyEvent]
+    if entry.version < 3:
+        # Die gemeinsamen Wochentage galten zusätzlich zu denen der Kreise.
+        shared = options.get(SECTION_GENERAL, {}).pop(CONF_WEEKDAYS, WEEKDAYS)
+        for circuit in options.get(SECTION_CIRCUITS, {}).values():
+            own = circuit.get(CONF_WEEKDAYS, WEEKDAYS)
+            circuit[CONF_WEEKDAYS] = [d for d in WEEKDAYS if d in own and d in shared]
         hass.config_entries.async_update_entry(
             entry, options=options, version=CONFIG_VERSION
         )

@@ -48,10 +48,6 @@ GENERAL = {
                 "Globale Bewässerungsfreigabe",
                 "Hauptschalter. Ohne Freigabe startet nichts, auch nicht von Hand.",
             ),
-            "wochentage": (
-                "Globale Wochentage",
-                "An nicht gewählten Tagen startet nichts automatisch.",
-            ),
             "warteschlange": (
                 "Warteschlange",
                 "Überschneiden sich Startzeiten, laufen die Kreise nacheinander. "
@@ -396,8 +392,8 @@ def circuit(number: int) -> dict:
                         "etappen_pause": "Pause zwischen den Etappen",
                         "startzeiten": "Startzeiten",
                         "wochentage": (
-                            "Wochentage dieses Kreises",
-                            "Zusätzlich muss der Tag global freigegeben sein.",
+                            "Bewässerungstage",
+                            "An nicht gewählten Tagen startet nichts automatisch.",
                         ),
                         "prioritaet": (
                             "Priorität",
@@ -685,7 +681,6 @@ ENTITIES = {
                 "niederschlag_24h_erfuellt": "Niederschlagskriterium letzte 24 h",
             }.items()
         },
-        "wochentag_freigegeben": {"name": "Wochentag", "state": RELEASE_STATES},
         "wetterfreigabe": {"name": "Wetterfreigabe", "state": RELEASE_STATES},
         "gesamtfreigabe": {
             "name": "Gesamtfreigabe Automatik",

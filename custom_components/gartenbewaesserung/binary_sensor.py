@@ -29,7 +29,6 @@ CENTRAL_CHECKS: dict[str, CheckKey] = {
     "niederschlag_heute_erfuellt": CheckKey.RAIN_TODAY,
     "niederschlag_morgen_erfuellt": CheckKey.RAIN_TOMORROW,
     "niederschlag_24h_erfuellt": CheckKey.RAIN_PAST,
-    "wochentag_freigegeben": CheckKey.WEEKDAY,
 }
 
 

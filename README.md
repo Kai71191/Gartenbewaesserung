@@ -37,7 +37,7 @@ Die Einrichtung führt durch elf Seiten. Später erreichst du jede Seite einzeln
 
 | Seite | Was du brauchst |
 |:--|:--|
-| Allgemein | Verwendete Kreise, Wochentage, Warteschlange, Schaltverzögerungen. Die übrigen Vorgaben passen meistens. |
+| Allgemein | Verwendete Kreise, Warteschlange, Schaltverzögerungen. Die übrigen Vorgaben passen meistens. |
 | Wetter | Entitäten für Höchsttemperatur, Regen heute, Regen morgen und optional Regen der letzten 24 Stunden. Sensoren und Zahlen-Helfer (`input_number`) funktionieren. |
 | Wasserautomatik | Nur im Zahnrad-Menü, zuerst ausgeschaltet. Dauer nach Temperatur und Sonnenstunden. |
 | Wasserbehälter 1 und 2 | Kapazität, aktueller Inhalt, Warnschwelle, Füllstandssensoren mit Schaltpunkt in Litern und Geräte, die bei vollem Fass ausgehen. Optional ein echter Füllstandsmesser (l, m³ oder %). |
@@ -49,7 +49,7 @@ Die Einrichtung führt durch elf Seiten. Später erreichst du jede Seite einzeln
 
 Nach der Einrichtung stehen alle Kreise auf **Manuell**. Teste zuerst Start und Stopp von Hand und stelle danach auf **Automatik** um.
 
-Diese Werte lassen sich auch direkt über Entitäten ändern, ohne einen laufenden Vorgang zu beenden: Freigabe, Betriebsart, Bewässerungsdauer, Mindestzeit, Etappen und ihre Pause, Wasserautomatik, Regen und Dachfläche, Wochentage, Wetterprüfungen und ihre Grenzwerte, Füllstandswarnung, längste Dauer und automatischer Start des Umpumpens. Eine neue Dauer gilt ab dem nächsten Start.
+Diese Werte lassen sich auch direkt über Entitäten ändern, ohne einen laufenden Vorgang zu beenden: Freigabe, Betriebsart, Bewässerungsdauer, Mindestzeit, Etappen und ihre Pause, Wasserautomatik, Regen und Dachfläche, Bewässerungstage je Kreis, Wetterprüfungen und ihre Grenzwerte, Füllstandswarnung, längste Dauer und automatischer Start des Umpumpens. Eine neue Dauer gilt ab dem nächsten Start.
 
 ### Verbrauchssensor
 
@@ -124,7 +124,7 @@ Ein automatischer Start braucht alle aktivierten Kriterien. Sie werden zum gepla
 |:--|:--|:-:|
 | Globale Freigabe | Hauptschalter an | nein |
 | Betriebsart | „Automatik“, von Hand auch „Manuell“ | nein |
-| Wochentag | global **und** im Kreis ausgewählt | ja |
+| Wochentag | im Kreis ausgewählt | ja |
 | Temperatur | Prognose **über** dem Grenzwert | ja |
 | Niederschlag heute, morgen, letzte 24 h | Wert **unter** dem Grenzwert | ja |
 | Keine Störung | keine gespeicherte Störung | nein |
@@ -281,6 +281,7 @@ Muster: `sensor.gartenbewaesserung_<name>`, bei Kreisen `sensor.gartenbewaesseru
 | `select…_betriebsart` | Aus, Automatik, Manuell |
 | `number…_dauer` | Bewässerungsdauer in Minuten, in Schritten von 30 Sekunden, begrenzt durch die Sicherheitslaufzeit |
 | `number…_mindestdauer` | Mindestzeit für die Wasserautomatik in Minuten |
+| `switch…_wochentag_mo` bis `_so` | Bewässerungstage dieses Kreises |
 | `switch…_etappen`, `number…_etappen_pause` | In Etappen gießen, Pause in Sekunden |
 | `sensor…_naechste_dauer` | Dauer der nächsten Bewässerung nach den aktuellen Wetterwerten, Text im Attribut `anzeige` |
 | `button…_starten`, `_stoppen`, `_verlaengern`, `_quittieren` | Bedienung |
@@ -300,13 +301,11 @@ Muster: `sensor.gartenbewaesserung_<name>`, bei Kreisen `sensor.gartenbewaesseru
 |:--|:--|
 | `switch…_freigabe` | Globale Bewässerungsfreigabe |
 | `switch…_leitungswasser` | Mit Leitungsdruck bewässern, alle Pumpen gesperrt |
-| `switch…_wochentag_mo` bis `_so` | Globale Wochentage |
 | `switch…_temperatur_pruefen`, `_regen_heute_pruefen`, `_regen_morgen_pruefen`, `_regen_24h_pruefen` | Wetterprüfungen |
 | `number…_temperatur_min`, `_regen_heute_max`, `_regen_morgen_max`, `_regen_24h_max` | Grenzwerte |
 | `switch…_temperatur_anpassen`, `_sonne_anpassen` | Wasserautomatik ein- und ausschalten |
 | `number…_temperatur_normal`, `_temperatur_schritt`, `_sonne_normal`, `_sonne_schritt` | Normalwert und Änderung in Prozent |
 | `binary_sensor…_temperatur_erfuellt`, `_niederschlag_heute_erfuellt`, `_niederschlag_morgen_erfuellt`, `_niederschlag_24h_erfuellt` | Einzelne Kriterien, Bewertung im Attribut |
-| `binary_sensor…_wochentag_freigegeben` | Wochentag global freigegeben |
 | `binary_sensor…_wetterfreigabe`, `_gesamtfreigabe` | Zusammenfassungen |
 | `binary_sensor…_sammelstoerung` | Störung in mindestens einem Kreis oder beim Umpumpen |
 | `sensor…_verwendete_kreise` | Nummern der verwendeten Kreise, zum Beispiel `2, 3` |

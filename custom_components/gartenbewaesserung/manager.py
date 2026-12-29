@@ -375,7 +375,7 @@ class IrrigationManager:
         return next_start(
             dt_util.utcnow(),
             circuit.start_times,
-            circuit.weekdays & self.config.general.weekdays,
+            circuit.weekdays,
             dt_util.get_default_time_zone(),
         )
 

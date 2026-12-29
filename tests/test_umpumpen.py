@@ -555,7 +555,7 @@ async def test_update_uebernimmt_helfer(plant):
     plant.entry.add_to_hass(plant.hass)
     assert await plant.hass.config_entries.async_setup(plant.entry.entry_id)
     await plant.advance(3)
-    assert plant.entry.version == 2
+    assert plant.entry.version == 3
     assert "inhalt_entitaet" not in plant.entry.options["faesser"][IBC]
     assert plant.entry.options["faesser"][IBC]["korrektur"] == "mindest"
     # Ein echter Sensor bleibt erhalten.

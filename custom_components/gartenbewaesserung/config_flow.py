@@ -131,7 +131,6 @@ def general_schema(options: Mapping[str, Any]) -> vol.Schema:
                 c.CONF_USED_CIRCUITS, default=list(used_circuits(options))
             ): _choice(circuits, multiple=True, mode=sel.SelectSelectorMode.LIST),
             vol.Required(c.CONF_ENABLED, default=True): BOOLEAN,
-            vol.Required(c.CONF_WEEKDAYS, default=list(c.WEEKDAYS)): _weekdays(),
             vol.Required(c.CONF_QUEUE, default=True): BOOLEAN,
             vol.Required(c.CONF_QUEUE_MAX_WAIT, default=120): _number(1, 1440, 1, "min"),
             vol.Required(c.CONF_PARALLEL, default=False): BOOLEAN,

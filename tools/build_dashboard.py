@@ -56,6 +56,34 @@ def visible_if_exists(entity: str) -> list[dict]:
     ]
 
 
+def weekday_cards(e: str) -> list[dict]:
+    """Bewässerungstage eines Kreises als schmale Reihe zum Antippen."""
+    days = ("mo", "di", "mi", "do", "fr", "sa", "so")
+    return [
+        {
+            "type": "grid",
+            "title": "Bewässerungstage",
+            "columns": 7,
+            "square": False,
+            "grid_options": {"columns": "full"},
+            "cards": [
+                {
+                    "type": "tile",
+                    "entity": f"switch.{e}_wochentag_{day}",
+                    "name": day.capitalize(),
+                    "icon": "mdi:water",
+                    "color": "blue",
+                    "vertical": True,
+                    "hide_state": True,
+                    "tap_action": {"action": "toggle"},
+                    "icon_tap_action": {"action": "toggle"},
+                }
+                for day in days
+            ],
+        }
+    ]
+
+
 def visible_if_any_on(*entities: str) -> list[dict]:
     """Zeigen, sobald einer der Schalter an ist."""
     return [
@@ -266,6 +294,7 @@ def circuit_section(number: int) -> dict:
                 features=[{"type": "numeric-input", "style": "buttons"}],
                 grid_options={"columns": "full"},
             ),
+            *weekday_cards(e),
             tile(
                 f"switch.{e}_etappen",
                 "In Etappen gießen",
@@ -521,8 +550,6 @@ def adjust_cards() -> list[dict]:
 
 def settings_view() -> dict:
     """Einstellungen und Verbrauch."""
-    days = ("mo", "di", "mi", "do", "fr", "sa", "so")
-    names = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag")
     limits = (
         ("temperatur_pruefen", "temperatur_min", "Temperatur"),
         ("regen_heute_pruefen", "regen_heute_max", "Niederschlag heute"),
@@ -570,23 +597,6 @@ def settings_view() -> dict:
         "sections": [
             {"type": "grid", "cards": weather},
             {"type": "grid", "cards": adjust_cards()},
-            {
-                "type": "grid",
-                "cards": [
-                    {
-                        "type": "heading",
-                        "heading": "Bewässerungstage",
-                        "icon": "mdi:calendar-week",
-                    },
-                    {
-                        "type": "entities",
-                        "entities": [
-                            {"entity": central("switch", f"wochentag_{day}"), "name": n}
-                            for day, n in zip(days, (*names, "Sonntag"), strict=True)
-                        ],
-                    },
-                ],
-            },
             {
                 "type": "grid",
                 "cards": [

@@ -7,7 +7,9 @@ from zoneinfo import ZoneInfo
 
 from homeassistant.exceptions import ServiceValidationError
 import pytest
+from pytest_homeassistant.common import MockConfigEntry
 
+from custom_components.gartenbewaesserung.const import DOMAIN
 from custom_components.gartenbewaesserung.schedule import next_start
 
 PUMP = "input_boolean.pumpe_1"
@@ -57,14 +59,14 @@ async def test_wetter_verhindert_automatik(plant, entity, value, reason):
 
 async def test_alle_sperrgruende_werden_angezeigt(plant):
     """Nicht nur der erste Grund, deaktivierte Prüfungen sind gekennzeichnet."""
-    plant.options["allgemein"]["wochentage"] = ["di"]
+    plant.options["allgemein"]["freigabe"] = False
     await plant.setup()
     plant.set("sensor.regen_morgen", 12)
     plant.set("sensor.temperatur", 15)
     await plant.settle()
     reasons = plant.attr("sensor.sperrgrund", "sperrgruende")
     assert len(reasons) == 3
-    assert any("Wochentag nicht freigegeben (Montag)" in item for item in reasons)
+    assert any("Bewässerungsfreigabe ist ausgeschaltet" in item for item in reasons)
     ignored = plant.attr("sensor.sperrgrund", "nicht_beruecksichtigt")
     assert ignored == ["Niederschlag der letzten 24 Stunden nicht berücksichtigt"]
     status = plant.attr("binary_sensor.niederschlag_24h_erfuellt", "bewertung")
@@ -113,19 +115,57 @@ async def test_grenzwert_ist_nicht_erfuellt(plant):
     assert plant.value("binary_sensor.niederschlag_heute_erfuellt") == "off"
 
 
-async def test_wochentag(plant):
-    """Global gesperrt schlägt den Kreis, der Termin rückt auf den nächsten Tag."""
-    plant.options["allgemein"]["wochentage"] = ["mi", "fr"]
-    plant.options["kreise"]["kreis_1"]["wochentage"] = ["mo", "fr"]
+async def test_wochentage_je_kreis(plant):
+    """Jeder Kreis hat eigene Tage, der Termin rückt auf den nächsten passenden."""
+    plant.options["kreise"]["kreis_1"]["wochentage"] = ["mi", "fr"]
     await plant.setup()
-    # Schnittmenge aus global und Kreis: nur Freitag.
-    assert plant.value("sensor.kreis_1_naechster_start") == "2026-06-19T03:00:00+00:00"
+    assert plant.value("sensor.kreis_1_naechster_start") == "2026-06-17T03:00:00+00:00"
+    assert plant.value("sensor.kreis_2_naechster_start") == "2026-06-15T03:15:00+00:00"
     await run_until_after_start(plant)
     assert not plant.log
-    assert "Wochentag" in plant.messages[0]["message"]
+    assert "Wochentag nicht freigegeben (Montag)" in plant.messages[0]["message"]
     await plant.press("kreis_1_starten")
     await plant.advance(3)
     assert plant.is_on(PUMP)
+
+
+async def test_wochentage_ueber_schalter(plant):
+    """Ein Schalter ändert nur seinen Kreis und wirkt sofort auf den Termin."""
+    await plant.setup()
+    await plant.hass.services.async_call(
+        "switch",
+        "turn_off",
+        {"entity_id": "switch.gartenbewaesserung_kreis_1_wochentag_mo"},
+        blocking=True,
+    )
+    assert plant.value("sensor.kreis_1_naechster_start") == "2026-06-16T03:00:00+00:00"
+    assert plant.value("sensor.kreis_2_naechster_start") == "2026-06-15T03:15:00+00:00"
+    assert plant.value("switch.kreis_2_wochentag_mo") == "on"
+    assert plant.entry.options["kreise"]["kreis_1"]["wochentage"] == [
+        "di",
+        "mi",
+        "do",
+        "fr",
+        "sa",
+        "so",
+    ]
+
+
+async def test_gemeinsame_wochentage_werden_uebernommen(plant):
+    """Beim Update bleibt je Kreis genau das übrig, was bisher zusammen galt."""
+    plant.options["allgemein"]["wochentage"] = ["mi", "fr"]
+    plant.options["kreise"]["kreis_1"]["wochentage"] = ["mo", "fr"]
+    entry = MockConfigEntry(domain=DOMAIN, options=plant.options, version=2)
+    entry.add_to_hass(plant.hass)
+    plant.entry = entry
+    assert await plant.hass.config_entries.async_setup(entry.entry_id)
+    await plant.advance(3)
+    assert entry.version == 3
+    assert "wochentage" not in entry.options["allgemein"]
+    circuits = entry.options["kreise"]
+    assert circuits["kreis_1"]["wochentage"] == ["fr"]
+    assert circuits["kreis_2"]["wochentage"] == ["mi", "fr"]
+    assert plant.hass.states.get("switch.gartenbewaesserung_wochentag_mo") is None
 
 
 async def test_mehrere_startzeiten(plant):

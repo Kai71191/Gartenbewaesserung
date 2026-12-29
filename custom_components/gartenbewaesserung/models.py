@@ -44,7 +44,6 @@ class GeneralConfig:
     parallel: bool
     queue: bool
     queue_max_wait: float
-    weekdays: frozenset[int]
     on_delay: float
     off_delay: float
     confirm_timeout: float
@@ -60,7 +59,6 @@ class GeneralConfig:
             parallel=bool(data.get(c.CONF_PARALLEL, False)),
             queue=bool(data.get(c.CONF_QUEUE, True)),
             queue_max_wait=_float(data, c.CONF_QUEUE_MAX_WAIT, 120),
-            weekdays=_weekdays(data),
             on_delay=_float(data, c.CONF_ON_DELAY, 1),
             off_delay=_float(data, c.CONF_OFF_DELAY, 1),
             confirm_timeout=_float(data, c.CONF_CONFIRM_TIMEOUT, 10),

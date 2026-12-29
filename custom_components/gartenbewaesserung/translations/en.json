@@ -9,7 +9,6 @@
           "name": "Name",
           "verwendete_kreise": "Verwendete Kreise",
           "freigabe": "Globale Bewässerungsfreigabe",
-          "wochentage": "Globale Wochentage",
           "warteschlange": "Warteschlange",
           "max_wartezeit": "Maximale Wartezeit",
           "parallelbetrieb": "Gleichzeitiger Betrieb",
@@ -22,7 +21,6 @@
         "data_description": {
           "verwendete_kreise": "Nur diese Kreise laufen und erscheinen im Dashboard. Angaben abgewählter Kreise bleiben gespeichert.",
           "freigabe": "Hauptschalter. Ohne Freigabe startet nichts, auch nicht von Hand.",
-          "wochentage": "An nicht gewählten Tagen startet nichts automatisch.",
           "warteschlange": "Überschneiden sich Startzeiten, laufen die Kreise nacheinander. Ohne Warteschlange fällt der spätere Start aus.",
           "max_wartezeit": "Ältere Startanforderungen in der Warteschlange verfallen.",
           "parallelbetrieb": "Nur für hydraulisch unabhängige Kreise. Kreise mit gemeinsamem Verbrauchssensor, gemeinsamer Pumpe oder gemeinsamem Ventil laufen trotzdem nacheinander.",
@@ -258,13 +256,13 @@
               "etappen": "In Etappen gießen",
               "etappen_pause": "Pause zwischen den Etappen",
               "startzeiten": "Startzeiten",
-              "wochentage": "Wochentage dieses Kreises",
+              "wochentage": "Bewässerungstage",
               "prioritaet": "Priorität"
             },
             "data_description": {
               "mindestdauer": "Kürzer wird die Wasserautomatik nie. Ist die Bewässerungsdauer selbst kürzer, gilt sie.",
               "etappen": "Nach jeder Minute steht die Pumpe, damit das Wasser einsickert. Die Ventile bleiben offen, die Pausen kommen zur Dauer dazu. Mit Leitungswasser läuft es ohne Pausen.",
-              "wochentage": "Zusätzlich muss der Tag global freigegeben sein.",
+              "wochentage": "An nicht gewählten Tagen startet nichts automatisch.",
               "prioritaet": "Höhere Werte kommen in der Warteschlange zuerst dran."
             }
           },
@@ -346,13 +344,13 @@
               "etappen": "In Etappen gießen",
               "etappen_pause": "Pause zwischen den Etappen",
               "startzeiten": "Startzeiten",
-              "wochentage": "Wochentage dieses Kreises",
+              "wochentage": "Bewässerungstage",
               "prioritaet": "Priorität"
             },
             "data_description": {
               "mindestdauer": "Kürzer wird die Wasserautomatik nie. Ist die Bewässerungsdauer selbst kürzer, gilt sie.",
               "etappen": "Nach jeder Minute steht die Pumpe, damit das Wasser einsickert. Die Ventile bleiben offen, die Pausen kommen zur Dauer dazu. Mit Leitungswasser läuft es ohne Pausen.",
-              "wochentage": "Zusätzlich muss der Tag global freigegeben sein.",
+              "wochentage": "An nicht gewählten Tagen startet nichts automatisch.",
               "prioritaet": "Höhere Werte kommen in der Warteschlange zuerst dran."
             }
           },
@@ -434,13 +432,13 @@
               "etappen": "In Etappen gießen",
               "etappen_pause": "Pause zwischen den Etappen",
               "startzeiten": "Startzeiten",
-              "wochentage": "Wochentage dieses Kreises",
+              "wochentage": "Bewässerungstage",
               "prioritaet": "Priorität"
             },
             "data_description": {
               "mindestdauer": "Kürzer wird die Wasserautomatik nie. Ist die Bewässerungsdauer selbst kürzer, gilt sie.",
               "etappen": "Nach jeder Minute steht die Pumpe, damit das Wasser einsickert. Die Ventile bleiben offen, die Pausen kommen zur Dauer dazu. Mit Leitungswasser läuft es ohne Pausen.",
-              "wochentage": "Zusätzlich muss der Tag global freigegeben sein.",
+              "wochentage": "An nicht gewählten Tagen startet nichts automatisch.",
               "prioritaet": "Höhere Werte kommen in der Warteschlange zuerst dran."
             }
           },
@@ -684,7 +682,6 @@
           "name": "Name",
           "verwendete_kreise": "Verwendete Kreise",
           "freigabe": "Globale Bewässerungsfreigabe",
-          "wochentage": "Globale Wochentage",
           "warteschlange": "Warteschlange",
           "max_wartezeit": "Maximale Wartezeit",
           "parallelbetrieb": "Gleichzeitiger Betrieb",
@@ -697,7 +694,6 @@
         "data_description": {
           "verwendete_kreise": "Nur diese Kreise laufen und erscheinen im Dashboard. Angaben abgewählter Kreise bleiben gespeichert.",
           "freigabe": "Hauptschalter. Ohne Freigabe startet nichts, auch nicht von Hand.",
-          "wochentage": "An nicht gewählten Tagen startet nichts automatisch.",
           "warteschlange": "Überschneiden sich Startzeiten, laufen die Kreise nacheinander. Ohne Warteschlange fällt der spätere Start aus.",
           "max_wartezeit": "Ältere Startanforderungen in der Warteschlange verfallen.",
           "parallelbetrieb": "Nur für hydraulisch unabhängige Kreise. Kreise mit gemeinsamem Verbrauchssensor, gemeinsamer Pumpe oder gemeinsamem Ventil laufen trotzdem nacheinander.",
@@ -933,13 +929,13 @@
               "etappen": "In Etappen gießen",
               "etappen_pause": "Pause zwischen den Etappen",
               "startzeiten": "Startzeiten",
-              "wochentage": "Wochentage dieses Kreises",
+              "wochentage": "Bewässerungstage",
               "prioritaet": "Priorität"
             },
             "data_description": {
               "mindestdauer": "Kürzer wird die Wasserautomatik nie. Ist die Bewässerungsdauer selbst kürzer, gilt sie.",
               "etappen": "Nach jeder Minute steht die Pumpe, damit das Wasser einsickert. Die Ventile bleiben offen, die Pausen kommen zur Dauer dazu. Mit Leitungswasser läuft es ohne Pausen.",
-              "wochentage": "Zusätzlich muss der Tag global freigegeben sein.",
+              "wochentage": "An nicht gewählten Tagen startet nichts automatisch.",
               "prioritaet": "Höhere Werte kommen in der Warteschlange zuerst dran."
             }
           },
@@ -1021,13 +1017,13 @@
               "etappen": "In Etappen gießen",
               "etappen_pause": "Pause zwischen den Etappen",
               "startzeiten": "Startzeiten",
-              "wochentage": "Wochentage dieses Kreises",
+              "wochentage": "Bewässerungstage",
               "prioritaet": "Priorität"
             },
             "data_description": {
               "mindestdauer": "Kürzer wird die Wasserautomatik nie. Ist die Bewässerungsdauer selbst kürzer, gilt sie.",
               "etappen": "Nach jeder Minute steht die Pumpe, damit das Wasser einsickert. Die Ventile bleiben offen, die Pausen kommen zur Dauer dazu. Mit Leitungswasser läuft es ohne Pausen.",
-              "wochentage": "Zusätzlich muss der Tag global freigegeben sein.",
+              "wochentage": "An nicht gewählten Tagen startet nichts automatisch.",
               "prioritaet": "Höhere Werte kommen in der Warteschlange zuerst dran."
             }
           },
@@ -1109,13 +1105,13 @@
               "etappen": "In Etappen gießen",
               "etappen_pause": "Pause zwischen den Etappen",
               "startzeiten": "Startzeiten",
-              "wochentage": "Wochentage dieses Kreises",
+              "wochentage": "Bewässerungstage",
               "prioritaet": "Priorität"
             },
             "data_description": {
               "mindestdauer": "Kürzer wird die Wasserautomatik nie. Ist die Bewässerungsdauer selbst kürzer, gilt sie.",
               "etappen": "Nach jeder Minute steht die Pumpe, damit das Wasser einsickert. Die Ventile bleiben offen, die Pausen kommen zur Dauer dazu. Mit Leitungswasser läuft es ohne Pausen.",
-              "wochentage": "Zusätzlich muss der Tag global freigegeben sein.",
+              "wochentage": "An nicht gewählten Tagen startet nichts automatisch.",
               "prioritaet": "Höhere Werte kommen in der Warteschlange zuerst dran."
             }
           },
@@ -1438,13 +1434,6 @@
         "state": {
           "on": "Erfüllt",
           "off": "Nicht erfüllt"
-        }
-      },
-      "wochentag_freigegeben": {
-        "name": "Wochentag",
-        "state": {
-          "on": "Freigegeben",
-          "off": "Gesperrt"
         }
       },
       "wetterfreigabe": {

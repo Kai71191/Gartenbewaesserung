@@ -25,12 +25,6 @@
           "on": "mdi:weather-partly-cloudy"
         }
       },
-      "wochentag_freigegeben": {
-        "default": "mdi:calendar-remove",
-        "state": {
-          "on": "mdi:calendar-check"
-        }
-      },
       "wetterfreigabe": {
         "default": "mdi:weather-cloudy-alert",
         "state": {

@@ -325,6 +325,90 @@ views:
                 style: buttons
             grid_options:
               columns: full
+          - type: grid
+            title: Bewässerungstage
+            columns: 7
+            square: false
+            grid_options:
+              columns: full
+            cards:
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_1_wochentag_mo
+                name: Mo
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_1_wochentag_di
+                name: Di
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_1_wochentag_mi
+                name: Mi
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_1_wochentag_do
+                name: Do
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_1_wochentag_fr
+                name: Fr
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_1_wochentag_sa
+                name: Sa
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_1_wochentag_so
+                name: So
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
           - type: tile
             entity: switch.gartenbewaesserung_kreis_1_etappen
             name: In Etappen gießen
@@ -517,6 +601,90 @@ views:
                 style: buttons
             grid_options:
               columns: full
+          - type: grid
+            title: Bewässerungstage
+            columns: 7
+            square: false
+            grid_options:
+              columns: full
+            cards:
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_2_wochentag_mo
+                name: Mo
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_2_wochentag_di
+                name: Di
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_2_wochentag_mi
+                name: Mi
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_2_wochentag_do
+                name: Do
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_2_wochentag_fr
+                name: Fr
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_2_wochentag_sa
+                name: Sa
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_2_wochentag_so
+                name: So
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
           - type: tile
             entity: switch.gartenbewaesserung_kreis_2_etappen
             name: In Etappen gießen
@@ -709,6 +877,90 @@ views:
                 style: buttons
             grid_options:
               columns: full
+          - type: grid
+            title: Bewässerungstage
+            columns: 7
+            square: false
+            grid_options:
+              columns: full
+            cards:
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_3_wochentag_mo
+                name: Mo
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_3_wochentag_di
+                name: Di
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_3_wochentag_mi
+                name: Mi
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_3_wochentag_do
+                name: Do
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_3_wochentag_fr
+                name: Fr
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_3_wochentag_sa
+                name: Sa
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
+              - type: tile
+                entity: switch.gartenbewaesserung_kreis_3_wochentag_so
+                name: So
+                icon: mdi:water
+                color: blue
+                vertical: true
+                hide_state: true
+                tap_action:
+                  action: toggle
+                icon_tap_action:
+                  action: toggle
           - type: tile
             entity: switch.gartenbewaesserung_kreis_3_etappen
             name: In Etappen gießen
@@ -870,27 +1122,6 @@ views:
                       - 'off'
                 row:
                   entity: number.gartenbewaesserung_kreis_3_mindestdauer
-      - type: grid
-        cards:
-          - type: heading
-            heading: Bewässerungstage
-            icon: mdi:calendar-week
-          - type: entities
-            entities:
-              - entity: switch.gartenbewaesserung_wochentag_mo
-                name: Montag
-              - entity: switch.gartenbewaesserung_wochentag_di
-                name: Dienstag
-              - entity: switch.gartenbewaesserung_wochentag_mi
-                name: Mittwoch
-              - entity: switch.gartenbewaesserung_wochentag_do
-                name: Donnerstag
-              - entity: switch.gartenbewaesserung_wochentag_fr
-                name: Freitag
-              - entity: switch.gartenbewaesserung_wochentag_sa
-                name: Samstag
-              - entity: switch.gartenbewaesserung_wochentag_so
-                name: Sonntag
       - type: grid
         cards:
           - type: heading

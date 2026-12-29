@@ -87,19 +87,13 @@ class ReleaseEvaluator:
         )
         return _check(CheckKey.GLOBAL, enabled, text)
 
-    def _weekday(self, circuit: CircuitController | None) -> Check:
+    @staticmethod
+    def _weekday(circuit: CircuitController) -> Check:
         today = dt_util.now().weekday()
         name = WEEKDAY_NAMES[today]
-        if today not in self._manager.config.general.weekdays:
-            return _check(
-                CheckKey.WEEKDAY, False, f"Wochentag nicht freigegeben ({name})"
-            )
-        if circuit is not None and today not in circuit.config.weekdays:
-            return _check(
-                CheckKey.WEEKDAY,
-                False,
-                f"Wochentag für diesen Kreis nicht freigegeben ({name})",
-            )
+        if today not in circuit.config.weekdays:
+            text = f"Wochentag nicht freigegeben ({name})"
+            return _check(CheckKey.WEEKDAY, False, text)
         return _check(CheckKey.WEEKDAY, True, f"{name} ist freigegeben")
 
     def _temperature(self, override: float | None) -> Check:
@@ -257,7 +251,6 @@ class ReleaseEvaluator:
         """Zentrale Kriterien ohne kreisspezifische Einstellungen."""
         checks = [
             self._global_enabled(),
-            self._weekday(None),
             *self._weather(None),
         ]
         return {check.key: check for check in checks}
