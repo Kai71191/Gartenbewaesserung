@@ -54,6 +54,7 @@ async def async_get_config_entry_diagnostics(
                 "inhalt": tank.content,
                 "gemessen": tank.status.measured,
                 "voll": tank.data.full,
+                "regen_heute": tank.rain_today,
                 "sensoren": tank.status.levels,
                 "widersprueche": tank.status.issues,
             }

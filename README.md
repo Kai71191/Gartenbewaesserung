@@ -41,6 +41,7 @@ Die Einrichtung führt durch elf Seiten. Später erreichst du jede Seite einzeln
 | Wetter | Entitäten für Höchsttemperatur, Regen heute, Regen morgen und optional Regen der letzten 24 Stunden. Sensoren und Zahlen-Helfer (`input_number`) funktionieren. |
 | Wasserautomatik | Nur im Zahnrad-Menü, zuerst ausgeschaltet. Dauer nach Temperatur und Sonnenstunden. |
 | Wasserbehälter 1 und 2 | Kapazität, aktueller Inhalt, Warnschwelle, Füllstandssensoren mit Schaltpunkt in Litern und Geräte, die bei vollem Fass ausgehen. Optional ein echter Füllstandsmesser (l, m³ oder %). |
+| Regen in die Fässer | Nur im Zahnrad-Menü, zuerst ausgeschaltet. Regenmesser und Dachfläche je Fass. |
 | Kreis 1 bis 3 | Pumpe, bis zu drei Ventile, Fass, aus dem das Wasser stammt, Zeitplan, Verbrauchssensor, Sicherheitsgrenzen, eigene Wettergrenzwerte. |
 | Umpumpen 1 und 2 | Richtung, Pumpe, bis zu drei Ventile, längste Dauer, Verbrauchssensor, automatischer Start. Ohne Pumpe bleibt die Funktion ungenutzt. |
 | Tageszähler auffrischen | Uhrzeit und Ventile, nur für Zähler mit verzögertem Zurücksetzen. |
@@ -48,7 +49,7 @@ Die Einrichtung führt durch elf Seiten. Später erreichst du jede Seite einzeln
 
 Nach der Einrichtung stehen alle Kreise auf **Manuell**. Teste zuerst Start und Stopp von Hand und stelle danach auf **Automatik** um.
 
-Diese Werte lassen sich auch direkt über Entitäten ändern, ohne einen laufenden Vorgang zu beenden: Freigabe, Betriebsart, Bewässerungsdauer, Mindestzeit, Etappen und ihre Pause, Wasserautomatik, Wochentage, Wetterprüfungen und ihre Grenzwerte, Füllstandswarnung, längste Dauer und automatischer Start des Umpumpens. Eine neue Dauer gilt ab dem nächsten Start.
+Diese Werte lassen sich auch direkt über Entitäten ändern, ohne einen laufenden Vorgang zu beenden: Freigabe, Betriebsart, Bewässerungsdauer, Mindestzeit, Etappen und ihre Pause, Wasserautomatik, Regen und Dachfläche, Wochentage, Wetterprüfungen und ihre Grenzwerte, Füllstandswarnung, längste Dauer und automatischer Start des Umpumpens. Eine neue Dauer gilt ab dem nächsten Start.
 
 ### Verbrauchssensor
 
@@ -212,7 +213,8 @@ Die Fässer beeinflussen keine Bewässerung. Weder ein leeres oder volles Fass n
 - Bewässerung verringert den Inhalt des Fasses, das beim Kreis unter „Wasser stammt aus“ steht.
 - Umpumpen verringert das eine Fass und erhöht das andere um dieselbe Menge.
 - Die Füllstandssensoren berichtigen den Wert, siehe unten.
-- Regen und Entnahmen mit der Gießkanne kennt die Rechnung nicht. Den Wert stellst du mit „Inhalt richtigstellen“ von Hand nach.
+- Regen erhöht den Inhalt, wenn du das einschaltest, siehe unten.
+- Entnahmen mit der Gießkanne kennt die Rechnung nicht. Den Wert stellst du mit „Inhalt richtigstellen“ von Hand nach.
 
 Ein Vorgang ohne Verbrauchssensor verändert den Inhalt nicht.
 
@@ -221,6 +223,15 @@ Ein Vorgang ohne Verbrauchssensor verändert den Inhalt nicht.
 | Mindestens | Meldet der Sensor Wasser, sind es mindestens 1250 l |
 | Mindestens und höchstens | Zusätzlich: Meldet er kein Wasser, sind es höchstens 1250 l |
 | Keine Korrektur | Sensoren werden nur angezeigt |
+
+**Regen einrechnen.** Im Zahnrad-Menü unter „Regen in die Fässer“ wählst du den Regenmesser und je Fass die Dachfläche. Steigt der Regenmesser, steigt sofort auch der Füllstand: 1 mm auf 1 m² ist 1 Liter, bei 40 m² bringen 5 mm also 200 Liter.
+
+- Schalter und Dachfläche gibt es je Fass, auch im Dashboard unter „Einstellungen“. Zuerst ist alles aus.
+- Der Regenmesser muss die Menge des Tages in mm zählen. Wann er auf null springt, ist egal.
+- Es zählt nur Regen ab dem Einrichten. Regen während eines Neustarts wird nachgeholt.
+- Über die Kapazität hinaus steigt der Inhalt nicht, der Rest ist übergelaufen.
+- Kommt weniger Wasser an als berechnet, etwa weil ein Teil verdunstet oder am Filter vorbeiläuft, trage eine kleinere Fläche ein.
+- Für ein Fass mit echtem Füllstandsmesser gibt es die Funktion nicht, dort steckt der Regen schon im Messwert.
 
 **Fass voll.** Meldet der oberste Sensor länger als die Wartezeit Wasser, gilt das Fass als voll. Dann endet das Umpumpen in dieses Fass, die Meldung geht hinaus, und die unter „Zusätzlich ausschalten“ eingetragenen Geräte gehen aus. Geräte, die eine laufende Bewässerung gerade braucht, bleiben an.
 
@@ -313,6 +324,7 @@ Muster: `sensor.gartenbewaesserung_<name>`, bei Kreisen `sensor.gartenbewaesseru
 | `sensor…_inhalt`, `_fuellstand`, `_frei`, `_kapazitaet` | Liter, Prozent, freie Kapazität, Kapazität |
 | `number…_warnschwelle` | Schwelle für die Füllstandswarnung in Litern |
 | `number…_inhalt` | Berechneten Inhalt richtigstellen, nicht mit Füllstandsmesser |
+| `switch…_regen`, `number…_dachflaeche`, `sensor…_regen_heute` | Regen einrechnen, Dachfläche in m², heute dazugekommene Liter. Nur mit ausgewähltem Regenmesser |
 | `binary_sensor…_fuellstand_niedrig`, `_unplausibel` | Warnungen, nur zur Anzeige |
 | `binary_sensor…_sensor_oben`, `_sensor_mitte`, `_sensor_unten`, `_sensor_voll` | Eingerichtete Füllstandssensoren |
 
@@ -343,6 +355,7 @@ Die Entitäten erscheinen, sobald eine Pumpe eingerichtet ist.
 | Manuell trotz Regen | Bei 12 mm „Starten“ antippen | Bewässerung läuft |
 | Etappen | Dauer 2 Minuten, „In Etappen gießen“ einschalten, starten | Nach einer Minute steht nur die Pumpe, nach 30 Sekunden läuft sie weiter |
 | Wasserautomatik | Beide Anpassungen einschalten, „Sim Höchsttemperatur“ und „Sim Sonnenstunden“ ändern | „Nächste Dauer“ ändert sich |
+| Regen in die Fässer | „Sim Regenmesser“ und eine Dachfläche eintragen, dann den Wert erhöhen | Inhalt steigt um mm × Fläche |
 | Leeres Fass | Während der Bewässerung „Inhalt richtigstellen“ auf 0 l | Warnung am Fass, Bewässerung läuft weiter |
 | Umpumpen | Schalter IBC nach Fass einschalten, nach einer Minute aus | Menge erscheint, ein Fass sinkt, das andere steigt |
 | Fass voll | Beim Umpumpen „Sim Fass voll“ einschalten | Umpumpen endet, Fass steht auf seiner Kapazität |
@@ -375,6 +388,7 @@ Weitere Kreise oder Fässer brauchen Einträge in `CIRCUIT_IDS` beziehungsweise 
 | `manager.py` | Zeitplan, Warteschlange, volles Fass, Aktualisierung der Entitäten |
 | `release.py` | Freigabekriterien und Sperrgründe |
 | `adjustment.py` | Laufzeit nach Wetter, Etappen und Pausen |
+| `rain.py` | Regen über die Dachfläche in die Fässer rechnen |
 | `sun.py` | Sonnenstunden zur eingestellten Uhrzeit festhalten |
 | `metering.py` | Verbrauch und Durchfluss |
 | `tanks.py` | Füllstandsrechnung, Plausibilität |

@@ -68,6 +68,7 @@ SECTION_CIRCUITS: Final = "kreise"
 SECTION_TRANSFERS: Final = "umpumpen"
 SECTION_REFRESH: Final = "zaehler"
 SECTION_ADJUST: Final = "wasserautomatik"
+SECTION_RAIN: Final = "regen"
 SECTION_NOTIFICATIONS: Final = "benachrichtigungen"
 
 # --- Allgemein ---
@@ -118,6 +119,20 @@ CONF_SUN_ENTITY: Final = "sonne_entitaet"
 CONF_SUN_TIME: Final = "sonne_uhrzeit"
 CONF_SUN_NORMAL: Final = "sonne_normal"
 CONF_SUN_STEP: Final = "sonne_schritt"
+
+# --- Regen in die Fässer rechnen ---
+CONF_RAIN_GAUGE: Final = "regenmesser"
+
+
+def conf_rain_active(tank_id: str) -> str:
+    """Ob Regen in dieses Fass läuft."""
+    return f"{tank_id}_regen"
+
+
+def conf_roof_area(tank_id: str) -> str:
+    """Dachfläche, die in dieses Fass entwässert."""
+    return f"{tank_id}_dachflaeche"
+
 
 # --- Fässer ---
 CONF_CAPACITY: Final = "kapazitaet"
@@ -428,6 +443,11 @@ RELOAD_GRACE: Final = 15.0
 MISSED_START_GRACE: Final = 120.0
 # So lange darf der Sensor für die Sonnenstunden zur eingestellten Uhrzeit fehlen.
 SUN_GRACE: Final = 7200.0
+# Fällt der Regenmesser kurz auf null und kehrt zum alten Wert zurück, war das eine
+# Störung und kein neuer Tag.
+RAIN_GLITCH_TIME: Final = 900.0
+# Mehr Regen auf einmal ist ein Messfehler (mm).
+RAIN_MAX_STEP: Final = 100.0
 PLAUSIBILITY_DELAY: Final = 60.0
 # Mittelungsfenster für den aus einem Zähler abgeleiteten Durchfluss.
 COUNTER_FLOW_WINDOW: Final = 120.0

@@ -51,6 +51,7 @@ from .const import (
 )
 from .models import IrrigationConfig
 from .notifications import Notifier
+from .rain import RainCollector
 from .refresh import MeterRefresh
 from .release import Check, ReleaseEvaluator
 from .runner import PumpController
@@ -97,6 +98,7 @@ class IrrigationManager:
         self.transfers: dict[str, TransferController] = {}
         self.refresh = MeterRefresh(hass, self)
         self.sun = SunHours(hass, self)
+        self.rain = RainCollector(hass, self)
         self.central_checks: dict[CheckKey, Check] = {}
         self._queue: list[StartRequest] = []
         self._listeners: dict[str, list[Callable[[], None]]] = {}
@@ -135,6 +137,7 @@ class IrrigationManager:
 
         self._watched = self.config.weather.entities.union(
             self.config.adjust.entities,
+            self.config.rain.entities,
             *(tank.entities for tank in self.config.tanks.values()),
             self.waterway.devices,
         )
@@ -215,6 +218,13 @@ class IrrigationManager:
         return [item for item in self.circuits.values() if item.config.used]
 
     @property
+    def rain_tanks(self) -> dict[str, Tank]:
+        """Fässer, für die sich Regen einrechnen lässt."""
+        if not self.config.rain.gauge:
+            return {}
+        return {key: tank for key, tank in self.tanks.tanks.items() if tank.calculated}
+
+    @property
     def usable_transfers(self) -> list[TransferController]:
         """Eingerichtete Umpumpvorgänge. Ohne Pumpe gibt es keine Entitäten."""
         return [item for item in self.transfers.values() if item.config.pump]
@@ -249,6 +259,8 @@ class IrrigationManager:
     @callback
     def async_refresh(self) -> None:
         """Alles neu bewerten und alle Entitäten aktualisieren."""
+        self.tanks.evaluate()
+        self.rain.update()
         self.tanks.evaluate()
         self.central_checks = self.release.central()
         for circuit in self.circuits.values():

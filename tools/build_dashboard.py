@@ -411,6 +411,19 @@ def tank_details(number: int, sensors: dict[str, str]) -> list[dict]:
             "row": {"entity": f"number.{e}_inhalt", "name": "Inhalt richtigstellen"},
         },
     ]
+    # Nur mit ausgewähltem Regenmesser vorhanden.
+    for entity, name in (
+        (f"switch.{e}_regen", "Regen einrechnen"),
+        (f"number.{e}_dachflaeche", "Dachfläche"),
+        (f"sensor.{e}_regen_heute", "Heute aus Regen"),
+    ):
+        rows.append(
+            {
+                "type": "conditional",
+                "conditions": [{"entity": f"switch.{e}_regen", "state": ["on", "off"]}],
+                "row": {"entity": entity, "name": name},
+            }
+        )
     # Nur eingerichtete Sensoren zeigen.
     for key, name in sensors.items():
         entity = f"binary_sensor.{e}_sensor_{key}"

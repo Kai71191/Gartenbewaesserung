@@ -199,6 +199,38 @@
           }
         }
       },
+      "regen": {
+        "title": "Regen in die Fässer",
+        "description": "Erhöht den berechneten Füllstand, sobald der Regenmesser steigt. 1 mm auf 1 m² Dach ist 1 Liter. Was über die Kapazität geht, zählt als übergelaufen.",
+        "data": {
+          "regenmesser": "Regenmesser"
+        },
+        "data_description": {
+          "regenmesser": "Ein Sensor, der die mm des Tages zählt und einmal am Tag auf null springt. Wann das ist, spielt keine Rolle."
+        },
+        "sections": {
+          "fass_1": {
+            "name": "{fass_1}",
+            "data": {
+              "fass_1_regen": "Regen einrechnen",
+              "fass_1_dachflaeche": "Dachfläche"
+            },
+            "data_description": {
+              "fass_1_dachflaeche": "Nur der Teil, der in dieses Fass läuft, von oben gemessen. Kommt weniger Wasser an als berechnet, trage eine kleinere Fläche ein."
+            }
+          },
+          "fass_2": {
+            "name": "{fass_2}",
+            "data": {
+              "fass_2_regen": "Regen einrechnen",
+              "fass_2_dachflaeche": "Dachfläche"
+            },
+            "data_description": {
+              "fass_2_dachflaeche": "Nur der Teil, der in dieses Fass läuft, von oben gemessen. Kommt weniger Wasser an als berechnet, trage eine kleinere Fläche ein."
+            }
+          }
+        }
+      },
       "kreis_1": {
         "title": "Bewässerungskreis 1",
         "description": "Nicht benötigte Ventile bleiben leer. Wird der Kreis nicht gebraucht, Betriebsart „Aus“ wählen.",
@@ -613,6 +645,9 @@
     "error": {
       "invalid_picture": "Diese Datei ließ sich nicht als Bild lesen. Nimm JPG oder PNG.",
       "no_circuit": "Wähle mindestens einen Kreis aus.",
+      "rain_unit": "Dieser Sensor misst keine Regenmenge. Gebraucht werden mm, nicht mm/h.",
+      "roof_area_missing": "Trage für jedes eingeschaltete Fass die Dachfläche ein.",
+      "rain_measured_tank": "Ein eingeschaltetes Fass hat einen Füllstandsmesser. Dort steckt der Regen schon im gemessenen Wert.",
       "entity_required": "Für diese Einstellung wird eine Entität benötigt.",
       "temperature_missing": "Wähle zuerst im Bereich „Wetter“ die Höchsttemperatur aus.",
       "sun_unit": "Dieser Sensor misst keine Zeitdauer. Gebraucht werden Sonnenstunden, zum Beispiel in h, min oder s.",
@@ -839,6 +874,38 @@
           }
         }
       },
+      "regen": {
+        "title": "Regen in die Fässer",
+        "description": "Erhöht den berechneten Füllstand, sobald der Regenmesser steigt. 1 mm auf 1 m² Dach ist 1 Liter. Was über die Kapazität geht, zählt als übergelaufen.",
+        "data": {
+          "regenmesser": "Regenmesser"
+        },
+        "data_description": {
+          "regenmesser": "Ein Sensor, der die mm des Tages zählt und einmal am Tag auf null springt. Wann das ist, spielt keine Rolle."
+        },
+        "sections": {
+          "fass_1": {
+            "name": "{fass_1}",
+            "data": {
+              "fass_1_regen": "Regen einrechnen",
+              "fass_1_dachflaeche": "Dachfläche"
+            },
+            "data_description": {
+              "fass_1_dachflaeche": "Nur der Teil, der in dieses Fass läuft, von oben gemessen. Kommt weniger Wasser an als berechnet, trage eine kleinere Fläche ein."
+            }
+          },
+          "fass_2": {
+            "name": "{fass_2}",
+            "data": {
+              "fass_2_regen": "Regen einrechnen",
+              "fass_2_dachflaeche": "Dachfläche"
+            },
+            "data_description": {
+              "fass_2_dachflaeche": "Nur der Teil, der in dieses Fass läuft, von oben gemessen. Kommt weniger Wasser an als berechnet, trage eine kleinere Fläche ein."
+            }
+          }
+        }
+      },
       "kreis_1": {
         "title": "Bewässerungskreis 1",
         "description": "Nicht benötigte Ventile bleiben leer. Wird der Kreis nicht gebraucht, Betriebsart „Aus“ wählen.",
@@ -1253,6 +1320,9 @@
     "error": {
       "invalid_picture": "Diese Datei ließ sich nicht als Bild lesen. Nimm JPG oder PNG.",
       "no_circuit": "Wähle mindestens einen Kreis aus.",
+      "rain_unit": "Dieser Sensor misst keine Regenmenge. Gebraucht werden mm, nicht mm/h.",
+      "roof_area_missing": "Trage für jedes eingeschaltete Fass die Dachfläche ein.",
+      "rain_measured_tank": "Ein eingeschaltetes Fass hat einen Füllstandsmesser. Dort steckt der Regen schon im gemessenen Wert.",
       "entity_required": "Für diese Einstellung wird eine Entität benötigt.",
       "temperature_missing": "Wähle zuerst im Bereich „Wetter“ die Höchsttemperatur aus.",
       "sun_unit": "Dieser Sensor misst keine Zeitdauer. Gebraucht werden Sonnenstunden, zum Beispiel in h, min oder s.",
@@ -1509,6 +1579,9 @@
       },
       "warnschwelle": {
         "name": "Füllstandswarnung"
+      },
+      "dachflaeche": {
+        "name": "Dachfläche"
       }
     },
     "select": {
@@ -1673,6 +1746,9 @@
       "inhalt": {
         "name": "Inhalt"
       },
+      "regen_heute": {
+        "name": "Heute aus Regen"
+      },
       "fuellstand": {
         "name": "Füllstand"
       },
@@ -1695,6 +1771,9 @@
       },
       "autostart": {
         "name": "Automatisch starten"
+      },
+      "regen": {
+        "name": "Regen einrechnen"
       },
       "etappen": {
         "name": "In Etappen gießen"

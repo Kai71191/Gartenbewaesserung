@@ -141,6 +141,9 @@
       },
       "sonne_schritt": {
         "default": "mdi:sun-clock-outline"
+      },
+      "dachflaeche": {
+        "default": "mdi:home-roof"
       }
     },
     "select": {
@@ -237,6 +240,9 @@
       },
       "naechste_dauer": {
         "default": "mdi:timer-outline"
+      },
+      "regen_heute": {
+        "default": "mdi:weather-pouring"
       }
     },
     "switch": {
@@ -299,6 +305,9 @@
       },
       "sonne_anpassen": {
         "default": "mdi:sun-thermometer-outline"
+      },
+      "regen": {
+        "default": "mdi:weather-pouring"
       }
     }
   }

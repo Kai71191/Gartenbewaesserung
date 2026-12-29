@@ -284,6 +284,11 @@ TANK_SENSORS: tuple[TankSensorDescription, ...] = (
 )
 
 
+RAIN_SENSOR = TankSensorDescription(
+    **_volume("regen_heute"), value=lambda tank: tank.rain_today
+)
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: GartenbewaesserungConfigEntry,
@@ -320,6 +325,10 @@ async def async_setup_entry(
             LevelPercentSensor(manager, tank_id, tank, LEVEL_DESCRIPTION),
         ]
         entities += [TankSensor(manager, tank_id, tank, item) for item in TANK_SENSORS]
+    entities += [
+        TankSensor(manager, tank_id, tank, RAIN_SENSOR)
+        for tank_id, tank in manager.rain_tanks.items()
+    ]
     async_add_entities(entities)
 
 

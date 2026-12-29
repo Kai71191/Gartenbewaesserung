@@ -137,6 +137,9 @@ class TankData:
 
     level: float | None = None
     full: bool | None = None
+    # Aus Regen dazugekommene Liter an diesem Tag.
+    rain: float = 0.0
+    rain_day: str = ""
 
 
 @dataclass(slots=True)
@@ -157,6 +160,17 @@ class SunReading:
     hours: float
 
 
+@dataclass(slots=True)
+class RainReading:
+    """Letzter Stand des Regenmessers in mm."""
+
+    entity: str
+    value: float
+    # Stand vor dem letzten Rücksetzen und dessen Zeitpunkt.
+    before: float | None = None
+    reset: float = 0.0
+
+
 class IrrigationStore:
     """Speicher über die Storage-API von Home Assistant."""
 
@@ -172,6 +186,7 @@ class IrrigationStore:
         # Ventile, die das Auffrischen geöffnet und noch nicht geschlossen hat.
         self.open_valves: list[str] = []
         self.sun: SunReading | None = None
+        self.rain: RainReading | None = None
 
     async def async_load(
         self, circuit_ids: list[str], transfer_ids: list[str], tank_ids: list[str]
@@ -188,6 +203,8 @@ class IrrigationStore:
         self.open_valves = list(stored.get("open_valves", []))
         sun = stored.get("sun")
         self.sun = SunReading(**sun) if sun else None
+        rain = stored.get("rain")
+        self.rain = RainReading(**rain) if rain else None
 
     async def async_save(self) -> None:
         """Sofort speichern."""
@@ -214,6 +231,7 @@ class IrrigationStore:
         } | {
             "open_valves": self.open_valves,
             "sun": asdict(self.sun) if self.sun else None,
+            "rain": asdict(self.rain) if self.rain else None,
         }
 
 

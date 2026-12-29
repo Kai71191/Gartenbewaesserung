@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 import time
 
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 
 from .const import LEVEL_SENSOR_LABELS, PLAUSIBILITY_DELAY, Correction
 from .models import IrrigationConfig, LevelSensorConfig, TankConfig
@@ -17,6 +18,10 @@ from .storage import TankData
 from .switching import switch_state
 from .texts import number
 from .values import read_content
+
+
+def _today() -> str:
+    return dt_util.now().date().isoformat()
 
 
 @dataclass(slots=True)
@@ -90,6 +95,21 @@ class Tank:
         """Zulauf oder Entnahme buchen."""
         if self.calculated and self.data.level is not None:
             self.set_level(self.data.level + liters)
+
+    def book_rain(self, liters: float) -> None:
+        """Zulauf vom Dach buchen. Was nicht mehr hineinpasst, läuft über."""
+        before = self.data.level
+        if not self.calculated or before is None:
+            return
+        self.book(liters)
+        assert self.data.level is not None
+        self.data.rain = self.rain_today + self.data.level - before
+        self.data.rain_day = _today()
+
+    @property
+    def rain_today(self) -> float:
+        """Heute aus Regen dazugekommene Liter."""
+        return self.data.rain if self.data.rain_day == _today() else 0.0
 
     def set_level(self, liters: float) -> None:
         """Berechneten Inhalt setzen."""

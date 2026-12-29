@@ -382,6 +382,7 @@ async def test_dashboard_verweist_nur_auf_vorhandene_entitaeten(plant):
     # Ohne Füllstandsmesser rechnet die Integration selbst.
     del plant.options["faesser"]["fass_1"]["inhalt_entitaet"]
     del plant.options["faesser"]["fass_2"]["inhalt_entitaet"]
+    plant.options["regen"] = {"regenmesser": "sensor.regen_heute"}
     for number in (1, 2):
         plant.options.setdefault("umpumpen", {})[f"umpumpen_{number}"] = {
             "pumpe": f"input_boolean.pumpe_{number}"

@@ -36,7 +36,7 @@ from .pictures import (
     preview,
 )
 from .switching import SWITCH_DOMAINS, VALVE_DOMAINS
-from .values import hours_unit_valid
+from .values import hours_unit_valid, rain_unit_valid
 
 VALUE_DOMAINS = ["sensor", "input_number", "number"]
 
@@ -180,6 +180,26 @@ def adjust_schema() -> vol.Schema:
             vol.Required(c.CONF_SUN_STEP, default=5): _number(0, 50, 0.5, "%"),
         }
     )
+
+
+def rain_schema() -> vol.Schema:
+    """Regenmesser und Dachfläche je Fass."""
+    fields: dict[Any, Any] = {
+        vol.Optional(c.CONF_RAIN_GAUGE): _entity(VALUE_DOMAINS),
+    }
+    for tank_id in c.TANK_IDS:
+        fields[vol.Required(tank_id)] = section(
+            vol.Schema(
+                {
+                    vol.Required(c.conf_rain_active(tank_id), default=False): BOOLEAN,
+                    vol.Required(c.conf_roof_area(tank_id), default=0): _number(
+                        0, 2000, 0.5, "m²"
+                    ),
+                }
+            ),
+            {"collapsed": False},
+        )
+    return vol.Schema(fields)
 
 
 def _metering_fields(settle: int = 3) -> dict[Any, Any]:
@@ -487,6 +507,24 @@ def validate_adjust(
     return errors
 
 
+def validate_rain(
+    hass: HomeAssistant, data: Mapping[str, Any], tanks: Mapping[str, Any]
+) -> dict[str, str]:
+    """Ein eingeschaltetes Fass braucht Regenmesser und Dachfläche."""
+    gauge = data.get(c.CONF_RAIN_GAUGE)
+    active = [key for key in c.TANK_IDS if data[c.conf_rain_active(key)]]
+    if active and not gauge:
+        return {c.CONF_RAIN_GAUGE: "entity_required"}
+    state = hass.states.get(gauge) if gauge else None
+    if state and not rain_unit_valid(state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)):
+        return {c.CONF_RAIN_GAUGE: "rain_unit"}
+    if any(not data[c.conf_roof_area(key)] for key in active):
+        return {"base": "roof_area_missing"}
+    if any(tanks.get(key, {}).get(c.CONF_CONTENT_ENTITY) for key in active):
+        return {"base": "rain_measured_tank"}
+    return {}
+
+
 def validate_tank(tank_id: str, data: Mapping[str, Any]) -> dict[str, str]:
     """Mengen und Schaltpunkte prüfen."""
     config = TankConfig.from_dict(tank_id, data)
@@ -631,6 +669,7 @@ class _StepsMixin:
         user_input: dict[str, Any] | None,
         validate: Any = None,
         extra: Mapping[str, Any] | None = None,
+        placeholders: Mapping[str, str] | None = None,
     ) -> ConfigFlowResult:
         """Formular anzeigen, prüfen und den Abschnitt übernehmen."""
         errors: dict[str, str] = {}
@@ -654,6 +693,7 @@ class _StepsMixin:
                 schema, nest(schema, {**current, **(extra or {})})
             ),
             errors=errors,
+            description_placeholders=placeholders,
             last_step=self._last_step(step_id),
         )
 
@@ -692,6 +732,24 @@ class _StepsMixin:
             adjust_schema(),
             user_input,
             lambda data: validate_adjust(self.hass, data, temperature),
+        )
+
+    async def async_step_regen(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Regen in die Fässer rechnen."""
+        tanks = self._options.get(c.SECTION_TANKS, {})
+        return await self._async_form(
+            "regen",
+            (c.SECTION_RAIN,),
+            rain_schema(),
+            user_input,
+            lambda data: validate_rain(self.hass, data, tanks),
+            placeholders={
+                tank_id: tanks.get(tank_id, {}).get(c.CONF_NAME)
+                or TANK_DEFAULTS[tank_id][0]
+                for tank_id in c.TANK_IDS
+            },
         )
 
     async def _async_tank(
@@ -906,6 +964,7 @@ class GartenbewaesserungOptions(_StepsMixin, OptionsFlow):
         }
         for tank_id, tank in options[c.SECTION_TANKS].items():
             menu[tank_id] = f"Wasserbehälter: {tank[c.CONF_NAME]}"
+        menu["regen"] = "Regen in die Fässer"
         for circuit_id in used_circuits(options):
             menu[circuit_id] = _circuit_name(circuit_id, options)
         transfers = options.get(c.SECTION_TRANSFERS, {})

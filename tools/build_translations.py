@@ -167,6 +167,42 @@ ADJUST = {
     ),
 }
 
+
+def _roof(tank_id: str) -> dict:
+    """Zulauf eines Fasses."""
+    return {
+        "name": f"{{{tank_id}}}",
+        **fields(
+            {
+                f"{tank_id}_regen": "Regen einrechnen",
+                f"{tank_id}_dachflaeche": (
+                    "Dachfläche",
+                    "Nur der Teil, der in dieses Fass läuft, von oben gemessen. Kommt "
+                    "weniger Wasser an als berechnet, trage eine kleinere Fläche ein.",
+                ),
+            }
+        ),
+    }
+
+
+RAIN = {
+    "title": "Regen in die Fässer",
+    "description": (
+        "Erhöht den berechneten Füllstand, sobald der Regenmesser steigt. 1 mm auf 1 m² "
+        "Dach ist 1 Liter. Was über die Kapazität geht, zählt als übergelaufen."
+    ),
+    **fields(
+        {
+            "regenmesser": (
+                "Regenmesser",
+                "Ein Sensor, der die mm des Tages zählt und einmal am Tag auf null "
+                "springt. Wann das ist, spielt keine Rolle.",
+            )
+        }
+    ),
+    "sections": {"fass_1": _roof("fass_1"), "fass_2": _roof("fass_2")},
+}
+
 LEVELS = {
     "oben": "Oberer Sensor",
     "mitte": "Mittlerer Sensor",
@@ -505,6 +541,7 @@ STEPS = {
     "wasserautomatik": ADJUST,
     "fass_1": tank("Wasserbehälter 1", ("oben", "mitte", "unten")),
     "fass_2": tank("Wasserbehälter 2", ("voll",)),
+    "regen": RAIN,
     "kreis_1": circuit(1),
     "kreis_2": circuit(2),
     "kreis_3": circuit(3),
@@ -517,6 +554,14 @@ STEPS = {
 ERRORS = {
     "invalid_picture": "Diese Datei ließ sich nicht als Bild lesen. Nimm JPG oder PNG.",
     "no_circuit": "Wähle mindestens einen Kreis aus.",
+    "rain_unit": (
+        "Dieser Sensor misst keine Regenmenge. Gebraucht werden mm, nicht mm/h."
+    ),
+    "roof_area_missing": "Trage für jedes eingeschaltete Fass die Dachfläche ein.",
+    "rain_measured_tank": (
+        "Ein eingeschaltetes Fass hat einen Füllstandsmesser. Dort steckt der Regen "
+        "schon im gemessenen Wert."
+    ),
     "entity_required": "Für diese Einstellung wird eine Entität benötigt.",
     "temperature_missing": ("Wähle zuerst im Bereich „Wetter“ die Höchsttemperatur aus."),
     "sun_unit": (
@@ -693,6 +738,7 @@ ENTITIES = {
             "sonne_schritt": "Änderung je Sonnenstunde",
             "inhalt": "Inhalt setzen",
             "warnschwelle": "Füllstandswarnung",
+            "dachflaeche": "Dachfläche",
         }
     ),
     "select": {
@@ -774,6 +820,7 @@ ENTITIES = {
                 "durchfluss": "Durchfluss",
                 "durchfluss_mittel": "Mittlerer Durchfluss",
                 "inhalt": "Inhalt",
+                "regen_heute": "Heute aus Regen",
                 "fuellstand": "Füllstand",
                 "frei": "Freie Kapazität",
                 "kapazitaet": "Kapazität",
@@ -786,6 +833,7 @@ ENTITIES = {
             "leitungswasser": "Leitungswasser",
             "aktiv": "Umpumpen",
             "autostart": "Automatisch starten",
+            "regen": "Regen einrechnen",
             "etappen": "In Etappen gießen",
             "temperatur_anpassen": "An Temperatur anpassen",
             "sonne_anpassen": "An Sonnenstunden anpassen",

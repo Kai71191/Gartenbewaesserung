@@ -38,6 +38,8 @@ input_number:
     { name: Sim Regen morgen, min: 0, max: 50, step: 0.1, unit_of_measurement: mm, initial: 0 }
   sim_regen_24h:
     { name: Sim Regen 24 h, min: 0, max: 50, step: 0.1, unit_of_measurement: mm, initial: 0 }
+  sim_regenmesser:
+    { name: Sim Regenmesser, min: 0, max: 100, step: 0.1, unit_of_measurement: mm, initial: 0 }
   sim_sonne:
     { name: Sim Sonnenstunden, min: 0, max: 16, step: 0.5, unit_of_measurement: h, initial: 12 }
   sim_zaehler:

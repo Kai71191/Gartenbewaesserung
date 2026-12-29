@@ -57,6 +57,11 @@ def read_precipitation(hass: HomeAssistant, entity_id: str | None) -> float | No
     return value
 
 
+def rain_unit_valid(unit: str | None) -> bool:
+    """Ob die Maßeinheit eine Regenmenge ist, keine Stärke wie mm/h."""
+    return unit is None or unit in (*UnitOfPrecipitationDepth, "L/m²", "l/m²")
+
+
 def hours_unit_valid(unit: str | None) -> bool:
     """Ob die Maßeinheit eine Zeitdauer ist. Ohne Einheit gelten Stunden."""
     return unit is None or unit in DurationConverter.VALID_UNITS

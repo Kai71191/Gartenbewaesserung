@@ -11,6 +11,7 @@ from homeassistant.components.number import (
 from homeassistant.const import (
     PERCENTAGE,
     EntityCategory,
+    UnitOfArea,
     UnitOfPrecipitationDepth,
     UnitOfTemperature,
     UnitOfTime,
@@ -36,9 +37,11 @@ from .const import (
     MAX_TRANSFER_MINUTES,
     SECTION_ADJUST,
     SECTION_CIRCUITS,
+    SECTION_RAIN,
     SECTION_TANKS,
     SECTION_TRANSFERS,
     SECTION_WEATHER,
+    conf_roof_area,
 )
 from .entity import CentralEntity, RunEntity, TankEntity
 from .manager import GartenbewaesserungConfigEntry, IrrigationManager
@@ -135,6 +138,7 @@ async def async_setup_entry(
                 for tank_id, tank in manager.tanks.tanks.items()
                 if tank.calculated
             ),
+            *(RoofAreaNumber(manager, *item) for item in manager.rain_tanks.items()),
             *(
                 WarnLevelNumber(manager, tank_id, tank)
                 for tank_id, tank in manager.tanks.tanks.items()
@@ -324,6 +328,32 @@ class WarnLevelNumber(TankEntity, NumberEntity):
         self.manager.async_set_option(
             (SECTION_TANKS, self.tank_id, CONF_WARN_LEVEL), value
         )
+
+
+class RoofAreaNumber(TankEntity, NumberEntity):
+    """Dachfläche, die in dieses Fass entwässert."""
+
+    _attr_native_unit_of_measurement = UnitOfArea.SQUARE_METERS
+    _attr_native_min_value = 0
+    _attr_native_max_value = 2000
+    _attr_native_step = 0.5
+    _attr_mode = NumberMode.BOX
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, manager: IrrigationManager, tank_id: str, tank: Tank) -> None:
+        """Zahlenwert anlegen."""
+        super().__init__(
+            manager, "number", tank_id, tank, NumberEntityDescription(key="dachflaeche")
+        )
+
+    @property
+    def native_value(self) -> float:
+        """Fläche in m²."""
+        return self.manager.config.rain.area[self.tank_id]
+
+    async def async_set_native_value(self, value: float) -> None:
+        """Fläche ändern."""
+        self.manager.async_set_option((SECTION_RAIN, conf_roof_area(self.tank_id)), value)
 
 
 class LevelNumber(TankEntity, NumberEntity):

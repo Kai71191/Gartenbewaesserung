@@ -24,13 +24,16 @@ from .const import (
     SECTION_ADJUST,
     SECTION_CIRCUITS,
     SECTION_GENERAL,
+    SECTION_RAIN,
     SECTION_TRANSFERS,
     SECTION_WEATHER,
     WEEKDAYS,
     Trigger,
+    conf_rain_active,
 )
-from .entity import CentralEntity, RunEntity
+from .entity import CentralEntity, RunEntity, TankEntity
 from .manager import GartenbewaesserungConfigEntry, IrrigationManager
+from .tanks import Tank
 from .transfer import TransferController
 
 PARALLEL_UPDATES = 0
@@ -59,6 +62,7 @@ async def async_setup_entry(
             *(WeekdaySwitch(manager, day) for day in WEEKDAYS),
             *(AdjustSwitch(manager, key) for key in ADJUST_SWITCHES),
             *(SoakSwitch(manager, circuit) for circuit in manager.used_circuits),
+            *(RainSwitch(manager, *item) for item in manager.rain_tanks.items()),
             *(
                 kind(manager, transfer)
                 for transfer in manager.usable_transfers
@@ -193,6 +197,36 @@ class SoakSwitch(RunEntity[CircuitController], SwitchEntity):
     def _set(self, value: bool) -> None:
         self.manager.async_set_option(
             (SECTION_CIRCUITS, self.controller.key, CONF_SOAK), value
+        )
+
+
+class RainSwitch(TankEntity, SwitchEntity):
+    """Regen vom Dach in dieses Fass rechnen."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, manager: IrrigationManager, tank_id: str, tank: Tank) -> None:
+        """Schalter anlegen."""
+        super().__init__(
+            manager, "switch", tank_id, tank, SwitchEntityDescription(key="regen")
+        )
+
+    @property
+    def is_on(self) -> bool:
+        """Ob Regen den Inhalt erhöht."""
+        return self.manager.config.rain.enabled[self.tank_id]
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Regen einrechnen."""
+        self._set(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Regen nicht einrechnen."""
+        self._set(False)
+
+    def _set(self, value: bool) -> None:
+        self.manager.async_set_option(
+            (SECTION_RAIN, conf_rain_active(self.tank_id)), value
         )
 
 

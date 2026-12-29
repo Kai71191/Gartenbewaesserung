@@ -258,6 +258,36 @@ class TankConfig:
         return next((s.key for s in self.sensors if s.key == top), None)
 
 
+@dataclass(frozen=True, slots=True)
+class RainConfig:
+    """Regen, der über das Dach in die Fässer läuft."""
+
+    gauge: str | None
+    # Eingeschaltet und Dachfläche in m², je Fass.
+    enabled: Mapping[str, bool]
+    area: Mapping[str, float]
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> Self:
+        """Aus den Optionen erzeugen."""
+        return cls(
+            gauge=data.get(c.CONF_RAIN_GAUGE) or None,
+            enabled={
+                tank_id: bool(data.get(c.conf_rain_active(tank_id), False))
+                for tank_id in c.TANK_IDS
+            },
+            area={
+                tank_id: _float(data, c.conf_roof_area(tank_id), 0)
+                for tank_id in c.TANK_IDS
+            },
+        )
+
+    @property
+    def entities(self) -> set[str]:
+        """Zusätzlich beobachtete Entitäten."""
+        return {self.gauge} if self.gauge else set()
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class RunConfig:
     """Gemeinsame Angaben für alles, was mit Pumpe und Ventilen läuft."""
@@ -481,6 +511,7 @@ class IrrigationConfig:
     general: GeneralConfig
     weather: WeatherConfig
     adjust: AdjustConfig
+    rain: RainConfig
     tanks: dict[str, TankConfig]
     circuits: dict[str, CircuitConfig]
     transfers: dict[str, TransferConfig]
@@ -503,6 +534,7 @@ class IrrigationConfig:
             adjust=AdjustConfig.from_dict(
                 options.get(c.SECTION_ADJUST, {}), weather.temperature.entity
             ),
+            rain=RainConfig.from_dict(options.get(c.SECTION_RAIN, {})),
             tanks={
                 tank_id: TankConfig.from_dict(tank_id, tanks[tank_id])
                 for tank_id in c.TANK_IDS

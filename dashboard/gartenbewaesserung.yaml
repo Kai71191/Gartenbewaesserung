@@ -1046,6 +1046,33 @@ views:
                   name: Inhalt richtigstellen
               - type: conditional
                 conditions:
+                  - entity: switch.gartenbewaesserung_fass_1_regen
+                    state:
+                      - 'on'
+                      - 'off'
+                row:
+                  entity: switch.gartenbewaesserung_fass_1_regen
+                  name: Regen einrechnen
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_fass_1_regen
+                    state:
+                      - 'on'
+                      - 'off'
+                row:
+                  entity: number.gartenbewaesserung_fass_1_dachflaeche
+                  name: Dachfläche
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_fass_1_regen
+                    state:
+                      - 'on'
+                      - 'off'
+                row:
+                  entity: sensor.gartenbewaesserung_fass_1_regen_heute
+                  name: Heute aus Regen
+              - type: conditional
+                conditions:
                   - entity: binary_sensor.gartenbewaesserung_fass_1_sensor_oben
                     state:
                       - 'on'
@@ -1093,6 +1120,33 @@ views:
                 row:
                   entity: number.gartenbewaesserung_fass_2_inhalt
                   name: Inhalt richtigstellen
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_fass_2_regen
+                    state:
+                      - 'on'
+                      - 'off'
+                row:
+                  entity: switch.gartenbewaesserung_fass_2_regen
+                  name: Regen einrechnen
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_fass_2_regen
+                    state:
+                      - 'on'
+                      - 'off'
+                row:
+                  entity: number.gartenbewaesserung_fass_2_dachflaeche
+                  name: Dachfläche
+              - type: conditional
+                conditions:
+                  - entity: switch.gartenbewaesserung_fass_2_regen
+                    state:
+                      - 'on'
+                      - 'off'
+                row:
+                  entity: sensor.gartenbewaesserung_fass_2_regen_heute
+                  name: Heute aus Regen
               - type: conditional
                 conditions:
                   - entity: binary_sensor.gartenbewaesserung_fass_2_sensor_voll
