@@ -346,6 +346,12 @@ def settings(manager: IrrigationManager, platform: Platform) -> list[Setting]:
     return found
 
 
+def _row(
+    label: str, name: str, entity: str | None = None, value: str | None = None
+) -> dict[str, str | None]:
+    return {"bezeichnung": label, "name": name, "entitaet": entity, "wert": value}
+
+
 class SettingsSummary:
     """Texte für die Einstellungsseite: Kurzinfo je Bereich und gewählte Geräte."""
 
@@ -356,7 +362,7 @@ class SettingsSummary:
         self._texts: dict[str, str] = {}
         # Gemerkte Gerätelisten. Laufende Vorgänge aktualisieren jede Sekunde, dafür
         # sollen nicht jedes Mal alle Formulare neu entstehen.
-        self._devices: dict[str, str] = {}
+        self._devices: dict[str, list[dict[str, str | None]]] = {}
         self._source: Any = None
         self._expires = 0.0
 
@@ -435,8 +441,11 @@ class SettingsSummary:
         )
         return ", ".join(name for active, name in ways if active) or "Aus"
 
-    def devices(self, step: str) -> str:
-        """Alles, was sich nur im Zahnrad-Menü ändern lässt, als fertiger Text."""
+    def devices(self, step: str) -> list[dict[str, str | None]]:
+        """Alles, was sich nur im Zahnrad-Menü ändern lässt.
+
+        Zeilen mit Entität ergänzt das Dashboard selbst um den aktuellen Wert.
+        """
         options = self._manager.entry.options
         now = time.monotonic()
         if self._source is not options or now >= self._expires:
@@ -446,11 +455,39 @@ class SettingsSummary:
             }
             # Namen von Geräten können sich auch ohne neue Einstellungen ändern.
             self._source, self._expires = options, now + 60
-        return self._devices.get(step, "")
+        rows = self._devices.get(step, [])
+        return self._adjust_rows(rows) if step == "wasserautomatik" else rows
 
-    def _list(self, form: Form, options: Mapping[str, Any]) -> str:
+    def _adjust_rows(
+        self, rows: list[dict[str, str | None]]
+    ) -> list[dict[str, str | None]]:
+        """Dazu die Temperatur aus „Wetter“ und die heute gültigen Sonnenstunden."""
+        config = self._manager.config.adjust
+        result = list(rows)
+        label = "Höchsttemperatur heute"
+        if entity := config.temperature.entity:
+            row = _row(label, self._entity_name(entity), entity)
+        else:
+            row = _row(label, "Im Bereich „Wetter“ auswählen", value="–")
+        result.insert(0, row)
+        if config.sun.entity:
+            at = f"{config.sun_time:%H:%M} Uhr"
+            hours = self._manager.sun.hours()
+            value = "–" if hours is None else f"{number(hours)} h"
+            if not self._manager.sun.fixed:
+                text = f"Aktueller Wert, ab {at} fest"
+            elif hours is None:
+                text = f"Kein Wert um {at}, heute keine Anpassung"
+            else:
+                text = f"Stand {at}, gilt bis Mitternacht"
+            result.append(_row("Verwendete Sonnenstunden", text, value=value))
+        return result
+
+    def _list(
+        self, form: Form, options: Mapping[str, Any]
+    ) -> list[dict[str, str | None]]:
         data = section_data(options, form.path)
-        lines = []
+        rows = []
         for field in form_fields(form.schema):
             if field.platform is not None or field.key in SILENT:
                 continue
@@ -460,15 +497,21 @@ class SettingsSummary:
             where = f"sections.{field.section}." if field.section else ""
             label = self._texts.get(
                 f"options.step.{form.step}.{where}data.{field.key}", field.key
-            )
-            lines.append(f"**{label}:** {self._describe(field, value)}")
-        return "<br>".join(lines) or "Keine Geräte ausgewählt."
+            ).removesuffix(" (optional)")
+            values = value if isinstance(value, list) else [value]
+            items = [str(item) for item in values]
+            if isinstance(field.selector, sel.EntitySelector):
+                rows += [_row(label, self._entity_name(item), item) for item in items]
+            elif value is True:
+                rows.append(_row(label, "Ja"))
+            else:
+                names = ", ".join(self._name(field, item) for item in items)
+                rows.append(_row(label, names))
+        return rows
 
-    def _describe(self, field: Field, value: Any) -> str:
-        if value is True:
-            return "ja"
-        items = value if isinstance(value, list) else [value]
-        return ", ".join(self._name(field, str(item)) for item in items)
+    def _entity_name(self, entity_id: str) -> str:
+        state = self._hass.states.get(entity_id)
+        return state.name if state else entity_id
 
     def _name(self, field: Field, item: str) -> str:
         if isinstance(field.selector, sel.SelectSelector):
@@ -481,5 +524,4 @@ class SettingsSummary:
                 if isinstance(option, dict)
             }
             return labels.get(item, item)
-        state = self._hass.states.get(item)
-        return state.name if state else item
+        return item

@@ -453,11 +453,13 @@ SHORT_NAMES = {
     "etappen_pause": "Etappenpause",
 }
 SHORT_TITLES = {"sensoren": "Schaltpunkte der Sensoren"}
-CATEGORIES = (
-    ("allgemein", "Allgemein", "mdi:tune"),
+AUTOMATIC = (
     ("wetter", "Wetter", "mdi:weather-partly-rainy"),
     ("wasserautomatik", "Wasserautomatik", "mdi:water-percent"),
     ("regen", "Regen in die Fässer", "mdi:weather-pouring"),
+)
+SYSTEM = (
+    ("allgemein", "Allgemein", "mdi:tune"),
     ("zaehler", "Tageszähler auffrischen", "mdi:counter"),
     ("benachrichtigungen", "Benachrichtigungen", "mdi:bell-outline"),
 )
@@ -595,6 +597,30 @@ def rain_cards() -> list[dict]:
     return cards
 
 
+def devices_content(entity: str, attribute: str) -> str:
+    """Tabelle der zugeordneten Geräte mit ihren aktuellen Werten."""
+    return f"""{{% set rows = state_attr('{entity}', '{attribute}') or [] %}}
+{{% if rows %}}
+<table width="100%">
+<tr><th align="left" colspan="2">Zuordnung und aktueller Wert</th></tr>
+{{%- for row in rows %}}
+{{%- set id = row.entitaet %}}
+{{%- if not id %}}{{% set value = row.wert %}}
+{{%- elif states[id] is none %}}{{% set value = 'nicht gefunden' %}}
+{{%- elif is_number(states(id)) %}}
+{{%- set value = states(id, rounded=true, with_unit=true) | replace('.', ',') %}}
+{{%- else %}}{{% set value = state_translated(id) %}}
+{{%- endif %}}
+<tr><td{{{{ '' if value else ' colspan="2"' }}}}>{{{{ row.bezeichnung | e }}}}<br>
+<small>{{{{ row.name | e }}}}</small></td>
+{{%- if value %}}<td align="right"><b>{{{{ value | e }}}}</b></td>{{% endif %}}</tr>
+{{%- endfor %}}
+</table>
+{{% else %}}
+Noch nichts zugeordnet.
+{{% endif %}}"""
+
+
 def settings_page(form: Form, title: str) -> dict:
     """Unterseite mit allen Einstellungen eines Bereichs."""
     entity = summary(form.scope)
@@ -609,19 +635,28 @@ def settings_page(form: Form, title: str) -> dict:
         cards.append(
             {
                 "type": "markdown",
-                "title": "Im Zahnrad ausgewählt",
-                "content": f"{{{{ state_attr('{entity}', '{attribute}') }}}}",
+                "title": (
+                    "Empfänger und Ereignisse"
+                    if form.step == "benachrichtigungen"
+                    else "Geräte und Sensoren"
+                ),
+                "content": devices_content(entity, attribute),
             }
         )
+    to_integration = {
+        "action": "navigate",
+        "navigation_path": f"/config/integrations/integration/{P}",
+    }
     cards.append(
-        {
-            "type": "markdown",
-            "text_only": True,
-            "content": (
-                "Geräte, Sensoren und Namen änderst du im Zahnrad der "
-                f"[Integration](/config/integrations/integration/{P})."
-            ),
-        }
+        tile(
+            summary(CENTRAL),
+            "Einstellungen der Integration",
+            icon="mdi:cog-outline",
+            hide_state=True,
+            tap_action=to_integration,
+            icon_tap_action=to_integration,
+            grid_options={"columns": "full"},
+        )
     )
     return {
         "title": title,
@@ -633,7 +668,7 @@ def settings_page(form: Form, title: str) -> dict:
     }
 
 
-def page_tile(step: str, name: str | dict, icon: str) -> dict:
+def page_tile(step: str, name: str | dict, icon: str, color: str) -> dict:
     """Kachel, die zu einer Unterseite führt und den Stand kurz zusammenfasst."""
     form = FORMS[step]
     entity = summary(form.scope)
@@ -645,7 +680,7 @@ def page_tile(step: str, name: str | dict, icon: str) -> dict:
         entity,
         name,
         icon=icon,
-        color="blue",
+        color=color,
         state_content=step if form.scope == CENTRAL else "state",
         tap_action=to_page,
         icon_tap_action=to_page,
@@ -655,61 +690,69 @@ def page_tile(step: str, name: str | dict, icon: str) -> dict:
 
 
 def settings_view() -> dict:
-    """Einstieg in alle Einstellungen, geordnet wie im Zahnrad-Menü."""
+    """Einstieg in alle Einstellungen.
 
-    def group(heading: str, icon: str, cards: list[dict]) -> dict:
-        title = {"type": "heading", "heading": heading, "icon": icon}
-        return {"type": "grid", "cards": [title, *cards]}
+    Drei etwa gleich hohe Spalten, damit auf großen Bildschirmen keine Lücken bleiben.
+    """
 
-    def devices(prefix: str, icon: str) -> list[dict]:
+    def heading(text: str, icon: str) -> dict:
+        return {"type": "heading", "heading": text, "icon": icon}
+
+    def devices(prefix: str, icon: str, color: str) -> list[dict]:
         steps = [step for step in FORMS if step.startswith(prefix)]
-        return [page_tile(step, {"type": "device"}, icon) for step in steps]
+        return [page_tile(step, {"type": "device"}, icon, color) for step in steps]
 
-    usage = {
-        "type": "entities",
-        "entities": [
-            {"entity": central("sensor", f"verbrauch_{key}"), "name": name}
-            for key, name in (
-                ("heute", "Heute"),
-                ("monat", "Dieser Monat"),
-                ("jahr", "Dieses Jahr"),
-                ("gesamt", "Gesamt"),
-            )
+    def pages(items: tuple[tuple[str, str, str], ...], color: str) -> list[dict]:
+        return [page_tile(step, name, icon, color) for step, name, icon in items]
+
+    usage = [
+        tile(
+            central("sensor", f"verbrauch_{key}"),
+            name,
+            icon=icon,
+            color="cyan",
+            grid_options={"columns": 6},
+        )
+        for key, name, icon in (
+            ("heute", "Heute", "mdi:calendar-today"),
+            ("monat", "Dieser Monat", "mdi:calendar-month"),
+            ("jahr", "Dieses Jahr", "mdi:calendar-blank-multiple"),
+            ("gesamt", "Gesamt", "mdi:sigma"),
+        )
+    ]
+    columns = (
+        [
+            heading("Kreise", "mdi:sprinkler-variant"),
+            *devices("kreis_", "mdi:sprinkler-variant", "green"),
+            heading("Wasserverbrauch", "mdi:water"),
+            *usage,
         ],
-    }
+        [
+            heading("Fässer", "mdi:barrel"),
+            *devices("fass_", "mdi:barrel", "blue"),
+            heading("Umpumpen", "mdi:pump"),
+            *devices("umpumpen_", "mdi:pump", "teal"),
+        ],
+        [
+            heading("Automatik", "mdi:weather-partly-rainy"),
+            *pages(AUTOMATIC, "amber"),
+            heading("System", "mdi:cog-outline"),
+            *pages(SYSTEM, "blue-grey"),
+        ],
+    )
     return {
         "title": "Einstellungen",
         "path": "einstellungen",
         "icon": "mdi:cog-outline",
         "type": "sections",
         "max_columns": 3,
-        "sections": [
-            group(
-                "Kreise",
-                "mdi:sprinkler-variant",
-                devices("kreis_", "mdi:sprinkler-variant"),
-            ),
-            group(
-                "Fässer und Umpumpen",
-                "mdi:barrel",
-                [
-                    *devices("fass_", "mdi:barrel"),
-                    *devices("umpumpen_", "mdi:pump"),
-                ],
-            ),
-            group(
-                "Anlage",
-                "mdi:cog-outline",
-                [page_tile(step, name, icon) for step, name, icon in CATEGORIES],
-            ),
-            group("Wasserverbrauch aller Kreise", "mdi:water", [usage]),
-        ],
+        "sections": [{"type": "grid", "cards": cards} for cards in columns],
     }
 
 
 def settings_pages() -> list[dict]:
     """Alle Unterseiten."""
-    titles = {step: name for step, name, _icon in CATEGORIES}
+    titles = {step: name for step, name, _icon in (*AUTOMATIC, *SYSTEM)}
     kinds = {"kreis": "Kreis", "fass": "Fass", "umpumpen": "Umpumpen"}
     pages = []
     for step, form in FORMS.items():

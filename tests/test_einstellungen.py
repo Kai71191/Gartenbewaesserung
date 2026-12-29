@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers.template import Template
 from homeassistant.util.yaml import load_yaml_dict
 import pytest
 
@@ -38,7 +39,7 @@ async def test_jedes_formularfeld_ist_im_dashboard(plant):
         text = str(pages[form.step])
         for field in form_fields(form.schema):
             if field.platform is None:
-                assert field.key in FORM_ONLY or "Geräte" in text
+                assert field.key in FORM_ONLY or "geraete" in text
                 continue
             key = entity_key(form.kind, field.key)
             if form.step == "regen":
@@ -140,11 +141,56 @@ async def test_uebersicht_nennt_geraete(plant):
     }
     await plant.setup()
     devices = plant.attr("sensor.kreis_1_einstellungen", "geraete")
-    assert "**Pumpe:** Pumpe Garten" in devices
+    pump = next(row for row in devices if row["bezeichnung"] == "Pumpe")
+    assert (pump["name"], pump["entitaet"]) == ("Pumpe Garten", PUMP)
     assert plant.attr("sensor.einstellungen", "regen") == "Kleines Fass 40 m²"
-    assert "**Regenmesser:**" in plant.attr("sensor.einstellungen", "geraete_regen")
+    gauge = plant.attr("sensor.einstellungen", "geraete_regen")
+    assert [row["entitaet"] for row in gauge] == ["sensor.regenmesser"]
     assert plant.value("sensor.fass_2_einstellungen") == "300 Liter · Dachfläche 40 m²"
     assert plant.value("sensor.kreis_1_einstellungen") == "30 Minuten · 05:00"
+
+
+async def test_seite_zeigt_aktuelle_werte(plant):
+    """Neben dem Sensor steht sein Wert, dazu die heute gültigen Sonnenstunden."""
+    plant.set("sensor.sonne", 5.5, "h")
+    plant.options["wasserautomatik"] = {
+        "sonne_anpassen": True,
+        "sonne_entitaet": "sensor.sonne",
+    }
+    await plant.setup()
+    page = _pages()["wasserautomatik"]
+    cards = page["sections"][0]["cards"]
+    card = next(card for card in cards if card.get("title") == "Geräte und Sensoren")
+
+    def shown() -> str:
+        return Template(card["content"], plant.hass).async_render(parse_result=False)
+
+    assert "<b>5,5 h</b>" in shown()
+    assert "Aktueller Wert, ab 07:00 Uhr fest" in shown()
+    plant.freezer.move_to("2026-06-15 06:59:58+02:00")
+    await plant.advance(4)
+    plant.set("sensor.sonne", 0.8)
+    await plant.settle()
+    assert "<b>0,8 h</b>" in shown()
+    assert "<b>5,5 h</b>" in shown()
+    assert "Stand 07:00 Uhr" in shown()
+    assert "Höchsttemperatur heute" in shown()
+    plant.set("sensor.temperatur", 27.5)
+    await plant.settle()
+    assert "<b>27,5 °C</b>" in shown()
+    plant.hass.states.async_remove("sensor.sonne")
+    await plant.settle()
+    assert "<b>nicht gefunden</b>" in shown()
+
+
+async def test_sonnenstunden_ohne_morgenwert(plant):
+    """Erst mittags eingerichtet: Heute wird nicht angepasst, und das steht da."""
+    plant.freezer.move_to("2026-06-15 12:00:00+02:00")
+    plant.set("sensor.sonne", 0.8, "h")
+    plant.options["wasserautomatik"] = {"sonne_entitaet": "sensor.sonne"}
+    await plant.setup()
+    rows = plant.attr("sensor.einstellungen", "geraete_wasserautomatik")
+    assert rows[-1]["name"] == "Kein Wert um 07:00 Uhr, heute keine Anpassung"
 
 
 async def test_auffrischen_folgt_der_neuen_uhrzeit(plant):

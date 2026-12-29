@@ -106,12 +106,12 @@ Die Integration legt ihr Dashboard selbst an. Nach der Einrichtung steht es in d
 
 Die Entity-IDs sind bei jeder Einrichtung gleich, egal wie deine Kreise heißen. Überschriften und Fassnamen kommen aus der Integration. Die Fässer erscheinen in der Übersicht als schmale Zeile mit Balken, bei niedrigem Füllstand rot. Darunter steht je Umpumpvorgang ein Schalter mit Restzeit und Menge. Der „Wasserweg“ zeigt, welche Pumpe läuft und welche Ventile offen sind. Er liest den gemeldeten Zustand der Geräte und zeigt deshalb auch, was von Hand oder durch andere Automationen eingeschaltet ist, soweit das Gerät in der Integration eingetragen ist.
 
-**Einstellungen.** Die zweite Seite ist geordnet wie das Zahnrad-Menü: Kreise, Fässer und Umpumpen, dann Allgemein, Wetter, Wasserautomatik, Regen, Tageszähler und Benachrichtigungen. Jede Kachel nennt kurz den Stand, ein Tipp öffnet alle Werte zum Ändern.
+**Einstellungen.** Die zweite Seite enthält alles aus dem Zahnrad-Menü: Kreise, Fässer und Umpumpen, Automatik (Wetter, Wasserautomatik, Regen) und System (Allgemein, Tageszähler, Benachrichtigungen). Jede Kachel nennt kurz den Stand, ein Tipp öffnet alle Werte zum Ändern.
 
 - Neu Eingerichtetes erscheint von selbst, nicht Eingerichtetes bleibt weg. Einen optionalen Grenzwert trägst du zum ersten Mal im Zahnrad-Menü ein.
 - Änderungen wirken sofort und beenden, anders als im Zahnrad-Menü, keinen laufenden Vorgang. Unpassende Werte werden abgelehnt, etwa eine Sicherheitslaufzeit unter der Bewässerungsdauer.
 - Mehrere Startzeiten trennst du durch Komma: `05:15, 19:00`. Ein leeres Feld heißt: kein geplanter Start.
-- Geräte, Sensoren, Namen, Bilder und Empfänger änderst du nur im Zahnrad-Menü. Die Seiten zeigen, was dort ausgewählt ist.
+- Geräte, Sensoren, Namen, Bilder und Empfänger änderst du nur im Zahnrad-Menü. Die Seiten zeigen, was dort ausgewählt ist, samt aktuellem Wert. Die Schaltfläche „Einstellungen der Integration“ führt direkt dorthin.
 
 ## Betriebsarten
 
